@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-06-06 08:56:07
+ * @LastEditTime: 2024-07-02 14:43:18
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -54,10 +54,13 @@ function AbnormalWarn(props: any) {
       if (res.code === 200) {
         const { gpsAlarmsList } = res.data;
         const new_gpsAlarmsList = gpsAlarmsList.map((item: any) => {
+          const alarmList = item.alarmList || [];
+          const lng = alarmList.length ? Number(alarmList[0].lng) : null;
+          const lat = alarmList.length ? Number(alarmList[0].lat) : null;
           return {
             ...item,
-            name: item.plateNumber,
-            value: [Number(item.location.lng), Number(item.location.lat)],
+            name: item.plate_number,
+            value: lng && lat ? [lng, lat] : [],
           };
         });
         setAbnormalData(res.data);
@@ -76,7 +79,7 @@ function AbnormalWarn(props: any) {
       type: `${Name_Space}/updateState`,
       payload: {
         anbormalCarList: dataList,
-        initAnbormalCarList:dataList
+        initAnbormalCarList: dataList,
       },
     });
   };

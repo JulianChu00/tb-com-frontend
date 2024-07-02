@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-02 11:52:42
+ * @LastEditTime: 2024-07-02 15:05:07
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -44,6 +44,7 @@ import classNames from 'classnames';
 import WarnTable from './components/WarnTable';
 import { DownOutlined } from '@ant-design/icons';
 import AddressModal from './components/AddressModal';
+import AbnormalWarnModal from './components/AbnormalWarnModal';
 const Name_Space = 'globalDva';
 const ZOOM_LEVEL = 6;
 const DEFAULT_CENTER = [112.2461, 32.0361];
@@ -89,6 +90,8 @@ function MapCharts(props: any) {
   const [pigFactory, setPigFactory] = useState([]); //养殖场数据
   const [carList, setCarList] = useState([]); //地图车辆
   const [isChinaMap, setIsChinaMap] = useState(false);
+  const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常告警弹窗
+  const [alarmList, setAlarmList] = useState([]); //异常告警数据
 
   const queryData = () => {
     const params = {
@@ -237,7 +240,6 @@ function MapCharts(props: any) {
     option = new_option;
   };
   const setAbnormalCarPoint = (dataList: any) => {
-    console.log(dataList,'dataList')
     const carSeries = option.series.filter((it) => it.name === 'cheliang');
     let new_option = [];
     if (carSeries.length) {
@@ -265,7 +267,7 @@ function MapCharts(props: any) {
             coordinateSystem: 'geo',
             symbolSize: 6,
             hoverAnimation: true,
-            zlevel: 1,
+            zlevel: 51,//高于plateNumberCircle
             itemStyle: {
               color: '#FF6B6B',
               opacity: 1, // 设置透明度为1（不透明）
@@ -512,6 +514,20 @@ function MapCharts(props: any) {
         const provice = features.find((item) => {
           return item.properties.name === name;
         });
+        if (params.seriesName === 'cheliang') {
+          const alarmList = params?.data?.alarmList || [];
+          const driver_name = params?.data?.driver_name || [];
+          const plate_number = params?.data?.plate_number || [];
+          const new_alarmList = alarmList.map((item) => {
+            return {
+              ...item,
+              driver_name,
+              plate_number,
+            };
+          });
+          setAlarmList(new_alarmList);
+          setAbnormalModalVisible(true);
+        }
         if (params.seriesName === 'plateNumberCircle') {
           const name = params.data.name;
           const proviceData = features.find((item) => {
@@ -883,12 +899,25 @@ function MapCharts(props: any) {
       upDateCarList(new_anbormalCarList);
     }
   };
+  const handleClickAbnormalCar=(data:any)=>{
+    setAlarmList(data);
+    setAbnormalModalVisible(true);
+  }
   const addressModalProps = {
     addressModalVisible,
     setAddressModalVisible,
   };
   return (
     <div className={styles.screenContentCenter}>
+      {abnormalModalVisible ? (
+        <AbnormalWarnModal
+          setAbnormalModalVisible={setAbnormalModalVisible}
+          alarmList={alarmList}
+          from="map"
+        />
+      ) : (
+        ''
+      )}
       {addressModalVisible ? <AddressModal {...addressModalProps} /> : ''}
       {isAmapVisible ? (
         <div className={styles.mapBackBtn} onClick={handleBack}>
@@ -907,6 +936,7 @@ function MapCharts(props: any) {
           pigFactory={pigFactory}
           dateRange={dateRange}
           carList={carList}
+          handleClickAbnormalCar={handleClickAbnormalCar}
         />
       ) : (
         ''

@@ -21,6 +21,7 @@ import { getWayBillByBreedingUnit, getWayBillByFeedFactory } from '@/services/Sc
 import moment from 'moment';
 import { connect } from 'dva';
 import _ from 'lodash';
+import AbnormalWarnModal from './components/AbnormalWarnModal';
 const Name_Space = 'globalDva';
 const ZOOM_LEVEL = 9;
 
@@ -40,6 +41,7 @@ function AmapCharts(props: any) {
     truckPlanData,
     speedRouteList,
     stopPointData,
+    handleClickAbnormalCar
   } = props;
   const [carToolXY, setCarToolXY] = useState({
     left: 0,
@@ -47,6 +49,8 @@ function AmapCharts(props: any) {
   });
   const [carTooltipData, setCarTooltipData] = useState({});
   const [isShowPlateNumber, setIsShowPlateNumber] = useState(false); //默认隐藏车牌号
+  const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常告警弹窗
+  const [alarmList, setAlarmList] = useState([]); //异常告警数据
 
   const orderTypeDesc =
     Array.isArray(amapRouteSeries) && amapRouteSeries.length
@@ -548,6 +552,20 @@ function AmapCharts(props: any) {
     chartInstance?.current?.setOption(option);
     chartInstance.current.resize();
     chartInstance.current.on('click', (params) => {
+      if (params.seriesName === 'cheliang') {
+        const alarmList = params?.data?.alarmList || [];
+        const driver_name = params?.data?.driver_name || [];
+        const plate_number = params?.data?.plate_number || [];
+        const new_alarmList = alarmList.map((item) => {
+          return {
+            ...item,
+            driver_name,
+            plate_number,
+          };
+        });
+        handleClickAbnormalCar(new_alarmList)
+   
+      }
       if (params.seriesName === '车辆实时点') {
         const offsetX = params.event.offsetX + 20;
         const offsetY = params.event.offsetY - 200;
@@ -707,6 +725,7 @@ function AmapCharts(props: any) {
   };
   return (
     <div className={styles.AmapChartsWarp}>
+   
       {carToolXY.left ? (
         <CarToolTipBox
           carTooltipData={carTooltipData}

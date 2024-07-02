@@ -3,7 +3,7 @@
  * @Description:异常报警弹窗
  * @Autor: zsf
  * @Date: 2024-04-24 15:39:11
- * @LastEditTime: 2024-06-06 08:52:42
+ * @LastEditTime: 2024-07-02 14:56:33
  */
 import { CloseCircleFilled } from '@ant-design/icons';
 import React, { useRef, useState, useEffect } from 'react';
@@ -19,7 +19,7 @@ import { getGpsAbnormalAlarmDetail } from '@/services/Screen';
 import { Loading } from '@/components/Loading';
 
 export default function AbnormalWarnModal(props: any) {
-  const { setAbnormalModalVisible, abnormalData } = props;
+  const { setAbnormalModalVisible, abnormalData, alarmList, from } = props;
   const carouselRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentTab, setCurrentTab] = useState('');
@@ -124,7 +124,65 @@ export default function AbnormalWarnModal(props: any) {
       }
     });
   };
+  const getAlarmList = () => {
+    const new_alarmList = alarmList.map((item) => {
+      if (item.frontType === '异常停车') {
+        return {
+          ...item,
+          driver: item.driver_name,
+          type: item.frontType,
+        };
+      } else if (item.frontType === '温度异常') {
+        return {
+          ...item,
+          driver: item.driver_name,
+          type: item.frontType,
+          vehicleNo: item.vehicleName,
+          alarmStartTime: item.gpsTime,
+          alarmContent: `温度1【${item.temp1 || '-'}】,温度2【${
+            item.temp2 || '-'
+          }】,温度超出预设的温湿度上下限值或温度异常`,
+        };
+      } else if (item.frontType === '时效异常') {
+        return {
+          ...item,
+          driver: item.driver_name,
+          type: item.frontType,
+          vehicleNo: item.plateNumber,
+          alarmContent: item.state,
+          alarmStartTime: item.updateTime,
+        };
+      }else if (item.frontType === '设备离线' ||item.frontType === '路线偏移') {
+        return {
+          ...item,
+          driver: item.driver_name,
+          type: item.frontType,
+        };
+      }else {
+        return {...item}
+      }
+    });
+    const abnormalParking=new_alarmList.filter((it)=>it.type==='异常停车')
+    const abnormalTemp=new_alarmList.filter((it)=>it.type==='温度异常')
+    const abnormalTimeliness=new_alarmList.filter((it)=>it.type==='时效异常')
+    const deviceOffline=new_alarmList.filter((it)=>it.type==='设备离线')
+    const routeOffset=new_alarmList.filter((it)=>it.type==='路线偏移')
+    setInitDataList(new_alarmList);
+    setDataList(new_alarmList);
+    setDataNumber({
+      abnormalParking: abnormalParking.length,
+      abnormalTemp: abnormalTemp.length,
+      abnormalTimeliness: abnormalTimeliness.length,
+      deviceOffline: deviceOffline.length,
+      routeOffset: routeOffset.length,
+    });
+    setLoading(false);
+  };
   useEffect(() => {
+    if (from === 'map') {
+      getAlarmList();
+      return;
+    }
     queryDataDetail();
   }, []);
   const warnList = [
