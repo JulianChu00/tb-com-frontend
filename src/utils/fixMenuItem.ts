@@ -1,7 +1,7 @@
 /*
  * @Author: yxr
  * @Date: 2022-03-25 17:03:14
- * @LastEditTime: 2024-06-14 09:31:12
+ * @LastEditTime: 2024-07-02 09:29:15
  * @LastEditors: Please set LastEditors
  */
 import React from 'react';
@@ -41,7 +41,7 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
     },
     {
       path: '/settleDetail',
-      name: '结算单详情',
+      name: '单据汇总详情',
       component: './pageIndex/settleDetail',
       hideInMenu: true,
     },

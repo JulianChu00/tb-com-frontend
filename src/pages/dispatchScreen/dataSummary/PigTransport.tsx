@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-07-01 16:45:24
+ * @LastEditTime: 2024-07-02 09:34:13
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -153,7 +153,7 @@ export default function PigTransport() {
         const load_radio = data.reduce((prev: any, next: any) => {
           return prev + next.load_radio || 0;
         }, 0);
-        const radio_m = ((avg_num - avg_num_m) / avg_num_m).toFixed(2);
+        const radio_m = avg_num_m?((avg_num - avg_num_m) / avg_num_m).toFixed(2):0;
         const totalData = {
           loading_farm: '合计',
           car_num,
@@ -230,6 +230,7 @@ export default function PigTransport() {
                 {dataList.map((item) => {
                   return (
                     <div
+                    key={item.goods_type}
                       className={classNames({
                         [styles.tableTr]: true,
                         [styles.tableTrActive]: currentKey === item.goods_type,
@@ -347,6 +348,7 @@ export default function PigTransport() {
                 {dataSource.map((item, index) => {
                   return (
                     <div
+                    key={item.loading_farm}
                       className={styles.tableTr}
                       style={{ color: item.loading_farm === '合计' ? '#00F6FF' : '#fff' }}
                     >

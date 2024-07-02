@@ -329,8 +329,6 @@ export default function TableGroup(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       plateNumber,
-      bizType: activeTab,
-
       ...pageObj,
     }).then((res: any) => {
       if (res.code === 200) {
@@ -405,7 +403,12 @@ export default function TableGroup(props: any) {
           className={styles.searchInput}
           onChange={handleOnchange}
         />
-        <SearchOutlined className={styles.searchBtn} onClick={handleSearchCar} />
+        <SearchOutlined
+          className={styles.searchBtn}
+          onClick={() => {
+            handleSearchCar(DEFAULT_PAGE);
+          }}
+        />
       </div>
       <div className={styles.tableHeader}>
         <div>运输单</div>
