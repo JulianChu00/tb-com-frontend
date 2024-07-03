@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-02 08:53:30
+ * @LastEditTime: 2024-07-03 15:16:37
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -21,8 +21,8 @@ import {
   feedTooltip,
   mapLegendMap,
   carTooltip,
-  plateNumberObj,
   trackTooltip,
+  getPlateNumberObj,
 } from '../common';
 import moment from 'moment';
 import styles from './index.less';
@@ -444,31 +444,44 @@ function MapCharts(props: any) {
         });
       }
     }
+    // 饲料车
+    const feedCarList = dataList.filter((item) => item.order_type === '饲料');
+    // 猪只车
+    const pigCarList = dataList.filter((item) => item.order_type === '猪只');
+    // 冷链车
+    const coldCarList = dataList.filter((item) => item.order_type === '冷链');
     var zoomLevel = myChart.getOption().geo[0].zoom;
 
-    const plateNumberIndex = option.series.findIndex((item: any) => item.name === 'plateNumber');
+    const plateNumberPigIndex = option.series.findIndex(
+      (item: any) => item.name === 'plateNumberPig',
+    );
+    const plateNumberFeedIndex = option.series.findIndex(
+      (item: any) => item.name === 'plateNumberFeed',
+    );
+    const plateNumberColdIndex = option.series.findIndex(
+      (item: any) => item.name === 'plateNumberCold',
+    );
     const plateCircleIndex = option.series.findIndex(
       (item: any) => item.name === 'plateNumberCircle',
     );
-    const proviceIndex = option.series.findIndex((item: any) => item.name === '省份标记');
     // zoomLevel小于ZOOM_LEVEL  展示数字
     if (zoomLevel < ZOOM_LEVEL) {
       if (plateCircleIndex > -1) {
         // 删除索引为plateNumberIndex的数据
         option.series[plateCircleIndex].data = new_carListData;
-        // if (proviceIndex > -1) {
-        //   option.series[proviceIndex].label.normal.show = false;
-        // }
-        if (plateNumberIndex > -1) {
-          option.series[plateNumberIndex].data = [];
+
+        if (plateNumberPigIndex > -1) {
+          option.series[plateNumberPigIndex].data = [];
+          option.series[plateNumberFeedIndex].data = [];
+          option.series[plateNumberColdIndex].data = [];
         }
       } else {
-        if (plateNumberIndex > -1) {
-          option.series[plateNumberIndex].data = [];
+        if (plateNumberPigIndex > -1) {
+          option.series[plateNumberPigIndex].data = [];
+          option.series[plateNumberFeedIndex].data = [];
+          option.series[plateNumberColdIndex].data = [];
         }
-        // if (proviceIndex > -1) {
-        //   option.series[proviceIndex].label.normal.show = false;
-        // }
+
         option.series.push({
           name: 'plateNumberCircle',
           type: 'scatter', //猪场
@@ -494,30 +507,44 @@ function MapCharts(props: any) {
         });
       }
     } else {
-      if (plateNumberIndex > -1) {
-        option.series[plateNumberIndex].data = dataList;
+      if (plateNumberPigIndex > -1) {
+        option.series[plateNumberPigIndex].data = pigCarList;
+        option.series[plateNumberFeedIndex].data = feedCarList;
+        option.series[plateNumberColdIndex].data = coldCarList;
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
-        }
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = true;
         }
       } else {
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
         }
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = true;
-        }
 
-        option.series.push({
-          name: 'plateNumber',
-          type: 'scatter', //猪场
-          coordinateSystem: 'geo',
-          hoverAnimation: true,
-          data: dataList,
-          ...plateNumberObj,
-        });
+        option.series.push(
+          {
+            name: 'plateNumberPig',
+            type: 'scatter', //猪场
+            coordinateSystem: 'geo',
+            hoverAnimation: true,
+            data: pigCarList,
+            ...getPlateNumberObj(),
+          },
+          {
+            name: 'plateNumberFeed',
+            type: 'scatter', //饲料车
+            coordinateSystem: 'geo',
+            hoverAnimation: true,
+            data: feedCarList,
+            ...getPlateNumberObj('icon05_slc.png'),
+          },
+          {
+            name: 'plateNumberCold',
+            type: 'scatter', //冷链车
+            coordinateSystem: 'geo',
+            hoverAnimation: true,
+            data: coldCarList,
+            ...getPlateNumberObj('icon_ll.png'),
+          },
+        );
       }
     }
     myChart?.setOption({
@@ -720,7 +747,7 @@ function MapCharts(props: any) {
       unsubscribe(searchCarRoute);
       searchCarRoute = useSubscribe('searchCarRoute', function (msg: any, result: any) {
         const routeData = result.routeData || [];
-        const carData = result.carData.data || [];
+        const carData = result.carData || [];
         const truckPlanData = result.truckPlanData || [];
         const speedRouteList = result.speedRouteList || [];
         const stopPointData = result.stopPointData || []; //停车点
@@ -799,7 +826,11 @@ function MapCharts(props: any) {
     if (['plateNumberCircle'].includes(seriesName)) {
       tipHtml = `<div style="padding:5px">${params.data.name}车辆：${params.data.number}</div>`;
     }
-    if (['siliaochang', 'cheliang', 'plateNumber'].includes(seriesName)) {
+    if (
+      ['siliaochang', 'cheliang', 'plateNumberPig', 'plateNumberFeed', 'plateNumberCold'].includes(
+        seriesName,
+      )
+    ) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
     }
 

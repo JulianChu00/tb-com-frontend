@@ -348,7 +348,7 @@
             }
           }
           .leftFeedTableBody {
-            .px2vh(height, 400);
+            .px2vh(max-height, 400);
             overflow-y: auto;
             .tableTr {
               height: 40px;
@@ -387,13 +387,16 @@
 
           .middleBox {
             .px2vw(width, 60);
-
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 50%;
+            height: auto;
+            padding: 12px 0;
             text-align: center;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 100% 100%;
             .middleImg {
               .px2vw(width, 45);
               .px2vh(height, 186);
@@ -409,9 +412,9 @@
             }
             .middleText {
               z-index: 1;
-              height: 100px;
               padding-right: 7px;
               color: #fff;
+              letter-spacing: 4px;
               text-align-last: justify;
               -webkit-writing-mode: vertical-rl;
               -ms-writing-mode: tb-rl;

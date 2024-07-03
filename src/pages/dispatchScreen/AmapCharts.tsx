@@ -13,7 +13,7 @@ import {
   vehicleTooltip,
   mapLegendMap,
   feedTooltip,
-  plateNumberObj,
+  getPlateNumberObj,
 } from './common';
 import CarToolTipBox from './businessDashboard/CarToolTipBox';
 
@@ -187,7 +187,22 @@ function AmapCharts(props: any) {
     var zoomLevel = chartInstance.current.getOption().amap[0].zoom;
     var center = chartInstance.current.getOption().amap[0].center;
 
-    const plateNumberIndex = option.series.findIndex((item: any) => item.name === 'plateNumber');
+    // 饲料车
+    const feedCarList = dataList.filter((item) => item.order_type === '饲料');
+    // 猪只车
+    const pigCarList = dataList.filter((item) => item.order_type === '猪只');
+    // 冷链车
+    const coldCarList = dataList.filter((item) => item.order_type === '冷链');
+
+    const plateNumberPigIndex = option.series.findIndex(
+      (item: any) => item.name === 'plateNumberPig',
+    );
+    const plateNumberFeedIndex = option.series.findIndex(
+      (item: any) => item.name === 'plateNumberFeed',
+    );
+    const plateNumberColdIndex = option.series.findIndex(
+      (item: any) => item.name === 'plateNumberCold',
+    );
     const plateCircleIndex = option.series.findIndex(
       (item: any) => item.name === 'plateNumberCircle',
     );
@@ -197,12 +212,16 @@ function AmapCharts(props: any) {
         // 删除索引为plateNumberIndex的数据
         option.series[plateCircleIndex].data = new_carListData;
 
-        if (plateNumberIndex > -1) {
-          option.series[plateNumberIndex].data = [];
+        if (plateNumberPigIndex > -1) {
+          option.series[plateNumberPigIndex].data = [];
+          option.series[plateNumberFeedIndex].data = [];
+          option.series[plateNumberColdIndex].data = [];
         }
       } else {
-        if (plateNumberIndex > -1) {
-          option.series[plateNumberIndex].data = [];
+        if (plateNumberPigIndex > -1) {
+          option.series[plateNumberPigIndex].data = [];
+          option.series[plateNumberFeedIndex].data = [];
+          option.series[plateNumberColdIndex].data = [];
         }
 
         option.series.push({
@@ -230,8 +249,10 @@ function AmapCharts(props: any) {
         });
       }
     } else {
-      if (plateNumberIndex > -1) {
-        option.series[plateNumberIndex].data = dataList;
+      if (plateNumberPigIndex > -1) {
+        option.series[plateNumberPigIndex].data = pigCarList;
+        option.series[plateNumberFeedIndex].data = feedCarList;
+        option.series[plateNumberColdIndex].data = coldCarList;
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
         }
@@ -240,22 +261,49 @@ function AmapCharts(props: any) {
           option.series[plateCircleIndex].data = [];
         }
 
-        option.series.push({
-          name: 'plateNumber',
-          type: 'scatter', //猪场
-          coordinateSystem: 'amap',
-          hoverAnimation: true,
-          data: dataList,
-          ...plateNumberObj,
-          label: {
-            ...plateNumberObj.label,
-            show: isShowPlateNumber,
+        option.series.push(
+          {
+            name: 'plateNumberPig',
+            type: 'scatter', //猪场
+            coordinateSystem: 'amap',
+            hoverAnimation: true,
+            data: pigCarList,
+            ...getPlateNumberObj(),
+            label: {
+              ...getPlateNumberObj().label,
+              show: isShowPlateNumber,
+            },
           },
-        });
+          {
+            name: 'plateNumberFeed',
+            type: 'scatter', //猪场
+            coordinateSystem: 'amap',
+            hoverAnimation: true,
+            data: feedCarList,
+            ...getPlateNumberObj('icon05_slc.png'),
+            label: {
+              ...getPlateNumberObj('icon05_slc.png').label,
+              show: isShowPlateNumber,
+            },
+          },
+          {
+            name: 'plateNumberCold',
+            type: 'scatter', //猪场
+            coordinateSystem: 'amap',
+            hoverAnimation: true,
+            data: coldCarList,
+            ...getPlateNumberObj('icon_ll.png'),
+            label: {
+              ...getPlateNumberObj('icon_ll.png').label,
+              show: isShowPlateNumber,
+            },
+          },
+        );
       }
     }
     option.amap.zoom = zoomLevel;
     option.amap.center = center;
+    console.log(option, 'option');
     chartInstance.current?.setOption({
       ...option,
     }); //绘图
@@ -313,6 +361,12 @@ function AmapCharts(props: any) {
     };
   };
   const initMap = () => {
+    // 饲料车
+    const feedCarList = carList.filter((item) => item.order_type === '饲料');
+    // 猪只车
+    const pigCarList = carList.filter((item) => item.order_type === '猪只');
+    // 冷链车
+    const coldCarList = carList.filter((item) => item.order_type === '冷链');
     // 拥堵路段线段
     const congestionLineData =
       Array.isArray(speedRouteList) && speedRouteList.length
@@ -517,10 +571,26 @@ function AmapCharts(props: any) {
           hoverAnimation: true,
           zlevel: 100,
           itemStyle: {
+            color: '#fff',
             opacity: 1, // 设置透明度为1（不透明）
+            borderColor: '#003A6A',
+            borderWidth: 4,
           },
           label: {
-            show: false,
+            show: true,
+            formatter: (params) => {
+              const distance = params.data.distance || 0; //米
+              const duration = params.data.duration || 0; //分钟
+              // 换算成公里
+              const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
+              return `距离终点${distanceInKilometers}公里，预计${duration}分钟`;
+            },
+            backgroundColor: '003A6A',
+            borderRadius: 2,
+            padding: [4, 5],
+            offset: [0, -28],
+            color: '#fff',
+            fontSize: 14,
           },
           data: amapCarSeries,
         },
@@ -568,15 +638,38 @@ function AmapCharts(props: any) {
           data: Array.isArray(stopPointData) ? stopPointData : [],
         },
         {
-          name: 'plateNumber',
+          name: 'plateNumberPig',
           type: 'scatter', //猪场
           coordinateSystem: 'amap',
           hoverAnimation: true,
-          zlevel: 1,
-          data: carList,
-          ...plateNumberObj,
+          data: pigCarList,
+          ...getPlateNumberObj(),
           label: {
-            ...plateNumberObj.label,
+            ...getPlateNumberObj().label,
+            show: isShowPlateNumber,
+          },
+        },
+        {
+          name: 'plateNumberFeed',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          hoverAnimation: true,
+          data: feedCarList,
+          ...getPlateNumberObj('icon05_slc.png'),
+          label: {
+            ...getPlateNumberObj('icon05_slc.png').label,
+            show: isShowPlateNumber,
+          },
+        },
+        {
+          name: 'plateNumberCold',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          hoverAnimation: true,
+          data: coldCarList,
+          ...getPlateNumberObj('icon_ll.png'),
+          label: {
+            ...getPlateNumberObj('icon_ll.png').label,
             show: isShowPlateNumber,
           },
         },
@@ -746,11 +839,17 @@ function AmapCharts(props: any) {
   };
   // 控制是否显示车牌号
   const handleSetPlate = (data: boolean) => {
-    const plateNumberIndex = option.series.findIndex((item) => item.name === 'plateNumber');
+    const plateNumberPigIndex = option.series.findIndex((item) => item.name === 'plateNumberPig');
+    const plateNumberFeedIndex = option.series.findIndex((item) => item.name === 'plateNumberFeed');
+    const plateNumberColdIndex = option.series.findIndex((item) => item.name === 'plateNumberCold');
     if (data) {
-      option.series[plateNumberIndex].label.show = true;
+      option.series[plateNumberPigIndex].label.show = true;
+      option.series[plateNumberFeedIndex].label.show = true;
+      option.series[plateNumberColdIndex].label.show = true;
     } else {
-      option.series[plateNumberIndex].label.show = false;
+      option.series[plateNumberPigIndex].label.show = false;
+      option.series[plateNumberFeedIndex].label.show = false;
+      option.series[plateNumberColdIndex].label.show = false;
     }
     chartInstance?.current?.setOption(option);
     chartInstance?.current?.resize();

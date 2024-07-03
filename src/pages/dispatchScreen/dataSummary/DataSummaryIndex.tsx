@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-07-02 11:29:39
+ * @LastEditTime: 2024-07-03 16:51:31
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -118,10 +118,7 @@ export default function DataSummaryIndex(props: any) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  if (item.value !== '猪只') {
-                    message.warn('暂未开放，敬请期待');
-                    return;
-                  }
+
                   setActiveTab(item.value);
                 }}
               >

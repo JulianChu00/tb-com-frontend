@@ -80,7 +80,7 @@ export default function WarnTable(props: any) {
       dataIndex: 'vehicleNo',
       key: 'vehicleNo',
       ellipsis: true,
-      width: '5%',
+      width: '8%',
     },
     {
       title: '预警类型',
@@ -94,7 +94,7 @@ export default function WarnTable(props: any) {
       dataIndex: 'alarmContent',
       key: 'alarmContent',
       ellipsis: true,
-      width: '28%',
+      width: '25%',
     },
     {
       title: '异常地点',

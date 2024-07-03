@@ -21,7 +21,6 @@ import {
   setLinesData,
   feedTooltip,
   mapLegendMap,
-  plateNumberObj,
 } from './common';
 import moment from 'moment';
 import styles from './index.less';
@@ -267,7 +266,7 @@ function MapCharts(props: any) {
             coordinateSystem: 'geo',
             symbolSize: 6,
             hoverAnimation: true,
-            zlevel: 51,//高于plateNumberCircle
+            zlevel: 51, //高于plateNumberCircle
             itemStyle: {
               color: '#FF6B6B',
               opacity: 1, // 设置透明度为1（不透明）
@@ -392,7 +391,7 @@ function MapCharts(props: any) {
           coordinateSystem: 'geo',
           hoverAnimation: true,
           data: dataList,
-          ...plateNumberObj,
+          ...getPlateNumberObj(),
         });
       }
     }
@@ -899,10 +898,10 @@ function MapCharts(props: any) {
       upDateCarList(new_anbormalCarList);
     }
   };
-  const handleClickAbnormalCar=(data:any)=>{
+  const handleClickAbnormalCar = (data: any) => {
     setAlarmList(data);
     setAbnormalModalVisible(true);
-  }
+  };
   const addressModalProps = {
     addressModalVisible,
     setAddressModalVisible,
