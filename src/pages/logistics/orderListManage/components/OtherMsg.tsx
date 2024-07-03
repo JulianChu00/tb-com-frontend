@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:10:49
- * @LastEditTime: 2024-06-28 11:14:08
+ * @LastEditTime: 2024-07-03 10:40:30
  */
 import { useRef, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message, Space, Tag } from 'antd';
@@ -28,7 +28,7 @@ export default function OtherMsg(props: any) {
   const localCenterList = localStorage.getItem('localCenterList');
   let localCenterData = localCenterList ? JSON.parse(localCenterList) : [];
 
-  const { detailInfo, updateData, editable, specialRoles } = props;
+  const { detailInfo, updateData, editable, specialRoles ,fromType} = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const inputOnChange = (value: any, key: string) => {
     const obj = { ...transportOrderInfo, [key]: value };
@@ -277,7 +277,9 @@ export default function OtherMsg(props: any) {
               </a>
             </div>
           </div>
-          <div className={styles.leftInputBox}>
+          {
+            fromType==='coldTransportOrder'?'':
+            <div className={styles.leftInputBox}>
             <div className={styles.costBox}>
               <span>责任人：</span>
               <Select
@@ -311,6 +313,8 @@ export default function OtherMsg(props: any) {
               />
             </div>
           </div>
+          }
+       
         </div>
         <Input
           placeholder="驾驶员或调度员上传的运输记录信息，主要是一些异常或者需要报备的事情"
