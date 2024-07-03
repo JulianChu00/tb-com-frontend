@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-07-02 19:37:17
+ * @LastEditTime: 2024-07-03 08:18:55
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -275,7 +275,7 @@ export function trackTooltip(params: any) {
   const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
   const startPoint = _.get(params, 'data.startPoint', '');
   const endPoint = _.get(params, 'data.endPoint', ' ');
-  const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
+  const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
   const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
@@ -363,7 +363,7 @@ export function carTooltip(params: any) {
   const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
   const startPoint = _.get(params, 'data.startPoint', '');
   const endPoint = _.get(params, 'data.endPoint', ' ');
-  const new_naviagtionMileage = naviagtionMileage ? naviagtionMileage.toFixed(2) : '暂无';
+  const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
   const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
