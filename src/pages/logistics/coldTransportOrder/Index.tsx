@@ -115,7 +115,6 @@ export default function OrderListManage(props: any) {
       }
     });
   };
-
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
@@ -133,17 +132,19 @@ export default function OrderListManage(props: any) {
     ref?.current?.reload(); // 刷新表格数据
   };
   const getDisplayCol = (value: string) => {
+    const columnsData =
+      value === '1' ? coldTransportDisplayColumnsKH : coldTransportDisplayColumnsZC;
     listByTableName({
       tableName: value === '1' ? 'cold_transport_kh' : 'cold_transport_zc',
     }).then((res: any) => {
       if (res.code != 200) {
         message.error(res.msg);
-        setDisplayColumns(showDisplayColumns);
+        setDisplayColumns(columnsData);
         return;
       }
-      const disCol = res.rows?.length ? res.rows : showDisplayColumns;
+      const disCol = res.rows?.length ? res.rows : columnsData;
       setDisplayColumns(disCol);
-      const hideCol: any = differenceBy(showDisplayColumns, disCol, 'key')?.map((val) => val.key);
+      const hideCol: any = differenceBy(columnsData, disCol, 'key')?.map((val) => val.key);
       setTargetKeys(hideCol);
     });
   };
@@ -337,7 +338,6 @@ export default function OrderListManage(props: any) {
   // 显示签收信息
   const showSignModal = (record: any) => {
     setSignData(record);
-    console.log(record, 'record');
     setSignVisible(true);
   };
   const getCompanyList = async () => {
