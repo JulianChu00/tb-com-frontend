@@ -69,7 +69,9 @@ export default function Detail(props: any) {
       if (res.code === 200) {
         setOrderDetail({
           ...res.data,
-          transportOrderVehicle: res.data.transportOrderVehicle?[res.data.transportOrderVehicle]:[],
+          transportOrderVehicle: res.data.transportOrderVehicle
+            ? [res.data.transportOrderVehicle]
+            : [],
         });
         setOrderStatusObj({
           orderStatus: res.data.transportOrderInfo?.transportStatus,
@@ -313,6 +315,7 @@ export default function Detail(props: any) {
         status: orderDetail?.transportOrderInfo?.transportStatus,
       },
     },
+    fromType: 'coldTransportOrder',
     updateData, // 是否特殊角色-运输业务部调度专员 ysywbddzy-sz，ysywbddzy-sl
     specialRoles:
       userRoles &&
