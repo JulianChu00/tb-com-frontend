@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-07-03 13:34:44
+ * @LastEditTime: 2024-07-04 11:21:57
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -656,25 +656,4 @@ export const getPlateNumberObj = (icon?: string) => {
     },
   };
   return obj;
-};
-// 地图车牌号展示
-export const plateNumberObj = {
-  symbolSize: [25, 15], // 散点大小
-  symbolOffset: [0, '-50%'],
-  symbol: `image://${IMAGE_PATH}/screen/icon04_zzc.png`, // 自定义散点样式
-  itemStyle: {
-    opacity: 1, // 设置透明度为1（不透明）
-  },
-  label: {
-    show: true,
-    color: '#fff',
-    fontSize: 14,
-    backgroundColor: 'rgba(0, 25, 52, 0.7)',
-    borderRadius: 2,
-    padding: [3, 5],
-    offset: [54, 0],
-    formatter: (params: any) => {
-      return params.name;
-    },
-  },
 };

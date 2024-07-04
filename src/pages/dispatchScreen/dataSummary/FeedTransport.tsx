@@ -3,7 +3,7 @@
  * @Description: 饲料运输情况
  * @Autor: zsf
  * @Date: 2024-06-25 10:21:52
- * @LastEditTime: 2024-07-03 16:48:57
+ * @LastEditTime: 2024-07-04 14:26:18
  */
 
 import React, { useState, useEffect } from 'react';
@@ -20,6 +20,7 @@ export default function PigTransport() {
   const [dateRange, setDateRange] = useState(moment().format('YYYY-MM')); //选择猪场
   const [currentKey, setCurrentKey] = useState('');
   const [loading, setLoading] = useState(true);
+  const [subLoading, setSubLoading] = useState(false);
   const [dataList, setDataList] = useState([]); //主表格数据
   const [dataSource, setDataSource] = useState<any[]>([]); //子表格数据
   const [tabActive, setTabActive] = useState('farm'); //子表格数据
@@ -31,16 +32,8 @@ export default function PigTransport() {
     }).then((res: any) => {
       // moment获取上个月
       if (res.code === 200) {
-        const data = Array.isArray(res.data)
-          ? res.data.map((item) => {
-              return {
-                ...item,
-                name: item.breeding_type || item.loading_farm,
-              };
-            })
-          : [];
+        const data = res.data;
 
-        setDataList(data);
         if (Array.isArray(data) && data.length) {
           setDataList(data);
           handleSelect(data[0], month, type);
@@ -59,27 +52,21 @@ export default function PigTransport() {
   }, []);
 
   const handleSelect = (item: any, month: any, type: string) => {
-
     setCurrentKey(item.name);
+    setSubLoading(true);
     getFeedTransportMonthList({
       startMonth: moment(month).format('YYYY-MM'),
       value: item.name,
       type: type,
     }).then((res) => {
       if (res.code === 200) {
-        const data = Array.isArray(res.data)
-          ? res.data.map((it) => {
-              return {
-                ...it,
-                name: it.breeding_type || it.loading_farm,
-              };
-            })
-          : [];
-        const dataList = [...data];
-        setDataSource(dataList);
+        const data = res.data;
+        setDataSource(data);
         setLoading(false);
+        setSubLoading(false);
       } else {
         setLoading(false);
+        setSubLoading(false);
       }
     });
   };
@@ -106,7 +93,6 @@ export default function PigTransport() {
           {/* <div className={styles.exportBtn}>导出</div> */}
         </div>
       </div>
-   
 
       {loading ? (
         <div className={`${styles.tableWarp} ${styles.feedTableWarp}`}>
@@ -197,55 +183,53 @@ export default function PigTransport() {
                     >
                       {item.name}
                     </div>
-                    <div className={styles.tableTd} style={{ width: '9%' }} title={item.car_num}>
-                      {item.car_num}
+                    <div className={styles.tableTd} style={{ width: '9%' }} title={item.carNum}>
+                      {item.carNum}
                     </div>
                     <div
                       className={styles.tableTd}
                       style={{ width: '14%' }}
-                      title={item.avg_mileage}
+                      title={item.avgMileage}
                     >
-                      {item.avg_mileage}
+                      {item.avgMileage}
                     </div>
                     <div
                       className={styles.tableTd}
                       style={{ width: '14%' }}
-                      title={item.goods_weight}
+                      title={item.goodsWeight}
                     >
-                      {item.goods_weight}
+                      {item.goodsWeight}
                     </div>
                     <div
                       className={styles.tableTd}
                       style={{ width: '12%' }}
-                      title={`${item.load_radio} ${item.load_radio ? '%' : ''}`}
+                      title={`${item.loadRadio}${item.loadRadio ? '%' : ''}`}
                     >
-                      {item.load_radio}
-                      {item.load_radio ? '%' : ''}
+                      {item.loadRadio}
+                      {item.loadRadio ? '%' : ''}
                     </div>
                     <div
                       className={styles.tableTd}
                       style={{ width: '12%' }}
-                      title={item.amount_pre_ton}
+                      title={item.amountPreTon}
                     >
-                      {item.amount_pre_ton}
+                      {item.amountPreTon}
                     </div>
                     <div
                       className={styles.tableTd}
                       style={{ width: '12%' }}
-                      title={item.amount_pre_ton_m}
+                      title={item.amountPreTonM}
                     >
-                      {item.amount_pre_ton_m}
+                      {item.amountPreTonM}
                     </div>
                     <div
                       className={styles.tableTd}
-                      style={{ width: '12%', color: item.radio_m > 0 ? '#00FF55' : '#FF3434' }}
-                      title={`${item.radio_m > 0 ? '+' : ''}${item.radio_m}${
-                        item.radio_m ? '%' : ''
-                      }`}
+                      style={{ width: '12%', color: item.radioM > 0 ? '#00FF55' : '#FF3434' }}
+                      title={`${item.radioM > 0 ? '+' : ''}${item.radioM}${item.radioM ? '%' : ''}`}
                     >
-                      {item.radio_m > 0 ? '+' : ''}
-                      {item.radio_m}
-                      {item.radio_m ? '%' : ''}
+                      {item.radioM > 0 ? '+' : ''}
+                      {item.radioM}
+                      {item.radioM ? '%' : ''}
                     </div>
                   </div>
                 );
@@ -291,71 +275,79 @@ export default function PigTransport() {
                 </div>
               </div>
             </div>
-            <div className={styles.rightTableBody}>
-              {dataSource.map((item, index) => {
-                return (
-                  <div
-                    className={styles.tableTr}
-                    key={item.name}
-                    style={{ color: item.name === '合计' ? '#00F6FF' : '#fff' }}
-                  >
-                    <div className={`${styles.tableTd} ${styles.firstTd}`} style={{ width: '8%' }}>
-                      {index + 1}
-                    </div>
-                    <div className={styles.tableTd} style={{ width: '16%' }} title={item.name}>
-                      {item.name}
-                    </div>
+            {subLoading ? (
+              <div className={styles.rightTableBody}>
+                <Loading show={subLoading} tip="加载中" />
+              </div>
+            ) : (
+              <div className={styles.rightTableBody}>
+                {dataSource.map((item, index) => {
+                  return (
                     <div
-                      className={styles.tableTd}
-                      style={{ width: '14%' }}
-                      title={item.avg_mileage}
+                      key={`${item.name}${index}`}
+                      className={styles.tableTr}
+                      style={{ color: item.name === '合计' ? '#00F6FF' : '#fff' }}
                     >
-                      {item.avg_mileage}
+                      <div
+                        className={`${styles.tableTd} ${styles.firstTd}`}
+                        style={{ width: '8%' }}
+                      >
+                        {index + 1}
+                      </div>
+                      <div className={styles.tableTd} style={{ width: '16%' }} title={item.name}>
+                        {item.name}
+                      </div>
+                      <div
+                        className={styles.tableTd}
+                        style={{ width: '14%' }}
+                        title={item.avgMileage}
+                      >
+                        {item.avgMileage}
+                      </div>
+                      <div
+                        className={`${styles.tableTd}`}
+                        style={{ width: '14%' }}
+                        title={item.goodsWeight}
+                      >
+                        {item.goodsWeight}
+                      </div>
+                      <div
+                        className={`${styles.tableTd}`}
+                        style={{ width: '12%' }}
+                        title={`${item.loadRadio} ${item.loadRadio ? '%' : ''}`}
+                      >
+                        {item.loadRadio}
+                      </div>
+                      <div
+                        className={`${styles.tableTd}`}
+                        style={{ width: '12%' }}
+                        title={item.amountPreTon}
+                      >
+                        {item.amountPreTon}
+                      </div>
+                      <div
+                        className={`${styles.tableTd}`}
+                        style={{ width: '12%' }}
+                        title={item.amountPreTonM}
+                      >
+                        {item.amountPreTonM}
+                      </div>
+                      <div
+                        className={`${styles.tableTd}`}
+                        style={{ width: '12%', color: item.radioM > 0 ? '#00FF55' : '#FF3434' }}
+                        title={`${item.radioM > 0 ? '+' : ''}${item.radioM}${
+                          item.radioM ? '%' : ''
+                        }`}
+                      >
+                        {item.radioM > 0 ? '+' : ''}
+                        {item.radioM}
+                        {item.radioM ? '%' : ''}
+                      </div>
                     </div>
-                    <div
-                      className={`${styles.tableTd}`}
-                      style={{ width: '14%' }}
-                      title={item.goods_weight}
-                    >
-                      {item.goods_weight}
-                    </div>
-                    <div
-                      className={`${styles.tableTd}`}
-                      style={{ width: '12%' }}
-                      title={`${item.load_radio} ${item.load_radio ? '%' : ''}`}
-                    >
-                      {item.load_radio}
-                      {item.load_radio ? '%' : ''}
-                    </div>
-                    <div
-                      className={`${styles.tableTd}`}
-                      style={{ width: '12%' }}
-                      title={item.amount_pre_ton}
-                    >
-                      {item.amount_pre_ton}
-                    </div>
-                    <div
-                      className={`${styles.tableTd}`}
-                      style={{ width: '12%' }}
-                      title={item.amount_pre_ton_m}
-                    >
-                      {item.amount_pre_ton_m}
-                    </div>
-                    <div
-                      className={`${styles.tableTd}`}
-                      style={{ width: '12%', color: item.radio_m > 0 ? '#00FF55' : '#FF3434' }}
-                      title={`${item.radio_m > 0 ? '+' : ''}${item.radio_m}${
-                        item.radio_m ? '%' : ''
-                      }`}
-                    >
-                      {item.radio_m > 0 ? '+' : ''}
-                      {item.radio_m}
-                      {item.radio_m ? '%' : ''}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       )}

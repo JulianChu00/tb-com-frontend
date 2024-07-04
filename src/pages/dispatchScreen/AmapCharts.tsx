@@ -21,13 +21,13 @@ import { getWayBillByBreedingUnit, getWayBillByFeedFactory } from '@/services/Sc
 import moment from 'moment';
 import { connect } from 'dva';
 import _ from 'lodash';
-import AbnormalWarnModal from './components/AbnormalWarnModal';
 const Name_Space = 'globalDva';
-const ZOOM_LEVEL = 9;
+const ZOOM_LEVEL = 8;
 
 let option = {};
+let carListData = [];
 function AmapCharts(props: any) {
-  const pathname = history.location.pathname; //当前页面
+  const isBusinessPage = history.location.pathname === '/statistics/businessDashboard'; //是否来自业务看板
   const { globalDva, dispatch } = props;
   const { anbormalCarList, filterBiztype, initAnbormalCarList } = globalDva;
   const {
@@ -69,7 +69,6 @@ function AmapCharts(props: any) {
     amapRouteSeries,
     anbormalCarList,
     amapCarSeries,
-    carList,
     truckPlanData,
     speedRouteList,
     stopPointData,
@@ -79,12 +78,13 @@ function AmapCharts(props: any) {
     chartInstance.current?.on('amaproam', function (params) {
       var zoomLevel = chartInstance.current.getOption().amap[0].zoom;
       if (zoomLevel < ZOOM_LEVEL) {
-        debouncedFunction();
+        debouncedFunction(carListData);
       } else {
-        debouncedFunction();
+        debouncedFunction(carListData);
       }
     });
-    // setCarListPoint(carList);
+    carListData = carList;
+    setCarListPoint(carList);
     // 清理函数，移除事件监听
   }, [carList]);
   //地图中心点
@@ -206,6 +206,7 @@ function AmapCharts(props: any) {
     const plateCircleIndex = option.series.findIndex(
       (item: any) => item.name === 'plateNumberCircle',
     );
+    const plateNumberIndex = option.series.findIndex((item: any) => item.name === 'plateNumber');
     // zoomLevel小于ZOOM_LEVEL  展示数字
     if (zoomLevel < ZOOM_LEVEL) {
       if (plateCircleIndex > -1) {
@@ -217,13 +218,18 @@ function AmapCharts(props: any) {
           option.series[plateNumberFeedIndex].data = [];
           option.series[plateNumberColdIndex].data = [];
         }
+        if (plateNumberIndex > -1) {
+          option.series[plateNumberIndex].data = [];
+        }
       } else {
         if (plateNumberPigIndex > -1) {
           option.series[plateNumberPigIndex].data = [];
           option.series[plateNumberFeedIndex].data = [];
           option.series[plateNumberColdIndex].data = [];
         }
-
+        if (plateNumberIndex > -1) {
+          option.series[plateNumberIndex].data = [];
+        }
         option.series.push({
           name: 'plateNumberCircle',
           type: 'scatter', //猪场
@@ -253,6 +259,9 @@ function AmapCharts(props: any) {
         option.series[plateNumberPigIndex].data = pigCarList;
         option.series[plateNumberFeedIndex].data = feedCarList;
         option.series[plateNumberColdIndex].data = coldCarList;
+        if (plateNumberIndex > -1) {
+          option.series[plateNumberIndex].data = [];
+        }
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
         }
@@ -299,11 +308,24 @@ function AmapCharts(props: any) {
             },
           },
         );
+        if (!isBusinessPage) {
+          option.series.push({
+            name: 'plateNumber',
+            type: 'scatter', //猪场
+            coordinateSystem: 'amap',
+            hoverAnimation: true,
+            data: carList,
+            ...getPlateNumberObj(),
+            label: {
+              ...getPlateNumberObj().label,
+              show: isShowPlateNumber,
+            },
+          });
+        }
       }
     }
     option.amap.zoom = zoomLevel;
     option.amap.center = center;
-    console.log(option, 'option');
     chartInstance.current?.setOption({
       ...option,
     }); //绘图
@@ -676,6 +698,20 @@ function AmapCharts(props: any) {
         ...congestionLineData,
       ],
     };
+    if (!isBusinessPage) {
+      option.series.push({
+        name: 'plateNumber',
+        type: 'scatter', //猪场
+        coordinateSystem: 'amap',
+        hoverAnimation: true,
+        data: carList,
+        ...getPlateNumberObj(),
+        label: {
+          ...getPlateNumberObj().label,
+          show: isShowPlateNumber,
+        },
+      });
+    }
     chartInstance?.current?.setOption(option);
     chartInstance.current.resize();
     chartInstance.current.on('click', (params) => {
@@ -800,8 +836,8 @@ function AmapCharts(props: any) {
     });
   };
 
-  const debouncedFunction = _.debounce(() => {
-    setCarListPoint(carList);
+  const debouncedFunction = _.debounce((carListData) => {
+    setCarListPoint(carListData);
   }, 500);
   const resizeChart = () => {
     if (chartInstance.current) {
@@ -842,14 +878,17 @@ function AmapCharts(props: any) {
     const plateNumberPigIndex = option.series.findIndex((item) => item.name === 'plateNumberPig');
     const plateNumberFeedIndex = option.series.findIndex((item) => item.name === 'plateNumberFeed');
     const plateNumberColdIndex = option.series.findIndex((item) => item.name === 'plateNumberCold');
+    const plateNumberndex = option.series.findIndex((item) => item.name === 'plateNumber');
     if (data) {
       option.series[plateNumberPigIndex].label.show = true;
       option.series[plateNumberFeedIndex].label.show = true;
       option.series[plateNumberColdIndex].label.show = true;
+      option.series[plateNumberndex].label.show = true;
     } else {
       option.series[plateNumberPigIndex].label.show = false;
       option.series[plateNumberFeedIndex].label.show = false;
       option.series[plateNumberColdIndex].label.show = false;
+      option.series[plateNumberndex].label.show = false;
     }
     chartInstance?.current?.setOption(option);
     chartInstance?.current?.resize();
@@ -867,11 +906,7 @@ function AmapCharts(props: any) {
         ''
       )}
       <data
-        className={
-          pathname === '/statistics/businessDashboard'
-            ? styles.plateNumberWarp
-            : styles.plateNumberWarpCopy
-        }
+        className={isBusinessPage ? styles.plateNumberWarp : styles.plateNumberWarpCopy}
         onClick={() => {
           handleSetPlate(!isShowPlateNumber);
         }}

@@ -3,12 +3,13 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-02 15:05:07
+ * @LastEditTime: 2024-07-04 11:18:37
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
 import china from './China.json';
 import province from './Province.json';
+import { getWayBillMileageWeigh, getDrivingRoutePlanning } from '@/services/Screen';
 
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import 'echarts/extension/bmap/bmap';
@@ -21,6 +22,7 @@ import {
   setLinesData,
   feedTooltip,
   mapLegendMap,
+  getPlateNumberObj,
 } from './common';
 import moment from 'moment';
 import styles from './index.less';
@@ -44,6 +46,7 @@ import WarnTable from './components/WarnTable';
 import { DownOutlined } from '@ant-design/icons';
 import AddressModal from './components/AddressModal';
 import AbnormalWarnModal from './components/AbnormalWarnModal';
+import { queryRouterPath } from '@/services/Common';
 const Name_Space = 'globalDva';
 const ZOOM_LEVEL = 6;
 const DEFAULT_CENTER = [112.2461, 32.0361];
@@ -83,8 +86,12 @@ function MapCharts(props: any) {
     mileage: 0, //总里程
   });
   const [amapRouteSeries, setAmapRouteSeries] = useState([]); //amap图车辆轨迹数据
-  const [addressModalVisible, setAddressModalVisible] = useState(false); //选择大区
   const [amapCarSeries, setAmapCarSeries] = useState([]); //amap图车辆实时点数据
+  const [truckPlanData, setAmapTruckPlanSeries] = useState([]); //amap图导航路线
+  const [speedRouteList, setAmapSpeedRouteSeries] = useState([]); //amap图堵车路线
+  const [stopPointData, setAmapStopPointSeries] = useState([]); //amap图停车点
+
+  const [addressModalVisible, setAddressModalVisible] = useState(false); //选择大区
   const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
   const [pigFactory, setPigFactory] = useState([]); //养殖场数据
   const [carList, setCarList] = useState([]); //地图车辆
@@ -391,6 +398,7 @@ function MapCharts(props: any) {
           coordinateSystem: 'geo',
           hoverAnimation: true,
           data: dataList,
+          zlevel: 100,
           ...getPlateNumberObj(),
         });
       }
@@ -513,6 +521,9 @@ function MapCharts(props: any) {
         const provice = features.find((item) => {
           return item.properties.name === name;
         });
+        if (params.seriesName === 'plateNumber') {
+          handleChangeMap(params.data);
+        }
         if (params.seriesName === 'cheliang') {
           const alarmList = params?.data?.alarmList || [];
           const driver_name = params?.data?.driver_name || [];
@@ -877,6 +888,218 @@ function MapCharts(props: any) {
       },
     });
   };
+  const handleChangeMap = async (item: any) => {
+    console.log(item, 'item');
+    // 查询车辆实时位置
+    if (!item.startPoint || !item.endPoint) {
+      message.error('起止地点不能为空');
+      return;
+    }
+    let resData = await getWayBillMileageWeigh({
+      transportOrderNo: item.transportOrderNo,
+      startPoint: item.startPoint,
+      endPoint: item.endPoint,
+      plateNumber: item.plate_number,
+      getSpeed: 1,
+    });
+    if (resData?.code === 200) {
+      const { routes, ...rest } = resData.data;
+      // 车辆实时位置（来自邦运通上报）
+      const location = rest.location ? JSON.parse(rest.location) : null;
+      let carData: any = [];
+      if (location) {
+        // 剩余里程
+        let remainingData = await getDrivingRoutePlanning({
+          startPointLocation: `${location.lat},${location.lng}`,
+          endPoint: item.endPoint,
+        });
+        if (remainingData?.code === 200) {
+          const distance = remainingData.data?.distance; //米
+          const duration = remainingData.data?.duration; //分钟
+          carData = location
+            ? [
+                {
+                  name: '车辆',
+                  value: location ? [Number(location.lng), Number(location.lat)] : [],
+                  ...rest,
+                  distance,
+                  duration,
+                  plateNumber: item.plate_number,
+                  startPoint: item.startPoint || '',
+                  endPoint: item.endPoint || '',
+                },
+              ]
+            : [];
+        }
+      }
+
+      // 停车点数据
+      const uploadRecordList = resData?.data?.uploadRecordList || [];
+      let stopPointData: any =
+        Array.isArray(uploadRecordList) && uploadRecordList.length
+          ? uploadRecordList.map((item) => {
+              const delivery_location = item.delivery_location
+                ? JSON.parse(item.delivery_location)
+                : {};
+              return {
+                ...item,
+                value: [Number(delivery_location.lng), Number(delivery_location.lat)],
+              };
+            })
+          : [];
+      // 没有实时上报的 再查询车辆实时位置
+      if (!location) {
+        // 查询车辆实时位置
+        let res = await queryRouterPath({
+          carNo: item.plate_number,
+          carColor: 2,
+          parkMins: 10,
+          startPoint: item.startPoint,
+          endPoint: item.endPoint,
+          // 当前时间往前十分钟
+          startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
+          endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
+        });
+        if (res.code === 200) {
+          const trackList = res.rows.length ? res.rows[0].trackList : [];
+          const lat = trackList.length ? trackList[trackList.length - 1].lat : '';
+          const lon = trackList.length ? trackList[trackList.length - 1].lon : '';
+          if (Array.isArray(trackList) && trackList.length) {
+            // 剩余里程
+            let remainingData = await getDrivingRoutePlanning({
+              startPointLocation: `${lat},${lon}`,
+              endPoint: item.endPoint,
+            });
+            if (remainingData?.code === 200) {
+              const distance = remainingData.data?.distance; //米
+              const duration = remainingData.data?.duration; //分钟
+              carData = trackList.length
+                ? [
+                    {
+                      name: '车辆',
+                      value: trackList.length
+                        ? [
+                            Number(trackList[trackList.length - 1].lon),
+                            Number(trackList[trackList.length - 1].lat),
+                          ]
+                        : [],
+                      ...rest,
+                      distance,
+                      duration,
+                      plateNumber: item.plate_number,
+                      startPoint: item.startPoint,
+                      endPoint: item.endPoint,
+                    },
+                  ]
+                : [];
+            }
+          }
+        } else {
+          message.error('查询车辆实时位置失败');
+        }
+      }
+      const { polyline, ...rest2 } = routes;
+      const speed = routes.speed ? JSON.parse(routes.speed) : [];
+      // 堵车点
+      const speedData = speed
+        .filter((it) => [4].includes(it.level)) //拥堵
+        .map((it) => it.polyline_idx); //[[0,3],[6,11]] 二维数组，数字表示polyline的索引
+      //坐标解压（返回的点串坐标，通过前向差分进行压缩）
+      let newSpeedData = [];
+      for (let i = 0; i < speedData.length; i++) {
+        const item = speedData[i];
+        const newArray = polyline.slice(item[0], item[1] + 1);
+        if (newArray.length) {
+          newSpeedData.push(newArray);
+        }
+      }
+      // speedRoute返回二维数组  每个数组中表示一条路线的坐标点
+      // 再分割成长度为2的数组 表示起点、终点
+      let speedRoute = newSpeedData.map((item) => {
+        let new_route = [];
+        for (var i = 0; i < item.length; i += 2) {
+          new_route.push([item[i + 1], item[i]]);
+        }
+        var new_pl = [];
+        for (var i = 0; i < new_route.length - 1; i++) {
+          new_pl.push([new_route[i], new_route[i + 1]]);
+        }
+        return new_pl;
+      });
+      // 拥堵路段
+      const speedRouteList: any = speedRoute.map((route, index) => {
+        return {
+          name: `拥堵路段${index + 1}`,
+          speed: speed[index].speed,
+          distance: speed[index].distance,
+          data: route.map((it) => {
+            return {
+              coords: it, //[[经度，纬度],[经度，纬度]]
+              plateNumber: item.plate_number,
+              startPoint: item.startPoint,
+              endPoint: item.endPoint,
+            };
+          }),
+        };
+      });
+
+      const new_polyline = polyline ? JSON.parse(polyline) : [];
+      let pl = [];
+      //坐标解压（返回的点串坐标，通过前向差分进行压缩）
+      var kr = 1000000;
+      for (var i = 2; i < new_polyline.length; i++) {
+        new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
+      }
+      //将解压后的坐标放入点串数组pl中
+      for (var i = 0; i < new_polyline.length; i += 2) {
+        pl.push([new_polyline[i + 1], new_polyline[i]]);
+      }
+      // 把一维数组分割成二维数组，并且二维数组中第一个元素等于
+      var new_pl = [];
+      for (var i = 0; i < pl.length - 1; i++) {
+        new_pl.push([pl[i], pl[i + 1]]);
+      }
+      const truckPlanData: any = Array.isArray(new_pl)
+        ? new_pl.map((it) => {
+            return {
+              ...rest,
+              coords: it,
+              routes: { ...rest2 },
+              plateNumber: item.plate_number,
+              startPoint: item.startPoint,
+              endPoint: item.endPoint,
+            };
+          })
+        : [];
+      let routeDataArr = [];
+      for (let i = 0; i < stopPointData.length - 1; i++) {
+        routeDataArr.push([stopPointData[i].value, stopPointData[i + 1].value]);
+      }
+      const routeData: any = routeDataArr.map((it) => {
+        return {
+          ...rest,
+          coords: it,
+          routes: { ...rest2 },
+          plateNumber: item.plate_number,
+          startPoint: item.startPoint,
+          endPoint: item.endPoint,
+        };
+      });
+
+      setAmapRouteSeries(routeData); //行驶路线
+      setAmapCarSeries(carData); //车辆实时点
+      setAmapTruckPlanSeries(truckPlanData); //导航路线
+      setAmapSpeedRouteSeries(speedRouteList); //堵车路线
+      setAmapStopPointSeries(stopPointData); //停车点
+      setIsAmapVisible(true);
+      setIsShowMask(false);
+      setAMapParams({
+        ...AMapParams,
+        name: '',
+        coordinates: [],
+      });
+    }
+  };
 
   const upDateCarList = (dataList: any) => {
     dispatch({
@@ -935,6 +1158,9 @@ function MapCharts(props: any) {
           pigFactory={pigFactory}
           dateRange={dateRange}
           carList={carList}
+          truckPlanData={truckPlanData}
+          speedRouteList={speedRouteList}
+          stopPointData={stopPointData}
           handleClickAbnormalCar={handleClickAbnormalCar}
         />
       ) : (
