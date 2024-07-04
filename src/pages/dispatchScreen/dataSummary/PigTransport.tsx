@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-07-04 14:30:38
+ * @LastEditTime: 2024-07-04 15:22:07
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -67,13 +67,13 @@ export default function PigTransport() {
       // moment获取上个月
       if (res.code === 200) {
         const data = res.data;
-
         if (Array.isArray(data) && data.length) {
           setDataList(data);
           handleSelect(data[0], month);
         } else {
           setDataList([]);
           setDataSource([]);
+          setCurrentKey('');
         }
         setLoading(false);
       } else {
@@ -115,18 +115,18 @@ export default function PigTransport() {
   const handleSort = () => {
     const value = sortBy === 'ASC' ? 'DESC' : 'ASC';
     setSortBy(value);
-    let new_dataSource = dataSource.filter((item) => item.loading_farm !== '合计');
-    const total_data = dataSource.find((item) => item.loading_farm === '合计');
+    let new_dataSource = dataSource.filter((item) => item.name !== '合计');
+    const total_data = dataSource.find((item) => item.name === '合计');
     let new_data = new_dataSource;
     if (value === 'ASC') {
       // data按照car_num升序排列
       new_data = new_dataSource.sort((a: any, b: any) => {
-        return a.car_num - b.car_num;
+        return a.carNum - b.carNum;
       });
     } else {
       // data按照car_num降序排列
       new_data = new_dataSource.sort((a: any, b: any) => {
-        return b.car_num - a.car_num;
+        return b.carNum - a.carNum;
       });
     }
     const dataList = [...new_data, total_data];
@@ -314,9 +314,9 @@ export default function PigTransport() {
                 {dataSource.map((item, index) => {
                   return (
                     <div
-                      key={item.loading_farm}
+                      key={`${item.name}${index}`}
                       className={styles.tableTr}
-                      style={{ color: item.loading_farm === '合计' ? '#00F6FF' : '#fff' }}
+                      style={{ color: item.name === '合计' ? '#00F6FF' : '#fff' }}
                     >
                       <div
                         className={`${styles.tableTd} ${styles.firstTd}`}
@@ -324,66 +324,52 @@ export default function PigTransport() {
                       >
                         {index + 1}
                       </div>
+                      <div className={styles.tableTd} style={{ width: '22%' }} title={item.name}>
+                        {item.name}
+                      </div>
+                      <div className={styles.tableTd} style={{ width: '10%' }} title={item.carNum}>
+                        {item.carNum}
+                      </div>
                       <div
                         className={styles.tableTd}
-                        style={{ width: '22%' }}
-                        title={item.loading_farm}
+                        style={{ width: '10%' }}
+                        title={`${item.loadRadio}${item.loadRadio ? '%' : ''}`}
                       >
-                        {item.loading_farm}
+                        {item.loadRadio}
+                        {item.loadRadio ? '%' : ''}
                       </div>
-                      <div className={styles.tableTd} style={{ width: '10%' }} title={item.car_num}>
-                        {item.car_num}
-                      </div>
-                      {item.loading_farm === '合计' ? (
-                        <div
-                          className={styles.tableTd}
-                          style={{ width: '10%' }}
-                          title={`${item.load_radio}${item.load_radio ? '%' : ''}`}
-                        >
-                          -
-                        </div>
-                      ) : (
-                        <div
-                          className={styles.tableTd}
-                          style={{ width: '10%' }}
-                          title={`${item.load_radio}${item.load_radio ? '%' : ''}`}
-                        >
-                          {item.load_radio}
-                          {item.load_radio ? '%' : ''}
-                        </div>
-                      )}
 
                       <div
                         className={`${styles.tableTd}`}
                         style={{ width: '14%' }}
-                        title={item.goods_num}
+                        title={item.goodsNum}
                       >
-                        {item.goods_num}
+                        {item.goodsNum}
                       </div>
                       <div
                         className={`${styles.tableTd}`}
                         style={{ width: '10.8%' }}
-                        title={item.avg_num}
+                        title={item.avgNum}
                       >
-                        {item.avg_num}
+                        {item.avgNum}
                       </div>
                       <div
                         className={`${styles.tableTd}`}
                         style={{ width: '10.8%' }}
-                        title={item.avg_num_m}
+                        title={item.avgNumM}
                       >
-                        {item.avg_num_m}
+                        {item.avgNumM}
                       </div>
                       <div
                         className={`${styles.tableTd}`}
-                        style={{ width: '14.4%', color: item.radio_m > 0 ? '#00FF55' : '#FF3434' }}
-                        title={`${item.radio_m > 0 ? '+' : ''}${item.radio_m}${
-                          item.radio_m ? '%' : ''
+                        style={{ width: '14.4%', color: item.radioM > 0 ? '#00FF55' : '#FF3434' }}
+                        title={`${item.radioM > 0 ? '+' : ''}${item.radioM}${
+                          item.radioM ? '%' : ''
                         }`}
                       >
-                        {item.radio_m > 0 ? '+' : ''}
-                        {item.radio_m}
-                        {item.radio_m ? '%' : ''}
+                        {item.radioM > 0 ? '+' : ''}
+                        {item.radioM}
+                        {item.radioM ? '%' : ''}
                       </div>
                     </div>
                   );
