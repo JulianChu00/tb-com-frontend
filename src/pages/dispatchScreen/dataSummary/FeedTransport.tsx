@@ -8,10 +8,10 @@
 
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
-import { Space, DatePicker, Table } from 'antd';
+import { Space, DatePicker, Table, Button } from 'antd';
 import { IMAGE_PATH, DATE_RANGE } from '@/utils/common';
 import classNames from 'classnames';
-import { getMomentDate } from '@/utils/utils';
+import { exportData, getMomentDate } from '@/utils/utils';
 import moment from 'moment';
 import { getFeedTransportMonthStatistics, getFeedTransportMonthList } from '@/services/Screen';
 import { Loading } from '@/components/Loading';
@@ -24,6 +24,7 @@ export default function PigTransport() {
   const [dataList, setDataList] = useState([]); //主表格数据
   const [dataSource, setDataSource] = useState<any[]>([]); //子表格数据
   const [tabActive, setTabActive] = useState('farm'); //子表格数据
+  const [exportLoading, setExportLoading] = useState(false); //子表格数据排序
   const queryFeedTransportMonthStatistics = (month: any, type: string) => {
     setLoading(true);
     getFeedTransportMonthStatistics({
@@ -75,6 +76,22 @@ export default function PigTransport() {
     setDateRange(dateString);
     queryFeedTransportMonthStatistics(dateString, tabActive);
   };
+  const handleDownload = () => {
+    const nameMap = {
+      farm: '猪场',
+      factory: '代工厂',
+    };
+    setExportLoading(true);
+    exportData(
+      '/logistics/bigPlatformPig/exportFeedTransportMonthStatistics',
+      {
+        startMonth: moment(dateRange).format('YYYY-MM'),
+        type: tabActive,
+      },
+      setExportLoading,
+      `饲料运输情况汇总（${nameMap[tabActive]}维度）_${moment(dateRange).format('YYYY-MM')}`,
+    );
+  };
   return (
     <div className={styles.pigTransportWarp}>
       <div className={styles.headerBoxWarp}>
@@ -90,7 +107,14 @@ export default function PigTransport() {
             picker="month"
             getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
           />
-          {/* <div className={styles.exportBtn}>导出</div> */}
+          <Button
+            className={styles.exportBtn}
+            disabled={exportLoading}
+            loading={exportLoading}
+            onClick={handleDownload}
+          >
+            导出
+          </Button>
         </div>
       </div>
 
@@ -239,7 +263,7 @@ export default function PigTransport() {
                 })}
               </div>
             ) : (
-              <div className={styles.leftPigTableBodyNo}>
+              <div className={styles.leftFeedTableBodyNo}>
                 <img src={`${IMAGE_PATH}/screen/nodata.png`} />
                 <div>暂无数据</div>
               </div>
@@ -357,7 +381,7 @@ export default function PigTransport() {
                 })}
               </div>
             ) : (
-              <div className={styles.leftPigTableBodyNo}>
+              <div className={styles.leftFeedTableBodyNo}>
                 <img src={`${IMAGE_PATH}/screen/nodata.png`} />
                 <div>暂无数据</div>
               </div>

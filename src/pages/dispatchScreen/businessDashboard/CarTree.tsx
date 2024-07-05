@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-05 09:12:57
+ * @LastEditTime: 2024-07-05 09:53:02
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -86,6 +86,7 @@ export default function CarTree(props: any) {
         truckPlanData: [],
         speedRouteList: [],
         stopPointData: [],
+        isClear: true,
       });
       setShowTop(true);
     }
@@ -297,7 +298,6 @@ export default function CarTree(props: any) {
         truckPlanData, //导航路线
         speedRouteList,
       });
-    
     }
   };
   //   切换数据类型
