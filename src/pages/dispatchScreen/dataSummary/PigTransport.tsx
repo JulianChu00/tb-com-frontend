@@ -3,14 +3,14 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-07-04 15:22:07
+ * @LastEditTime: 2024-07-05 09:26:28
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
-import { Space, DatePicker, Table, message } from 'antd';
+import { Space, DatePicker, Table, message, Button } from 'antd';
 import { IMAGE_PATH, DATE_RANGE } from '@/utils/common';
 import classNames from 'classnames';
-import { getMomentDate } from '@/utils/utils';
+import { exportData, getMomentDate } from '@/utils/utils';
 import moment from 'moment';
 import { getPigTransportMonthStatistics, getPigTransportMonthByGoodsType } from '@/services/Screen';
 import { Loading } from '@/components/Loading';
@@ -59,6 +59,7 @@ export default function PigTransport() {
   const [dataList, setDataList] = useState([]); //主表格数据
   const [dataSource, setDataSource] = useState<any[]>([]); //子表格数据
   const [sortBy, setSortBy] = useState('ASC'); //子表格数据排序
+  const [exportLoading, setExportLoading] = useState(false); //子表格数据排序
   const queryPigTransportMonthStatistics = (month: any) => {
     setLoading(true);
     getPigTransportMonthStatistics({
@@ -132,6 +133,15 @@ export default function PigTransport() {
     const dataList = [...new_data, total_data];
     setDataSource(dataList);
   };
+  // 导出
+  const handleDownload=()=>{
+    exportData(
+      '/logistics/bigPlatformPig/exportPigTransportMonthStatistics',
+      {startMonth: moment(dateRange).format('YYYY-MM'),},
+      setExportLoading,
+      `猪只运输情况汇总_${moment(dateRange).format('YYYY-MM')}`,
+    );
+  }
   return (
     <div className={styles.pigTransportWarp}>
       <div className={styles.headerBoxWarp}>
@@ -147,7 +157,7 @@ export default function PigTransport() {
             picker="month"
             getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
           />
-          {/* <div className={styles.exportBtn}>导出</div> */}
+          <Button className={styles.exportBtn} disabled={exportLoading} loading={exportLoading} onClick={handleDownload}>导出</Button>
         </div>
       </div>
       {loading ? (

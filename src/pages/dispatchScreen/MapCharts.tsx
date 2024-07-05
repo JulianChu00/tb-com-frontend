@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-04 11:18:37
+ * @LastEditTime: 2024-07-05 09:11:14
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -672,7 +672,7 @@ function MapCharts(props: any) {
           coordinates: [],
         });
         setAmapRouteSeries(routeData.data);
-        setAmapCarSeries(carData.data);
+        setAmapCarSeries(carData);
         setIsAmapVisible(true);
         setIsShowMask(false);
       });
