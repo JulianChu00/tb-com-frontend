@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-07-05 10:05:46
+ * @LastEditTime: 2024-07-05 11:00:26
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -16,7 +16,8 @@ import { getPigTransportMonthStatistics, getPigTransportMonthByGoodsType } from 
 import { Loading } from '@/components/Loading';
 import CustomIcon from '@/utils/CustomIcon';
 
-export default function PigTransport() {
+export default function PigTransport(props: any) {
+  const { deptNoStr } = props;
   //  总日期筛选
   const [dateRange, setDateRange] = useState(moment().format('YYYY-MM')); //选择猪场
   const [currentKey, setCurrentKey] = useState('');
@@ -29,6 +30,7 @@ export default function PigTransport() {
     setLoading(true);
     getPigTransportMonthStatistics({
       startMonth: moment(month).format('YYYY-MM'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     }).then((res: any) => {
       // moment获取上个月
       if (res.code === 200) {
@@ -51,13 +53,14 @@ export default function PigTransport() {
   };
   useEffect(() => {
     queryPigTransportMonthStatistics(dateRange);
-  }, []);
+  }, [deptNoStr]);
 
   const handleSelect = (item: any, month: any) => {
     setCurrentKey(item.name);
     getPigTransportMonthByGoodsType({
       startMonth: moment(month).format('YYYY-MM'),
       goodsType: item.name,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     }).then((res) => {
       if (res.code === 200) {
         const data = res.data;

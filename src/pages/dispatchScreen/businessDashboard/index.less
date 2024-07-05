@@ -65,7 +65,8 @@
         }
       }
       .carrierSelect {
-        .px2vw(width, 130);
+        .px2vw(width, 190);
+        .px2vw(height, 32);
 
         :global(.ant-select-single:not(.ant-select-customize-input) .ant-select-selector) {
           .px2vh(height, 32);
@@ -73,6 +74,22 @@
 
           background: rgba(0, 60, 130, 0.8);
           border: 1px solid #0052d9;
+        }
+        :global(.ant-select-selection-placeholder) {
+          color: #428dc3;
+        }
+        :global(.ant-select:not(.ant-select-customize-input) .ant-select-selector) {
+          color: #6cccff;
+
+          background: rgba(0, 60, 130, 0.8);
+          border: 1px solid #0052d9;
+        }
+        :global(.ant-select-multiple .ant-select-selection-item) {
+          color: #6cccff;
+          background: rgba(0, 60, 130, 0.8);
+        }
+        :global(.ant-select-multiple .ant-select-selection-item-remove) {
+          color: #6cccff;
         }
         :global(.ant-select-arrow) {
           color: #6cccff;
@@ -94,9 +111,9 @@
         }
       }
       .leftWarpDate {
-        .px2vw(margin-left, 20);
-        .px2vw(margin-right, 20);
-        .px2vw(width, 265);
+        .px2vw(margin-left, 15);
+        .px2vw(margin-right, 15);
+        .px2vw(width, 250);
         :global(.ant-picker) {
           box-sizing: border-box;
           background: rgba(0, 60, 130, 0.8);

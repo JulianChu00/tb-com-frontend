@@ -3,7 +3,7 @@
  * @Description: 运单处理
  * @Autor: zsf
  * @Date: 2024-06-14 11:23:32
- * @LastEditTime: 2024-07-02 11:28:07
+ * @LastEditTime: 2024-07-05 11:06:08
  */
 import React, { useEffect, useState } from 'react';
 import styles from './dataSummary.less';
@@ -15,7 +15,14 @@ import { Loading } from '@/components/Loading';
 import { IMAGE_PATH } from '@/utils/common';
 
 export default function TransportNoHaddle(props: any) {
-  const { setShowPigTransport, showPigTransport, refreshFlag, dateRange, isOpenDatePanel } = props;
+  const {
+    setShowPigTransport,
+    showPigTransport,
+    refreshFlag,
+    dateRange,
+    isOpenDatePanel,
+    deptNoStr,
+  } = props;
 
   const [initDataList, setInitDataList] = useState([]);
   const [dataList, setDataList] = useState([]);
@@ -24,10 +31,10 @@ export default function TransportNoHaddle(props: any) {
   const queryBigPlatformPigWayBill = () => {
     setLoading(true);
     // moment获取当天
-    const currentDate = moment().format('YYYY-MM-DD');
     getBigPlatformPigWayBill({
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     }).then((res: any) => {
       if (res.code === 200) {
         const list = res.data?.list || [];
@@ -57,10 +64,10 @@ export default function TransportNoHaddle(props: any) {
     }
   }, [showPigTransport]);
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
+    if (!isOpenDatePanel || refreshFlag || deptNoStr.length) {
       queryBigPlatformPigWayBill();
     }
-  }, [refreshFlag, dateRange, isOpenDatePanel]);
+  }, [refreshFlag, dateRange, isOpenDatePanel, deptNoStr]);
 
   return (
     <div className={styles.transportNoHaddle} style={{ height: showPigTransport ? '100%' : 270 }}>

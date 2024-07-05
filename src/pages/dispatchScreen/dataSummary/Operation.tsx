@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-02 15:42:57
+ * @LastEditTime: 2024-07-05 10:54:12
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -60,7 +60,7 @@ let Timer;
 let isClearTimer = false;
 let backMap: any = null;
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel, refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, refreshFlag, deptNoStr } = props;
   const [sysOperSource, setSysOperSource] = useState([]); //数据来源
 
   const dataContentDomRef = useRef(null);
@@ -73,7 +73,7 @@ export default function RealTimeWaybill(props: any) {
     const { sys_oper_source } = allDicts;
     setSysOperSource(sys_oper_source);
   };
-  const queryData = (type?: string) => {
+  const queryData = () => {
     setLoading(true);
     setDataList([]);
     clearInterval(Timer);
@@ -82,6 +82,7 @@ export default function RealTimeWaybill(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       limitSize: 20,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     getDeptOperLog(params).then((res: any) => {
       if (res.code === 200) {
@@ -114,10 +115,10 @@ export default function RealTimeWaybill(props: any) {
     Timer = setInterval(animation, 50);
   };
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
-      queryData('');
+    if (!isOpenDatePanel || refreshFlag || deptNoStr.length) {
+      queryData();
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [dateRange, isOpenDatePanel, refreshFlag, deptNoStr]);
   useEffect(() => {
     getListByDict();
   }, []);

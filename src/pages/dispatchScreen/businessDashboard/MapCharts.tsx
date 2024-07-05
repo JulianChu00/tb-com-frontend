@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-05 08:48:23
+ * @LastEditTime: 2024-07-05 13:23:34
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -65,8 +65,17 @@ let myChart: any = null;
 let carListData = [];
 function MapCharts(props: any) {
   const publish = usePublish();
+  const userInfo = sessionStorage.getItem('userInfo');
+  const currentUser = JSON.parse(userInfo as any);
+  const rolesList = currentUser.roles || [];
+  // 是否冷链角色
+  const coldChainRoles = ['SPLLDDJSLQ', 'SFWDGLY', 'SPLLDDJSXY'];
+  // 判断rolesList中是否有roleKey等于coldChainRoles中的元素(食品业务版本再做)
+  // const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
+  const isColdChain = false;
 
   const {
+    deptNoStr,
     onCloseBottom, //收起底部节点数据模块
     dateRange, //全局日期查询参数
     isOpenDatePanel, //是否关闭日期选择面板
@@ -139,9 +148,14 @@ function MapCharts(props: any) {
       }
     });
     queryTopCard();
+    queryCarrierCarStatistics(carFilterParams);
     queryFeedFactory();
     queryBreedingUnitLocation();
-    queryCarrierCarStatistics(carFilterParams);
+    // 非冷链的才看猪场、饲料厂（食品版本再做）
+    // if (!isColdChain) {
+    //   queryFeedFactory();
+    //   queryBreedingUnitLocation();
+    // }
   };
 
   const queryCarrierCarStatistics = (obj: any) => {
@@ -151,6 +165,7 @@ function MapCharts(props: any) {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
       ...new_obj,
     };
     if (obj) {
@@ -169,16 +184,20 @@ function MapCharts(props: any) {
               carrier_id: 'all',
               id: 'all',
               number: carList.length,
+              isLeaf: false,
               children: carrierList.map((item) => {
                 return {
                   ...item,
                   id: item.carrier_id,
-                  children: item.children.map((it) => {
-                    return {
-                      ...it,
-                      id: `${item.carrier_id}_${it.plate_number}`,
-                    };
-                  }),
+                  children: Array.isArray(item.children)
+                    ? item.children.map((it) => {
+                        return {
+                          ...it,
+                          id: `${item.carrier_id}_${it.plate_number}`,
+                          isLeaf: true,
+                        };
+                      })
+                    : [],
                 };
               }),
             },
@@ -309,6 +328,7 @@ function MapCharts(props: any) {
     getWayBillByFeedFactory({
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+
       limitSize: 100,
       factoryName: name,
       // startDate: '2024-04-01',
@@ -354,6 +374,7 @@ function MapCharts(props: any) {
     getWayBillByBreedingUnit({
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+
       limitSize: 100,
       breedingUnit: name,
       breedingUnitCode: code,
@@ -637,6 +658,7 @@ function MapCharts(props: any) {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     getTopStatistics(params).then((res: any) => {
       if (res.code === 200) {
@@ -673,7 +695,7 @@ function MapCharts(props: any) {
   };
 
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
+    if (!isOpenDatePanel || refreshFlag || deptNoStr.length) {
       myChart = echarts.init(chartRef.current);
       const mapData = isChinaMap ? china : province;
       echarts.registerMap('china', mapData);
@@ -752,7 +774,6 @@ function MapCharts(props: any) {
         const speedRouteList = result.speedRouteList || [];
         const stopPointData = result.stopPointData || []; //停车点
 
-  
         setAmapRouteSeries(routeData); //行驶路线
         setAmapCarSeries(carData); //车辆实时点
         setAmapTruckPlanSeries(truckPlanData); //导航路线
@@ -767,7 +788,7 @@ function MapCharts(props: any) {
         });
       });
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [dateRange, isOpenDatePanel, refreshFlag, deptNoStr]);
 
   useEffect(() => {
     const new_option = {
@@ -1123,18 +1144,26 @@ function MapCharts(props: any) {
           <div className={styles.routeRowIcon2}></div>
           <span>导航路线</span>
         </div>
-        <div className={styles.legendRow}>
-          <div className={styles.legendIcon1}>
-            <div></div>
+        {isColdChain ? (
+          ''
+        ) : (
+          <div className={styles.legendRow}>
+            <div className={styles.legendIcon1}>
+              <div></div>
+            </div>
+            <span>猪场({pigFactory.length})</span>
           </div>
-          <span>猪场({pigFactory.length})</span>
-        </div>
-        <div className={styles.legendRow}>
-          <div className={styles.legendIcon2}>
-            <div></div>
+        )}
+        {isColdChain ? (
+          ''
+        ) : (
+          <div className={styles.legendRow}>
+            <div className={styles.legendIcon2}>
+              <div></div>
+            </div>
+            <span>饲料厂({feedFactory.length})</span>
           </div>
-          <span>饲料厂({feedFactory.length})</span>
-        </div>
+        )}
       </div>
       {isAmapVisible ? (
         ''
