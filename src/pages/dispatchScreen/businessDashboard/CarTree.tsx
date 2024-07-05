@@ -81,11 +81,12 @@ export default function CarTree(props: any) {
         data: {},
       });
       publish('searchCarRoute', {
-        routeData: { data: [] },
-        carData: { data: [] },
+        routeData: [],
+        carData: [],
         truckPlanData: [],
         speedRouteList: [],
         stopPointData: [],
+        isClear:true
       });
       setShowTop(true);
     }
@@ -111,21 +112,18 @@ export default function CarTree(props: any) {
       const { routes, ...rest } = resData.data;
       // 车辆实时位置（来自邦运通上报）
       const location = rest.location ? JSON.parse(rest.location) : null;
-      let carData = {
-        type: 'carPoint',
-        data: location
-          ? [
-              {
-                name: '车辆',
-                value: location ? [Number(location.lng), Number(location.lat)] : [],
-                ...rest,
-                plateNumber: item.plate_number,
-                startPoint: item.loading_place || '',
-                endPoint: item.unloading_place || '',
-              },
-            ]
-          : [],
-      };
+      let carData = location
+        ? [
+            {
+              name: '车辆',
+              value: location ? [Number(location.lng), Number(location.lat)] : [],
+              ...rest,
+              plateNumber: item.plate_number,
+              startPoint: item.loading_place || '',
+              endPoint: item.unloading_place || '',
+            },
+          ]
+        : [];
       // 停车点数据
       const uploadRecordList = resData?.data?.uploadRecordList || [];
       let stopPointData =
@@ -155,26 +153,23 @@ export default function CarTree(props: any) {
         });
         if (res.code === 200) {
           const trackList = res.rows.length ? res.rows[0].trackList : [];
-          carData = {
-            type: 'carPoint',
-            data: trackList.length
-              ? [
-                  {
-                    name: '车辆',
-                    value: trackList.length
-                      ? [
-                          Number(trackList[trackList.length - 1].lon),
-                          Number(trackList[trackList.length - 1].lat),
-                        ]
-                      : [],
-                    ...rest,
-                    plateNumber: item.plate_number,
-                    startPoint: item.loading_place,
-                    endPoint: item.unloading_place,
-                  },
-                ]
-              : [],
-          };
+          carData = trackList.length
+            ? [
+                {
+                  name: '车辆',
+                  value: trackList.length
+                    ? [
+                        Number(trackList[trackList.length - 1].lon),
+                        Number(trackList[trackList.length - 1].lat),
+                      ]
+                    : [],
+                  ...rest,
+                  plateNumber: item.plate_number,
+                  startPoint: item.loading_place,
+                  endPoint: item.unloading_place,
+                },
+              ]
+            : [];
         } else {
           message.error('查询车辆实时位置失败');
         }
@@ -251,10 +246,10 @@ export default function CarTree(props: any) {
         };
       });
       let routeDataArr = [];
-      for (let i = 0; i < stopPointData.length-1; i++) {
+      for (let i = 0; i < stopPointData.length - 1; i++) {
         routeDataArr.push([stopPointData[i].value, stopPointData[i + 1].value]);
       }
-      const routeData= routeDataArr.map((it) => {
+      const routeData = routeDataArr.map((it) => {
         return {
           ...rest,
           coords: it,
@@ -268,10 +263,9 @@ export default function CarTree(props: any) {
         routeData, //行驶路线
         carData,
         stopPointData,
-        truckPlanData,//导航路线
+        truckPlanData, //导航路线
         speedRouteList,
       });
-    
     }
   };
   //   切换数据类型

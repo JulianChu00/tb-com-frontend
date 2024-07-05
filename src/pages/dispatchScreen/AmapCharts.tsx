@@ -22,8 +22,10 @@ import moment from 'moment';
 import { connect } from 'dva';
 import _ from 'lodash';
 import AbnormalWarnModal from './components/AbnormalWarnModal';
+import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
 const Name_Space = 'globalDva';
 const ZOOM_LEVEL = 9;
+let searchCarRoute: any = null;
 
 let option = {};
 function AmapCharts(props: any) {
@@ -59,9 +61,20 @@ function AmapCharts(props: any) {
 
   const amapChartRef = useRef(null);
   const chartInstance = useRef(null);
+  const unsubscribe = useUnsubscribe();
+  useEffect(() => {
+    unsubscribe(searchCarRoute);
+    searchCarRoute = useSubscribe('searchCarRoute', function (msg: any, result: any) {
+      const isClear = result.isClear || false;
+      if (isClear) {
+        setCarToolXY({ left: 0, top: 0 });
+      }
+    });
+  }, []);
 
   useEffect(() => {
     initMap();
+
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
