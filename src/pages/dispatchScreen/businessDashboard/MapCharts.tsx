@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-03 15:16:37
+ * @LastEditTime: 2024-07-05 08:48:23
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -752,6 +752,7 @@ function MapCharts(props: any) {
         const speedRouteList = result.speedRouteList || [];
         const stopPointData = result.stopPointData || []; //停车点
 
+  
         setAmapRouteSeries(routeData); //行驶路线
         setAmapCarSeries(carData); //车辆实时点
         setAmapTruckPlanSeries(truckPlanData); //导航路线

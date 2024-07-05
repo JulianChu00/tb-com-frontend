@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-03 15:36:13
+ * @LastEditTime: 2024-07-05 08:50:07
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -289,6 +289,7 @@ export default function CarTree(props: any) {
           endPoint: item.unloading_place,
         };
       });
+
       publish('searchCarRoute', {
         routeData, //行驶路线
         carData,

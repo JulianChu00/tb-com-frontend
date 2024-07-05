@@ -64,6 +64,35 @@
           .px2font(16);
         }
       }
+      .carrierSelect {
+        .px2vw(width, 130);
+
+        :global(.ant-select-single:not(.ant-select-customize-input) .ant-select-selector) {
+          .px2vh(height, 32);
+          color: #6cccff;
+
+          background: rgba(0, 60, 130, 0.8);
+          border: 1px solid #0052d9;
+        }
+        :global(.ant-select-arrow) {
+          color: #6cccff;
+        }
+        :global(.ant-select-clear) {
+          color: #6cccff;
+          background: rgba(0, 60, 130, 0.8);
+        }
+        :global(.ant-select-clear:hover) {
+          color: #6cccff;
+        }
+        :global(.ant-select-single:not(.ant-select-customize-input)
+            .ant-select-selector
+            .ant-select-selection-search-input) {
+          height: 32px;
+        }
+        :global(.ant-select-single .ant-select-selector .ant-select-selection-item) {
+          line-height: 30px;
+        }
+      }
       .leftWarpDate {
         .px2vw(margin-left, 20);
         .px2vw(margin-right, 20);

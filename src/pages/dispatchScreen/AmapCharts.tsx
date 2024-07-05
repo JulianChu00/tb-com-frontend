@@ -712,6 +712,7 @@ function AmapCharts(props: any) {
         },
       });
     }
+    console.log(option, 'option');
     chartInstance?.current?.setOption(option);
     chartInstance.current.resize();
     chartInstance.current.on('click', (params) => {
