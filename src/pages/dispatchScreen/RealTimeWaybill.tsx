@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-06-21 14:55:31
+ * @LastEditTime: 2024-07-05 09:02:20
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -195,40 +195,7 @@ function DataCont(props: any) {
   }
 
   const publish = usePublish();
-  // 改变地图渲染
-  const queryCarPoint = () => {
-    queryRouterPath({
-      carNo: item.plateNumber,
-      carColor: 2,
-      parkMins: 10,
-      startPoint: item.startPoint,
-      endPoint: item.endPoint,
-      // 当前时间往前十分钟
-      startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
-      endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
-    }).then((res: any) => {
-      if (res.code === 200) {
-        const trackList = res.rows.length ? res.rows[0].trackList : [];
 
-        carData = {
-          type: 'carPoint',
-          data: [
-            {
-              name: '车辆',
-              value: trackList.length
-                ? [
-                    Number(trackList[trackList.length - 1].lon),
-                    Number(trackList[trackList.length - 1].lat),
-                  ]
-                : [],
-            },
-          ],
-        };
-      } else {
-        message.error(res.msg);
-      }
-    });
-  };
   const handleChangeMap = async (item: any) => {
     setCurrentData(item.transportOrderNo);
     // 查询车辆实时位置
@@ -246,15 +213,18 @@ function DataCont(props: any) {
       const { routes, ...rest } = resData.data;
       // 车辆实时位置（来自邦运通上报）
       const location = rest.location ? JSON.parse(rest.location) : null;
-      let carData = {
-        type: 'carPoint',
-        data: [
-          {
-            name: '车辆',
-            value: location ? [Number(location.lng), Number(location.lat)] : [],
-          },
-        ],
-      };
+      let carData = location
+        ? [
+            {
+              name: '车辆',
+              value: [Number(location.lng), Number(location.lat)],
+              ...rest,
+              startPoint: item.startPoint,
+              endPoint: item.endPoint,
+              plateNumber: item.plateNumber,
+            },
+          ]
+        : [];
       // 没有实时上报的 再查询车辆实时位置
       if (!location) {
         // 查询车辆实时位置
@@ -270,20 +240,21 @@ function DataCont(props: any) {
         });
         if (res.code === 200) {
           const trackList = res.rows.length ? res.rows[0].trackList : [];
-          carData = {
-            type: 'carPoint',
-            data: [
-              {
-                name: '车辆',
-                value: trackList.length
-                  ? [
-                      Number(trackList[trackList.length - 1].lon),
-                      Number(trackList[trackList.length - 1].lat),
-                    ]
-                  : [],
-              },
-            ],
-          };
+          carData = trackList.length
+            ? [
+                {
+                  name: '车辆',
+                  value: [
+                    Number(trackList[trackList.length - 1].lon),
+                    Number(trackList[trackList.length - 1].lat),
+                  ],
+                  ...rest,
+                  startPoint: item.startPoint,
+                  endPoint: item.endPoint,
+                  plateNumber: item.plateNumber,
+                },
+              ]
+            : [];
         }
       }
       const { polyline, ...rest2 } = routes;
