@@ -720,7 +720,7 @@ function MapCharts(props: any) {
       unsubscribe(searchCarRoute);
       searchCarRoute = useSubscribe('searchCarRoute', function (msg: any, result: any) {
         const routeData = result.routeData || [];
-        const carData = result.carData.data || [];
+        const carData = result.carData || [];
         const truckPlanData = result.truckPlanData || [];
         const speedRouteList = result.speedRouteList || [];
         const stopPointData = result.stopPointData || []; //停车点
