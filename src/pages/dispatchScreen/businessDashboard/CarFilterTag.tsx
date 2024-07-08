@@ -63,7 +63,7 @@ export default function CarFilterTag(props: any) {
   const rolesList = currentUser.roles || [];
   // 是否冷链角色
   const coldChainRoles = ['SPLLDDJSLQ', 'SFWDGLY', 'SPLLDDJSXY'];
-  const systemAdmin = ['admin'];
+  const systemAdmin = ['admin', 'zbgl'];
   // 判断rolesList中是否有roleKey等于coldChainRoles中的元素
   const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
   const isAdmin = rolesList.some((item) => systemAdmin.includes(item.roleKey));
@@ -76,23 +76,20 @@ export default function CarFilterTag(props: any) {
     {
       label: '猪只车',
       value: '2',
-      show: true,
       icon: 'icon-icon04_zzc',
-      // show: !isColdChain || isAdmin,
+      show: !isColdChain || isAdmin,
     },
     {
       label: '饲料车',
       value: '3',
-      show: true,
       icon: 'icon-icon05_slc',
-      // show: !isColdChain || isAdmin,
+      show: !isColdChain || isAdmin,
     },
     {
       label: '冷链车',
       value: '4',
-      show: true,
       icon: 'icon-icon_ll',
-      // show: isColdChain || isAdmin,
+      show: isColdChain || isAdmin,
     },
   ];
   const { handleFilterCarList, isAmapVisible } = props;

@@ -185,16 +185,18 @@
     }
     .mapActionWarp {
       position: absolute;
-      .px2vw(left, 0);
-      .px2vh(top, 0);
+      .px2vw(left, 350);
+      .px2vh(top, 120);
     }
     .mapActionWarpTop {
       position: absolute;
-      .px2vw(left, 0);
-      .px2vh(top, -100);
+      .px2vw(left, 350);
+      .px2vh(top, 60);
     }
     .factorySelect {
       position: absolute;
+      top: 0;
+      left: 0;
       z-index: 20;
       height: @boxHeaderHeight;
       padding: 0 5px;
@@ -204,12 +206,12 @@
       border: 1px solid #0052d9;
       border-radius: 3px;
       cursor: pointer;
-      .px2vw(left, 350);
-      .px2vw(width, 240);
-      .px2vh(top, 120);
+      .px2vh(width, 240);
     }
     .factorySelectAmap {
       position: absolute;
+      top: 0;
+      left: 0;
       z-index: 20;
       height: @boxHeaderHeight;
       padding: 0 5px;
@@ -219,12 +221,11 @@
       border: 1px solid #0f83ff;
       border-radius: 3px;
       cursor: pointer;
-      .px2vh(top, 70);
-      .px2vw(left, 350);
       .px2vw(width, 240);
     }
     .carFilterTagWarp {
       position: absolute;
+      left: 0;
       z-index: 20;
       display: flex;
       justify-content: space-between;
@@ -232,8 +233,7 @@
       color: #6cccff;
       border-radius: 3px;
       cursor: pointer;
-      .px2vw(left, 350);
-      .px2vh(top, 185);
+      .px2vh(top, 60);
       .carTag {
         display: flex;
         align-items: center;
@@ -322,14 +322,14 @@
     }
     .carFilterTagWarpAmap {
       position: absolute;
+      left: 0;
       z-index: 20;
       display: flex;
       justify-content: space-between;
       width: 200px;
       border-radius: 3px;
       cursor: pointer;
-      .px2vw(left, 350);
-      .px2vh(top, 120);
+      .px2vh(top, 50);
       .carTag {
         display: flex;
         align-items: center;

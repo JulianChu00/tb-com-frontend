@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-05 13:23:34
+ * @LastEditTime: 2024-07-08 09:17:54
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -71,9 +71,7 @@ function MapCharts(props: any) {
   // 是否冷链角色
   const coldChainRoles = ['SPLLDDJSLQ', 'SFWDGLY', 'SPLLDDJSXY'];
   // 判断rolesList中是否有roleKey等于coldChainRoles中的元素(食品业务版本再做)
-  // const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
-  const isColdChain = false;
-
+  const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
   const {
     deptNoStr,
     onCloseBottom, //收起底部节点数据模块
@@ -149,13 +147,11 @@ function MapCharts(props: any) {
     });
     queryTopCard();
     queryCarrierCarStatistics(carFilterParams);
-    queryFeedFactory();
-    queryBreedingUnitLocation();
-    // 非冷链的才看猪场、饲料厂（食品版本再做）
-    // if (!isColdChain) {
-    //   queryFeedFactory();
-    //   queryBreedingUnitLocation();
-    // }
+    // 非冷链的才看猪场、饲料厂
+    if (!isColdChain) {
+      queryFeedFactory();
+      queryBreedingUnitLocation();
+    }
   };
 
   const queryCarrierCarStatistics = (obj: any) => {
@@ -175,7 +171,15 @@ function MapCharts(props: any) {
       ...params,
     }).then((res: any) => {
       if (res.code === 200) {
-        const carList = res.data?.carList || [];
+        const allCarList = res.data?.carList || []; //全部车辆
+        let carList = [];
+        // 食品的车辆
+        if (isColdChain) {
+          carList = allCarList.filter((item) => item.order_type == '食品');
+        } else {
+          carList = allCarList.filter((item) => item.order_type !== '食品');
+        }
+
         const carrierList = res.data?.carrierList || [];
         if (carrierList.length) {
           setTreeData([
@@ -1075,18 +1079,24 @@ function MapCharts(props: any) {
       )}
 
       {isShowMask ? <div className={styles.contentMask}></div> : ''}
-      <div className={styles.mapActionWarp}>
-        <Row
-          className={isAmapVisible ? styles.factorySelectAmap : styles.factorySelect}
-          onClick={() => {
-            setAddressModalVisible(true);
-          }}
-        >
-          <Col span={22}>{currentAddress}</Col>
-          <Col span={2}>
-            {currentAddress ? <CloseCircleOutlined onClick={handleClear} /> : <DownOutlined />}
-          </Col>
-        </Row>
+      <div className={isAmapVisible?styles.mapActionWarpTop:styles.mapActionWarp}>
+        {/* 食品不需要猪场、饲料厂筛选 */}
+        {isColdChain ? (
+          ''
+        ) : (
+          <Row
+            className={isAmapVisible ? styles.factorySelectAmap : styles.factorySelect}
+            onClick={() => {
+              setAddressModalVisible(true);
+            }}
+          >
+            <Col span={22}>{currentAddress}</Col>
+            <Col span={2}>
+              {currentAddress ? <CloseCircleOutlined onClick={handleClear} /> : <DownOutlined />}
+            </Col>
+          </Row>
+        )}
+
         <CarFilterTag handleFilterCarList={handleFilterCarList} isAmapVisible={isAmapVisible} />
       </div>
 
@@ -1144,6 +1154,7 @@ function MapCharts(props: any) {
           <div className={styles.routeRowIcon2}></div>
           <span>导航路线</span>
         </div>
+        {/* 食品不需要猪场 */}
         {isColdChain ? (
           ''
         ) : (
@@ -1154,6 +1165,8 @@ function MapCharts(props: any) {
             <span>猪场({pigFactory.length})</span>
           </div>
         )}
+        {/* 食品不需要饲料厂 */}
+
         {isColdChain ? (
           ''
         ) : (
