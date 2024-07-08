@@ -1408,12 +1408,10 @@ export default function OrderListManage(props: any) {
 
     setExportLoading(true);
     const queryParams = getQueryParams();
+
     queryParams.columnList = new_list;
     const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
-    const exportUrl =
-      showType === '1'
-        ? '/logistics/mesTransportDelivery/exportList'
-        : '/logistics/mesTransportDelivery/customer/export';
+    const exportUrl = '/logistics/mesTransportDelivery/exportList';
     exportData(
       exportUrl,
       { ...queryParams },
