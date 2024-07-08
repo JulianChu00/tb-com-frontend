@@ -133,14 +133,21 @@ export default function CarToolTipBox(props: any) {
             <i></i>
             <span>行驶里程(km)：</span>
             {/* 饲料取值new_mileage */}
-            <span className={styles.listValue}>{new_settleMileage}</span>
+            <span className={styles.listValue}>
+              {orderTypeDesc === '饲料' ? new_mileage : new_settleMileage}
+            </span>
           </div>
           {/* 饲料单据 */}
-          {/* <div>
-            <i></i>
-            <span>标准运距：</span>
-            <span className={styles.listValue}>{standardMileage}</span>
-          </div> */}
+          {orderTypeDesc === '饲料' ? (
+            <div>
+              <i></i>
+              <span>标准运距：</span>
+              <span className={styles.listValue}>{standardMileage}</span>
+            </div>
+          ) : (
+            ''
+          )}
+
           <div>
             <i></i>
             <span>货物总重(吨)：</span>

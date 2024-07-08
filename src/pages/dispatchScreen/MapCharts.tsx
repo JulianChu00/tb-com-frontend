@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-05 09:11:14
+ * @LastEditTime: 2024-07-08 15:27:51
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -332,15 +332,12 @@ function MapCharts(props: any) {
     const plateCircleIndex = option.series.findIndex(
       (item: any) => item.name === 'plateNumberCircle',
     );
-    const proviceIndex = option.series.findIndex((item: any) => item.name === '省份标记');
     // zoomLevel小于ZOOM_LEVEL  展示数字
     if (zoomLevel < ZOOM_LEVEL) {
       if (plateCircleIndex > -1) {
         // 删除索引为plateNumberIndex的数据
         option.series[plateCircleIndex].data = new_carListData;
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = false;
-        }
+     
         if (plateNumberIndex > -1) {
           option.series[plateNumberIndex].data = [];
         }
@@ -348,9 +345,7 @@ function MapCharts(props: any) {
         if (plateNumberIndex > -1) {
           option.series[plateNumberIndex].data = [];
         }
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = false;
-        }
+  
         option.series.push({
           name: 'plateNumberCircle',
           type: 'scatter', //猪场
@@ -381,16 +376,12 @@ function MapCharts(props: any) {
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
         }
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = true;
-        }
+      
       } else {
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
         }
-        if (proviceIndex > -1) {
-          option.series[proviceIndex].label.normal.show = true;
-        }
+    
 
         option.series.push({
           name: 'plateNumber',
@@ -415,7 +406,7 @@ function MapCharts(props: any) {
     const data = china.features.filter((it: any) => {
       return dataName.includes(it.properties.name);
     });
-    const regionData = data.map((it) => {
+    const regionData = province.features.map((it) => {
       return {
         name: it.properties.name,
         value: it.properties.cp,
@@ -889,7 +880,6 @@ function MapCharts(props: any) {
     });
   };
   const handleChangeMap = async (item: any) => {
-    console.log(item, 'item');
     // 查询车辆实时位置
     if (!item.startPoint || !item.endPoint) {
       message.error('起止地点不能为空');
