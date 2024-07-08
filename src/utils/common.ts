@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-07-02 08:39:49
+ * @LastEditTime: 2024-07-08 10:50:25
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -3643,7 +3643,7 @@ export const SETTLE_EXPORT_COLDKH = [
   'SAP销售单号',
   '客户姓名(卸货顺序由下至上)',
   '货物信息',
-  '到货时间',
+  '发车时间',
   '物流线路',
   '订单重量',
   '装载重量(KG)/装载率',

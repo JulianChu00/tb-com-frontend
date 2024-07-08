@@ -1489,7 +1489,6 @@ export default function OrderListManage(props: any) {
     setUpdateVisible,
     querDataList: onSubmit,
   };
-  console.log(tableData, 'table');
   // 动态设置antd protable表格高度
   return (
     <div ref={tableRef}>
