@@ -3,7 +3,7 @@
  * @Description: 饲料大屏首页
  * @Autor: zsf
  * @Date: 2024-05-06 10:15:50
- * @LastEditTime: 2024-06-03 17:04:17
+ * @LastEditTime: 2024-07-04 15:35:11
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -190,7 +190,7 @@ export default function Index(props: any) {
           const new_data = list.map((item) => {
             return {
               ...item,
-              value: Number(item.radio.toFixed(2)),
+              value:item.radio? Number(item.radio.toFixed(2)):0,
               name: item.dept_name,
             };
           });
@@ -264,7 +264,7 @@ export default function Index(props: any) {
         const list = _.get(res, 'data.list', []);
         const new_data = list.map((item) => {
           return {
-            value: Number(item.amount.toFixed(2)),
+            value:item.amount? Number(item.amount.toFixed(2)):0,
 
             name: item.dept_name,
           };
@@ -289,7 +289,7 @@ export default function Index(props: any) {
         const list = _.get(res, 'data.list', []);
         const new_data = list.map((item) => {
           return {
-            value: Number(item.cnt.toFixed(2)),
+            value:item.cnt? Number(item.cnt.toFixed(2)):0,
             name: item.dept_name,
           };
         });
@@ -313,7 +313,7 @@ export default function Index(props: any) {
         const list = _.get(res, 'data.list', []);
         const new_data = list.map((item) => {
           return {
-            value: Number(item.mileage.toFixed(2)),
+            value: item.mileage?Number(item.mileage.toFixed(2)):0,
             name: item.dept_name,
           };
         });
@@ -351,7 +351,7 @@ export default function Index(props: any) {
         const new_data = list.map((item) => {
           return {
             ...item,
-            value: Number(item.unitprice.toFixed(2)),
+            value: item.unitprice?Number(item.unitprice.toFixed(2)):0,
             name: item.dept_name,
           };
         });
@@ -401,7 +401,7 @@ export default function Index(props: any) {
         const new_data = list.map((item) => {
           return {
             ...item,
-            value: Number(item.avg.toFixed(2)),
+            value: item.avg?Number(item.avg.toFixed(2)):0,
             name: item.dept_name,
           };
         });

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-25 18:21:53
- * @LastEditTime: 2024-06-13 17:02:20
+ * @LastEditTime: 2024-07-08 15:31:46
  */
 import React from 'react';
 import styles from './topCard.less';
@@ -11,6 +11,7 @@ import { Space } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { money2Thousandth, formatNumber } from '@/utils/utils';
 import classNames from 'classnames';
+import CustomIcon from '@/utils/CustomIcon';
 
 export default function TopCard(props: any) {
   const { title, number, icon, color, isManager } = props;

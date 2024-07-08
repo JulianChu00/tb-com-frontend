@@ -3,11 +3,11 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-02 11:30:02
+ * @LastEditTime: 2024-07-05 10:35:37
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
-import { DatePicker, Space } from 'antd';
+import { DatePicker, Space, Select } from 'antd';
 import moment from 'moment';
 import '@/global.less';
 import { FullscreenOutlined, ReloadOutlined } from '@ant-design/icons';
@@ -17,10 +17,13 @@ import MapCharts from './MapCharts';
 import { mapParams, typeList } from '../common';
 import CustomIcon from '@/utils/CustomIcon';
 const { RangePicker } = DatePicker;
+const { Option } = Select;
 export default function Index() {
   const mapChartRef = useRef(null);
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
+  const deptList = currentUser.depts || [];
+
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
   const [activeTab, setActiveTab] = useState(''); //默认选中面板
@@ -34,6 +37,7 @@ export default function Index() {
   const [carListData, setCarListData] = useState([]); //地图车辆
   const [carListLoading, setCarListLoading] = useState(true); //地图车辆
   const [showTop, setShowTop] = useState(true);
+  const [deptNoStr, setDeptNoStr] = useState([]); //当前选择的部门
 
   const [AMapParams, setAMapParams] = useState({
     ...mapParams,
@@ -94,11 +98,15 @@ export default function Index() {
   const handleGoBusiness = () => {
     openNewRoute('/#/statistics/dataSummary');
   };
+  const handleChange = (value: any) => {
+    setDeptNoStr(value);
+  };
 
   // 地图
   const mapChartsProps = {
     dateRange,
     isOpenDatePanel,
+    deptNoStr,
     setIsShowMask,
     onCloseBottom,
     isShowBottom,
@@ -130,10 +138,33 @@ export default function Index() {
       >
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
-          <Space className={styles.currentDate}>
+          <div className={styles.carrierSelect} id="carrierSelect">
+            <Select
+              style={{ width: '100%' }}
+              allowClear={true}
+              value={deptNoStr}
+              onChange={handleChange}
+              mode="multiple"
+              maxTagCount={1}
+              maxTagTextLength={4}
+              placeholder="切换组织"
+              getPopupContainer={() => document.getElementById('carrierSelect')} //不然全屏模式下打不开
+            >
+              {Array.isArray(deptList)
+                ? deptList.map((item: any) => {
+                    return (
+                      <Option key={item.deptId} value={item.deptId}>
+                        {item.deptName}
+                      </Option>
+                    );
+                  })
+                : ''}
+            </Select>
+          </div>
+          {/* <Space className={styles.currentDate}>
 
             <span>{currentUser.roles[0].roleName}</span>
-          </Space>
+          </Space> */}
           <div className={styles.leftWarpDate} id="rangePicker">
             <RangePicker
               value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}

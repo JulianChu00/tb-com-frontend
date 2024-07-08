@@ -3,7 +3,7 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-05-27 17:13:35
+ * @LastEditTime: 2024-07-04 15:27:16
  */
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
@@ -218,10 +218,17 @@ export default function VehicleOperationBarchart(props: any) {
     if (!isOpenDatePanel || refreshFlag) {
       queryData();
     }
+    // window.addEventListener('resize', resizeChart);
+    // // 清理函数，移除事件监听
+    // return () => window.removeEventListener('resize', resizeChart);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
+
+  useEffect(() => {
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, []);
+
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();

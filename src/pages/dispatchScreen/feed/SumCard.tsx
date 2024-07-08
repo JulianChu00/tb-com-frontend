@@ -3,22 +3,33 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-06 11:51:29
- * @LastEditTime: 2024-05-31 11:20:37
+ * @LastEditTime: 2024-07-08 15:44:47
  */
 import React from 'react';
 import styles from './index.less';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
-import { Space } from 'antd';
+import { Space, Tooltip } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
-import { money2Thousandth ,formatNumber} from '@/utils/utils';
+import { money2Thousandth, formatNumber } from '@/utils/utils';
 import classNames from 'classnames';
+import CustomIcon from '@/utils/CustomIcon';
 export default function SumCard(props: any) {
   const { title, icon, value, setSubActiveTab, activeTab, cardData } = props;
   const handleClick = () => {
     setSubActiveTab(value);
   };
-  const new_number = formatNumber(cardData?.cnt||0);
+  const new_number = formatNumber(cardData?.cnt || 0);
 
+  
+  const showTooltip=()=>{
+    let tooltip=''
+    if(title==='总车次(按车去重)'){
+      tooltip='此页面展示的都是当天已完成确认（调度确认，不仅限于当天创建的）'
+    }else if(title==='及时率'){
+      tooltip='节点中司机到达卸货场时间早于订单中期望卸货时间则算及时'
+    }
+    return tooltip
+  }
   return (
     <div
       className={classNames({
@@ -28,16 +39,31 @@ export default function SumCard(props: any) {
       })}
       onClick={handleClick}
     >
+      {['总车次(按车去重)', '及时率'].includes(title) ? (
+        <Tooltip title={showTooltip()}>
+          <div className={styles.remarkIcon}>
+            <CustomIcon type="icon-a-lujing2" />
+          </div>
+        </Tooltip>
+      ) : (
+        ''
+      )}
+
       <Space className={styles.cardContent} size="large">
         <div className={styles.topCardLeft}>
           <img src={`${IMAGE_PATH}/screen/${icon}.png`} />
         </div>
         <div className={styles.topCardRight}>
           <div className={styles.topCardRightLabel}>{title}</div>
-          <div className={styles.topCardRightValue}>{money2Thousandth(new_number)||new_number}
-          {cardData?.cnt > 10000 ? <span className={styles.numberUnit}>万</span> : ''}
+          <div className={styles.topCardRightValue}>
+            {money2Thousandth(new_number) || new_number}
+            {cardData?.cnt > 10000 ? <span className={styles.numberUnit}>万</span> : ''}
 
-         { ['装载率','及时率'].includes(title)? <span className={styles.topCardRightUnit}>%</span>:''}
+            {['装载率', '及时率'].includes(title) ? (
+              <span className={styles.topCardRightUnit}>%</span>
+            ) : (
+              ''
+            )}
           </div>
         </div>
       </Space>

@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-02 19:24:04
+ * @LastEditTime: 2024-07-05 15:22:12
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -17,7 +17,7 @@ import { Loading } from '@/components/Loading';
 import { usePublish } from '@/utils/pubsubHook';
 
 import { queryRouterPath } from '@/services/Common';
-import { getWayBillMileageWeigh, getTencentRoutePlanning } from '@/services/Screen';
+import { getWayBillMileageWeigh, getDrivingRoutePlanning } from '@/services/Screen';
 
 const { TreeNode } = Tree;
 
@@ -86,7 +86,7 @@ export default function CarTree(props: any) {
         truckPlanData: [],
         speedRouteList: [],
         stopPointData: [],
-        isClear:true
+        isClear: true,
       });
       setShowTop(true);
     }
@@ -97,6 +97,7 @@ export default function CarTree(props: any) {
       message.error('起止地点不能为空');
       return;
     }
+
     let resData = await getWayBillMileageWeigh({
       transportOrderNo: item.transport_order_no,
       startPoint: item.loading_place,
@@ -112,18 +113,33 @@ export default function CarTree(props: any) {
       const { routes, ...rest } = resData.data;
       // 车辆实时位置（来自邦运通上报）
       const location = rest.location ? JSON.parse(rest.location) : null;
-      let carData = location
-        ? [
-            {
-              name: '车辆',
-              value: location ? [Number(location.lng), Number(location.lat)] : [],
-              ...rest,
-              plateNumber: item.plate_number,
-              startPoint: item.loading_place || '',
-              endPoint: item.unloading_place || '',
-            },
-          ]
-        : [];
+      let carData: any = [];
+      if (location) {
+        // 剩余里程
+        let remainingData = await getDrivingRoutePlanning({
+          startPointLocation: `${location.lat},${location.lng}`,
+          endPoint: item.unloading_place,
+        });
+        if (remainingData?.code === 200) {
+          const distance = remainingData.data?.distance; //米
+          const duration = remainingData.data?.duration; //分钟
+          carData = location
+            ? [
+                {
+                  name: '车辆',
+                  value: location ? [Number(location.lng), Number(location.lat)] : [],
+                  ...rest,
+                  distance,
+                  duration,
+                  plateNumber: item.plate_number,
+                  startPoint: item.loading_place || '',
+                  endPoint: item.unloading_place || '',
+                },
+              ]
+            : [];
+        }
+      }
+
       // 停车点数据
       const uploadRecordList = resData?.data?.uploadRecordList || [];
       let stopPointData =
@@ -153,23 +169,38 @@ export default function CarTree(props: any) {
         });
         if (res.code === 200) {
           const trackList = res.rows.length ? res.rows[0].trackList : [];
-          carData = trackList.length
-            ? [
-                {
-                  name: '车辆',
-                  value: trackList.length
-                    ? [
-                        Number(trackList[trackList.length - 1].lon),
-                        Number(trackList[trackList.length - 1].lat),
-                      ]
-                    : [],
-                  ...rest,
-                  plateNumber: item.plate_number,
-                  startPoint: item.loading_place,
-                  endPoint: item.unloading_place,
-                },
-              ]
-            : [];
+          const lat = trackList.length ? trackList[trackList.length - 1].lat : '';
+          const lon = trackList.length ? trackList[trackList.length - 1].lon : '';
+          if (Array.isArray(trackList) && trackList.length) {
+            // 剩余里程
+            let remainingData = await getDrivingRoutePlanning({
+              startPointLocation: `${lat},${lon}`,
+              endPoint: item.unloading_place,
+            });
+            if (remainingData?.code === 200) {
+              const distance = remainingData.data?.distance; //米
+              const duration = remainingData.data?.duration; //分钟
+              carData = trackList.length
+                ? [
+                    {
+                      name: '车辆',
+                      value: trackList.length
+                        ? [
+                            Number(trackList[trackList.length - 1].lon),
+                            Number(trackList[trackList.length - 1].lat),
+                          ]
+                        : [],
+                      ...rest,
+                      distance,
+                      duration,
+                      plateNumber: item.plate_number,
+                      startPoint: item.loading_place,
+                      endPoint: item.unloading_place,
+                    },
+                  ]
+                : [];
+            }
+          }
         } else {
           message.error('查询车辆实时位置失败');
         }
@@ -259,6 +290,7 @@ export default function CarTree(props: any) {
           endPoint: item.unloading_place,
         };
       });
+
       publish('searchCarRoute', {
         routeData, //行驶路线
         carData,
@@ -299,8 +331,7 @@ export default function CarTree(props: any) {
   };
   const renderTreeNodes = (data: any) =>
     data.map((item: any) => {
-      const isLeaf = !item.children || !item.children.length; //是否叶子节点
-      const { status, alarmFlag, stopFlag } = item;
+      const { status, alarmFlag, stopFlag, isLeaf } = item;
       const statusDesc = tabList.find((item) => item.value === status)?.label;
       if (isLeaf) {
         return (

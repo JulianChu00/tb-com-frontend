@@ -25,6 +25,7 @@
     }
 
     .cardBody {
+      position: relative;
       height: 100%;
       background: rgba(0, 38, 94, 0.8);
       border: 1px solid;
@@ -35,7 +36,14 @@
           rgba(0, 218, 255, 0.1) 100%
         )
         1;
-
+      .remarkIcon {
+        position: absolute;
+        z-index: 10;
+        cursor: pointer;
+        .px2vw(right, 10);
+        .px2vh(top, 10);
+        .px2font(20);
+      }
       .cardContent {
         position: relative;
         display: flex;

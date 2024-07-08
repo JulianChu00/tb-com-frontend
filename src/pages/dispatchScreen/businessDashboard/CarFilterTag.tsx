@@ -42,7 +42,56 @@ const pigTypeList = [
     value: '4',
   },
 ];
+// 饲料类型
+const feedTypeList = [
+  {
+    label: '母猪场',
+    value: '1',
+  },
+  {
+    label: '育肥场',
+    value: '2',
+  },
+  {
+    label: '服务部',
+    value: '3',
+  },
+];
 export default function CarFilterTag(props: any) {
+  const userInfo = sessionStorage.getItem('userInfo');
+  const currentUser = JSON.parse(userInfo as any);
+  const rolesList = currentUser.roles || [];
+  // 是否冷链角色
+  const coldChainRoles = ['SPLLDDJSLQ', 'SFWDGLY', 'SPLLDDJSXY'];
+  const systemAdmin = ['admin', 'zbgl'];
+  // 判断rolesList中是否有roleKey等于coldChainRoles中的元素
+  const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
+  const isAdmin = rolesList.some((item) => systemAdmin.includes(item.roleKey));
+  const carTagList = [
+    {
+      label: '全部',
+      value: '1',
+      show: true,
+    },
+    {
+      label: '猪只车',
+      value: '2',
+      icon: 'icon-icon04_zzc',
+      show: !isColdChain || isAdmin,
+    },
+    {
+      label: '饲料车',
+      value: '3',
+      icon: 'icon-icon05_slc',
+      show: !isColdChain || isAdmin,
+    },
+    {
+      label: '冷链车',
+      value: '4',
+      icon: 'icon-icon_ll',
+      show: isColdChain || isAdmin,
+    },
+  ];
   const { handleFilterCarList, isAmapVisible } = props;
   const [activeKey, setActiveKey] = useState('1');
   const [activePig, setActivePig] = useState('');
@@ -72,6 +121,10 @@ export default function CarFilterTag(props: any) {
     }
     return url;
   };
+  const showSubList = {
+    '2': pigTypeList,
+    '3': feedTypeList,
+  };
   return (
     <div className={isAmapVisible ? styles.carFilterTagWarpAmap : styles.carFilterTagWarp}>
       <div>
@@ -87,6 +140,7 @@ export default function CarFilterTag(props: any) {
               onClick={() => {
                 handleSelect(item);
               }}
+              style={{ display: item.show ? 'flex' : 'none' }}
             >
               {item.value === '1' ? '' : <CustomIcon className={styles.carIcon} type={item.icon} />}
               {item.label}
@@ -94,44 +148,50 @@ export default function CarFilterTag(props: any) {
           );
         })}
       </div>
-      <div className={styles.rightBox} style={{ display: activeKey === '2' ? 'block' : 'none' }}>
-        {pigTypeList.map((item, index) => {
-          return (
-            <div className={styles.shipCardItem} key={item.value}>
-              <div className={styles.shipCardItem}>
-                <div className={styles.cardItemPointWarp}>
-                  <div
-                    className={classNames({
-                      [styles.cardItemPoint]: true,
-                      [styles.cardItemPointActived]: activePig === item.value,
-                    })}
-                  ></div>
+      <div
+        className={styles.rightBox}
+        style={{ display: ['2', '3'].includes(activeKey) ? 'block' : 'none' }}
+      >
+        {Array.isArray(showSubList[activeKey]) && showSubList[activeKey].length
+          ? showSubList[activeKey].map((item, index) => {
+              return (
+                <div className={styles.shipCardItem} key={item.value}>
+                  <div className={styles.shipCardItem}>
+                    <div className={styles.cardItemPointWarp}>
+                      <div
+                        className={classNames({
+                          [styles.cardItemPoint]: true,
+                          [styles.cardItemPointActived]: activePig === item.value,
+                        })}
+                      ></div>
+                    </div>
+                    <div
+                      className={styles.rightWarp}
+                      onClick={() => {
+                        handleClick(item);
+                      }}
+                      style={{
+                        backgroundImage: showBackground(item.value),
+                      }}
+                    >
+                      {item.label}
+                    </div>
+                  </div>
+                  {showSubList[activeKey].length > 1 &&
+                  index !== showSubList[activeKey].length - 1 ? (
+                    <div
+                      className={classNames({
+                        [styles.divider]: true,
+                        [styles.dividerEnd]: activePig === item.value,
+                      })}
+                    ></div>
+                  ) : (
+                    ''
+                  )}
                 </div>
-                <div
-                  className={styles.rightWarp}
-                  onClick={() => {
-                    handleClick(item);
-                  }}
-                  style={{
-                    backgroundImage: showBackground(item.value),
-                  }}
-                >
-                  {item.label}
-                </div>
-              </div>
-              {pigTypeList.length > 1 && index !== pigTypeList.length - 1 ? (
-                <div
-                  className={classNames({
-                    [styles.divider]: true,
-                    [styles.dividerEnd]: activePig === item.value,
-                  })}
-                ></div>
-              ) : (
-                ''
-              )}
-            </div>
-          );
-        })}
+              );
+            })
+          : ''}
       </div>
     </div>
   );

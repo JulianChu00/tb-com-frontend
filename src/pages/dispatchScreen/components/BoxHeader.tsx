@@ -3,17 +3,18 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-06-04 14:46:47
+ * @LastEditTime: 2024-07-08 15:50:57
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
 import { IMAGE_PATH } from '@/utils/common';
-import { Select } from 'antd';
+import { Select, Tooltip } from 'antd';
 import classNames from 'classnames';
 import { currentDate } from '../common';
 
 import { getOwnRoleRegionList } from '@/services/Common';
 import { MenuFoldOutlined, MenuUnfoldOutlined, RightCircleFilled } from '@ant-design/icons';
+import CustomIcon from '@/utils/CustomIcon';
 const { Option } = Select;
 export default function BoxHeader(props: any) {
   const {
@@ -56,7 +57,16 @@ export default function BoxHeader(props: any) {
   return (
     <div className={styles.headerBoxWarp}>
       <div className={styles.boxIconWarp}></div>
-      <div>{title}</div>
+      <div className={styles.boxTitle}>
+        {title}
+        {title === '运费总金额(元)' ? (
+          <Tooltip title='当天创建的运单，根据货物或里程预估的结算金额（调度确认，不仅限于当天确认的）'>
+              <CustomIcon type="icon-a-lujing2" className={styles.remarkIcon}/>
+          </Tooltip>
+        ) : (
+          ''
+        )}
+      </div>
       {Component[title]}
     </div>
   );

@@ -25,7 +25,7 @@ export default function TableGroup(props: any) {
 
     return ref.current;
   }
-  const { refreshFlag, dateRange, isOpenDatePanel, activeTab } = props;
+  const { refreshFlag, dateRange, isOpenDatePanel, activeTab, deptNoStr } = props;
   // 预警
   const [warnDataSource, setWarnDataSource] = useState([]);
   const [warnTotal, setWarnTotal] = useState(0);
@@ -287,6 +287,7 @@ export default function TableGroup(props: any) {
       bizType: activeTab,
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     getGpsAlarm({ ...params }).then((res: any) => {
       if (res.code === 200) {
@@ -309,6 +310,8 @@ export default function TableGroup(props: any) {
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       plateNumber,
       bizType: activeTab,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+
       ...pageObj,
     }).then((res: any) => {
       if (res.code === 200) {
@@ -330,6 +333,7 @@ export default function TableGroup(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       plateNumber,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
       ...pageObj,
     }).then((res: any) => {
       if (res.code === 200) {
@@ -351,6 +355,7 @@ export default function TableGroup(props: any) {
       ...pageObj,
       plateNumber,
       bizType: activeTab,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
 
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
@@ -370,7 +375,7 @@ export default function TableGroup(props: any) {
   };
   useEffect(() => {
     if (activeTab) {
-      if (!isOpenDatePanel || refreshFlag) {
+      if (!isOpenDatePanel || refreshFlag || deptNoStr.length) {
         // 切换了类型 需要初始化数据
         if (previousActiveTab !== activeTab) {
           setWarnPage({ ...DEFAULT_PAGE });
@@ -383,7 +388,7 @@ export default function TableGroup(props: any) {
         }
       }
     }
-  }, [refreshFlag, dateRange, isOpenDatePanel, activeTab]);
+  }, [refreshFlag, dateRange, isOpenDatePanel, activeTab, deptNoStr]);
   const handleSearchCar = (page?: any) => {
     queryData(page || warnPage);
     if (activeTab === '猪只') {

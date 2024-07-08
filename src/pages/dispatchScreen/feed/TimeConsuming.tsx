@@ -13,7 +13,7 @@ export default function TimeConsuming(props: any) {
   let data1Max = Math.max.apply(Math, data1);
   let data2 = [];
   for (let i = 0; i < data1.length; i++) {
-    data2.push(data1Max * 1.2);
+    data2.push(data1Max);
   }
 
   const timeConsumingRef = useRef(null);
@@ -39,6 +39,9 @@ export default function TimeConsuming(props: any) {
           color: '#fff',
         },
         formatter: (params: any) => {
+          if(params.seriesName==='最大值'){
+            return ''
+          }
           const newParams = {
             data: {
               name: params.name,
@@ -81,7 +84,7 @@ export default function TimeConsuming(props: any) {
       },
       series: [
         {
-          name: '每单平均耗时(分钟)',
+          name: '每单平均耗时(分钟)1',
           // 分隔
           type: 'pictorialBar',
           itemStyle: {
@@ -102,7 +105,7 @@ export default function TimeConsuming(props: any) {
           z: 2,
         },
         {
-          name: '每单平均耗时(分钟)',
+          name: '最大值',
           type: 'bar',
           barGap: '-100%',
 

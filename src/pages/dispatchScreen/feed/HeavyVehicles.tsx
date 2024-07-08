@@ -40,6 +40,9 @@ export default function HeavyVehicles(props: any) {
           color: '#fff',
         },
         formatter: (params: any) => {
+          if (params.seriesName === '最大值') {
+            return '';
+          }
           const newParams = {
             data: {
               name: params.name,
@@ -114,7 +117,7 @@ export default function HeavyVehicles(props: any) {
           data: salvProValue,
         },
         {
-          name: '重车平均运距(KM)',
+          name: '最大值',
           type: 'bar',
           barMaxWidth: 10,
           barGap: '-100%',
