@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Space, Tooltip, Transfer, Popconfirm, Input, Radio } from 'antd';
-import { useActivate } from 'umi';
+import { traverseModifyRoutes, useActivate } from 'umi';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
 import _ from 'lodash';
@@ -180,24 +180,25 @@ export default function OrderListManage(props: any) {
       deliveryOrderTime,
       salesman,
       deliveryStatus,
+      loadingDate,
       ...rest
     } = formParams;
     const params = {
       ...rest,
       carrierIdList: carrierName,
       customerStr: customerName,
-      deliveryDateStart: deliveryDate ? moment(deliveryDate[0]).format('YYYY-MM-DD HH:mm:ss') : '',
-      deliveryDateEnd: deliveryDate ? moment(deliveryDate[1]).format('YYYY-MM-DD HH:mm:ss') : '',
       plateNumberList: plateNumber,
+      loadingDateStart: loadingDate ? moment(loadingDate[0]).format('YYYY-MM-DD') : '',
+      loadingDateEnd: loadingDate ? moment(loadingDate[1]).format('YYYY-MM-DD') : '',
       orderTimeStart: salesOrderNo
         ? ''
         : deliveryOrderTime
-        ? moment(deliveryOrderTime[0]).format('YYYY-MM-DD HH:mm:ss')
+        ? moment(deliveryOrderTime[0]).format('YYYY-MM-DD')
         : '',
       orderTimeEnd: salesOrderNo
         ? ''
         : deliveryOrderTime
-        ? moment(deliveryOrderTime[1]).format('YYYY-MM-DD HH:mm:ss')
+        ? moment(deliveryOrderTime[1]).format('YYYY-MM-DD')
         : '',
       salesmanStr: salesman,
       deliveryStatus,
@@ -678,25 +679,52 @@ export default function OrderListManage(props: any) {
       },
     },
     {
-      title: '到货时间',
-      key: 'deliveryDate',
-      dataIndex: 'deliveryDate',
+      title: '发货日期',
+      key: 'loadingDate',
+      dataIndex: 'loadingDate',
+      hideInTable: hideColumns('loadingDate'),
+      width: 120,
+      order: 6,
       fieldProps: {
         ranges: { ...DATE_RANGE },
-        showTime: { format: 'HH:mm:ss' },
+      },
+      formItemProps: { label: '发车日期' },
+      valueType: 'dateRange',
+      // initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      initialValue: salesOrderNo
+        ? []
+        : [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      render: (text: any, record: any) => {
+        return (
+          <span style={{ fontSize: 12 }}>
+            {record.loadingDate ? moment(record.loadingDate).format('YYYY-MM-DD') : ''}
+          </span>
+        );
+      },
+    },
+    {
+      title: '单据日期',
+      key: 'deliveryOrderTime',
+      dataIndex: 'deliveryOrderTime',
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
       },
       order: 5,
       width: 150,
       ellipsis: true,
-      hideInTable: hideColumns('deliveryDate'),
-      valueType: 'dateTimeRange',
+      hideInTable: hideColumns('deliveryOrderTime'),
+      valueType: 'dateRange',
       // initialValue: [
       //   moment().subtract(2, 'days').format('YYYY-MM-DD 00:00:00'),
       //   // moment().format('YYYY-MM-DD 00:00:00'),
       //   moment().format('YYYY-MM-DD 23:59:59'),
       // ],
       render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(record.deliveryDate)}</span>;
+        return (
+          <span style={{ fontSize: 12 }}>
+            {record.deliveryOrderTime ? moment(record.deliveryOrderTime).format('YYYY-MM-DD') : ''}
+          </span>
+        );
       },
     },
     {
@@ -838,24 +866,7 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       hideInTable: hideColumns('dispatcher'),
     },
-    {
-      title: '运单日期',
-      key: 'deliveryOrderTime',
-      dataIndex: 'deliveryOrderTime',
-      hideInTable: true,
-      order: 6,
-      fieldProps: {
-        ranges: { ...DATE_RANGE },
-      },
-      valueType: 'dateRange',
-      // initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
-      initialValue: salesOrderNo
-        ? []
-        : [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
-      render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
-      },
-    },
+
     {
       title: '司机',
       key: 'driverStr',
@@ -1079,11 +1090,12 @@ export default function OrderListManage(props: any) {
       search: false,
     },
     {
-      title: '运单日期',
-      key: 'deliveryOrderTime',
-      dataIndex: 'deliveryOrderTime',
-      hideInTable: true,
+      title: '发车日期',
+      key: 'loadingDate',
+      dataIndex: 'loadingDate',
+      hideInTable: hideColumns('loadingDate'),
       order: 6,
+      width: 120,
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
@@ -1092,7 +1104,11 @@ export default function OrderListManage(props: any) {
         ? []
         : [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       render: (text: any, record: any) => {
-        return <span style={{ fontSize: 12 }}>{getFormatDate(record.orderDate)}</span>;
+        return (
+          <span style={{ fontSize: 12 }}>
+            {record.loadingDate ? moment(record.loadingDate).format('YYYY-MM-DD') : ''}
+          </span>
+        );
       },
     },
 
@@ -1207,29 +1223,18 @@ export default function OrderListManage(props: any) {
         return <GoodsPanel goodsList={mesReceiptVOList} index={index} />;
       },
     },
-
     {
-      title: '到货日期',
-      key: 'deliveryDate',
-      dataIndex: 'deliveryDate',
+      title: '单据日期',
+      key: 'deliveryOrderTime',
+      dataIndex: 'deliveryOrderTime',
       fieldProps: {
         ranges: { ...DATE_RANGE },
-        showTime: { format: 'HH:mm:ss' },
       },
-      formItemProps: { label: '到货时间' },
-
       order: 5,
       width: 100,
       ellipsis: true,
-      hideInTable: hideColumns('deliveryDate'),
-      valueType: 'dateTimeRange',
-      render: (text: any, record: any) => {
-        return (
-          <span style={{ fontSize: 12 }}>
-            {record.loadingDate ? moment(record.loadingDate).format('YYYY-MM-DD') : ''}
-          </span>
-        );
-      },
+      hideInTable: true,
+      valueType: 'dateRange',
     },
     {
       title: '装载重量(KG)/装载率',
@@ -1403,12 +1408,10 @@ export default function OrderListManage(props: any) {
 
     setExportLoading(true);
     const queryParams = getQueryParams();
+
     queryParams.columnList = new_list;
     const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
-    const exportUrl =
-      showType === '1'
-        ? '/logistics/mesTransportDelivery/exportList'
-        : '/logistics/mesTransportDelivery/customer/export';
+    const exportUrl = '/logistics/mesTransportDelivery/exportList';
     exportData(
       exportUrl,
       { ...queryParams },
