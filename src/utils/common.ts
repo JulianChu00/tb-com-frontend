@@ -3718,10 +3718,10 @@ export const coldTransportDisplayColumnsKH = [
     exportTitle: '货物信息',
   },
   {
-    key: 'deliveryDate',
-    title: '到货时间',
+    key: 'loadingDate',
+    title: '发车日期',
     description: '',
-    exportTitle: '到货时间',
+    exportTitle: '发车日期',
   },
   {
     key: 'logisticsRoute',
@@ -3841,13 +3841,12 @@ export const coldTransportDisplayColumnsZC = [
     description: '',
     exportTitle: '销售单信息',
   },
- 
-  
+
   {
-    key: 'deliveryDate',
-    title: '到货时间',
+    key: 'loadingDate',
+    title: '发车日期',
     description: '',
-    exportTitle: '到货时间',
+    exportTitle: '发车日期',
   },
   {
     key: 'grossRateAndWeight',
