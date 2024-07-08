@@ -679,6 +679,30 @@ export default function OrderListManage(props: any) {
       },
     },
     {
+      title: '发货日期',
+      key: 'loadingDate',
+      dataIndex: 'loadingDate',
+      hideInTable: hideColumns('loadingDate'),
+      width: 120,
+      order: 6,
+      fieldProps: {
+        ranges: { ...DATE_RANGE },
+      },
+      formItemProps: { label: '发车日期' },
+      valueType: 'dateRange',
+      // initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      initialValue: salesOrderNo
+        ? []
+        : [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
+      render: (text: any, record: any) => {
+        return (
+          <span style={{ fontSize: 12 }}>
+            {record.loadingDate ? moment(record.loadingDate).format('YYYY-MM-DD') : ''}
+          </span>
+        );
+      },
+    },
+    {
       title: '单据日期',
       key: 'deliveryOrderTime',
       dataIndex: 'deliveryOrderTime',
@@ -842,29 +866,7 @@ export default function OrderListManage(props: any) {
       ellipsis: true,
       hideInTable: hideColumns('dispatcher'),
     },
-    {
-      title: '发车日期',
-      key: 'loadingDate',
-      dataIndex: 'loadingDate',
-      hideInTable: hideColumns('loadingDate'),
-      width: 120,
-      order: 6,
-      fieldProps: {
-        ranges: { ...DATE_RANGE },
-      },
-      valueType: 'dateRange',
-      // initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
-      initialValue: salesOrderNo
-        ? []
-        : [moment().format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
-      render: (text: any, record: any) => {
-        return (
-          <span style={{ fontSize: 12 }}>
-            {record.loadingDate ? moment(record.loadingDate).format('YYYY-MM-DD') : ''}
-          </span>
-        );
-      },
-    },
+
     {
       title: '司机',
       key: 'driverStr',
