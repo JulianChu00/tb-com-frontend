@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-08 09:17:54
+ * @LastEditTime: 2024-07-09 14:41:30
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -31,6 +31,7 @@ import TopCardPig from '../components/TopCardPig';
 import { useSubscribe, useUnsubscribe, usePublish } from '@/utils/pubsubHook';
 import { Col, Row, message } from 'antd';
 import CarToolTipBox from './CarToolTipBox';
+import ColdCard from './ColdCard';
 import {
   getRegionData,
   getCenterTop,
@@ -1079,7 +1080,7 @@ function MapCharts(props: any) {
       )}
 
       {isShowMask ? <div className={styles.contentMask}></div> : ''}
-      <div className={isAmapVisible?styles.mapActionWarpTop:styles.mapActionWarp}>
+      <div className={isAmapVisible ? styles.mapActionWarpTop : styles.mapActionWarp}>
         {/* 食品不需要猪场、饲料厂筛选 */}
         {isColdChain ? (
           ''
@@ -1103,7 +1104,11 @@ function MapCharts(props: any) {
       <div className={styles.mapChartsContainer} ref={chartRef}></div>
       {isAmapVisible ? (
         ''
-      ) : (
+      ) : 
+      // isManager ? (
+      //   <ColdCard showTop={showTop} isManager={isManager} />
+      // ) : 
+      (
         <div className={styles.contentTop2} style={{ display: showTop ? 'flex' : 'none' }}>
           <TopCard
             isManager={isManager}

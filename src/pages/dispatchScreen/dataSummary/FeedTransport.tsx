@@ -3,7 +3,7 @@
  * @Description: 饲料运输情况
  * @Autor: zsf
  * @Date: 2024-06-25 10:21:52
- * @LastEditTime: 2024-07-09 09:52:11
+ * @LastEditTime: 2024-07-09 15:13:05
  */
 
 import React, { useState, useEffect } from 'react';
@@ -163,15 +163,19 @@ export default function PigTransport(props: any) {
               <div style={{ width: '9%' }} className={styles.normalTd}>
                 车次
               </div>
-              <div style={{ width: '14%' }} className={styles.specialTd}>
+              <div style={{ width: '10%' }} className={styles.specialTd}>
                 <div>平均运距</div>
                 <div>(km)</div>
               </div>
-              <div style={{ width: '14%' }} className={styles.specialTd}>
+              <div style={{ width: '10%' }} className={styles.specialTd}>
                 <div>运输重量</div>
                 <div>(吨)</div>
               </div>
-              <div style={{ width: '12%' }} className={styles.normalTd}>
+              <div style={{ width: '10%' }} className={styles.specialTd}>
+                <div>运费金额</div>
+                <div>(元)</div>
+              </div>
+              <div style={{ width: '10%' }} className={styles.normalTd}>
                 满载率
               </div>
               <div className={styles.lastTd} style={{ width: '36%' }}>
@@ -216,21 +220,28 @@ export default function PigTransport(props: any) {
                       </div>
                       <div
                         className={styles.tableTd}
-                        style={{ width: '14%' }}
+                        style={{ width: '10%' }}
                         title={item.avgMileage}
                       >
                         {item.avgMileage}
                       </div>
                       <div
                         className={styles.tableTd}
-                        style={{ width: '14%' }}
+                        style={{ width: '10%' }}
                         title={item.goodsWeight}
                       >
                         {item.goodsWeight}
                       </div>
                       <div
                         className={styles.tableTd}
-                        style={{ width: '12%' }}
+                        style={{ width: '10%' }}
+                        title={item.amount}
+                      >
+                        {item.amount}
+                      </div>
+                      <div
+                        className={styles.tableTd}
+                        style={{ width: '10%' }}
                         title={`${item.loadRadio}${item.loadRadio ? '%' : ''}`}
                       >
                         {item.loadRadio}
@@ -289,15 +300,19 @@ export default function PigTransport(props: any) {
               <div className={styles.theadTd} style={{ width: '16%' }}>
                 猪场
               </div>
-              <div className={styles.specialTd} style={{ width: '14%' }}>
+              <div className={styles.specialTd} style={{ width: '10%' }}>
                 <div>平均运距</div>
                 <div>(km)</div>
               </div>
-              <div className={styles.specialTd} style={{ width: '14%' }}>
+              <div className={styles.specialTd} style={{ width: '10%' }}>
                 <div>运输重量</div>
                 <div>(吨)</div>
               </div>
-              <div className={styles.theadTd} style={{ width: '12%' }}>
+              <div className={styles.specialTd} style={{ width: '10%' }}>
+                <div>运费金额</div>
+                <div>(元)</div>
+              </div>
+              <div className={styles.theadTd} style={{ width: '10%' }}>
                 满载率
               </div>
               <div className={styles.lastTd} style={{ width: '36%' }}>
@@ -335,21 +350,28 @@ export default function PigTransport(props: any) {
                       </div>
                       <div
                         className={styles.tableTd}
-                        style={{ width: '14%' }}
+                        style={{ width: '10%' }}
                         title={item.avgMileage}
                       >
                         {item.avgMileage}
                       </div>
                       <div
                         className={`${styles.tableTd}`}
-                        style={{ width: '14%' }}
+                        style={{ width: '10%' }}
                         title={item.goodsWeight}
                       >
                         {item.goodsWeight}
                       </div>
                       <div
                         className={`${styles.tableTd}`}
-                        style={{ width: '12%' }}
+                        style={{ width: '10%' }}
+                        title={item.amount}
+                      >
+                        {item.amount}
+                      </div>
+                      <div
+                        className={`${styles.tableTd}`}
+                        style={{ width: '10%' }}
                         title={`${item.loadRadio} ${item.loadRadio ? '%' : ''}`}
                       >
                         {item.loadRadio}

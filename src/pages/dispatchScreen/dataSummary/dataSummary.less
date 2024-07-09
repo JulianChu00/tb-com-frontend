@@ -270,7 +270,7 @@
             .px2vw(width, 540);
           }
           .leftFeedTableBox {
-            .px2vw(width, 580);
+            width: calc((100% - 80px) / 2);
             .tabWarp {
               .px2vh(height, 30);
               margin-bottom: 10px;
@@ -313,7 +313,7 @@
               float: left;
               height: 100%;
               color: #fff;
-              text-indent: 12px;
+              text-align: center;
               border-right: 1px solid #007bff;
               .px2vh(line-height, 70);
               .overFlowEllipsis();
@@ -385,7 +385,8 @@
                 float: left;
                 width: calc(100% / 6);
                 height: 100%;
-                text-indent: 8px;
+                padding: 0 3px;
+                text-align: center;
                 border-right: 1px solid #007bff;
                 .px2vh(line-height, 70);
                 .overFlowEllipsis();
@@ -422,7 +423,8 @@
                 float: left;
                 width: calc(100% / 6);
                 height: 100%;
-                text-indent: 8px;
+                padding: 0 3px;
+                text-align: center;
                 border-right: 1px solid #007bff;
                 .px2vh(line-height, 40);
                 .overFlowEllipsis();
@@ -448,12 +450,13 @@
           }
 
           .middleBox {
-            .px2vw(width, 60);
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
+            width: 60px;
             height: auto;
+            margin: 0 10px;
             padding: 12px 0;
             text-align: center;
             background-repeat: no-repeat;
@@ -488,7 +491,7 @@
             max-height: 100%;
           }
           .rightFeedTableBox {
-            .px2vw(width, 610);
+            width: calc((100% - 80px) / 2);
           }
           .rightTableHeader {
             .px2vh(height, 60);
@@ -500,7 +503,7 @@
               width: 20%;
               height: 100%;
               color: #fff;
-              text-indent: 12px;
+              text-align: center;
               border-right: 1px solid #007bff;
               .px2vh(line-height, 60);
               .overFlowEllipsis();
@@ -560,7 +563,8 @@
                 float: left;
                 width: 20%;
                 height: 100%;
-                text-indent: 12px;
+                padding: 0 3px;
+                text-align: center;
                 border-right: 1px solid #007bff;
                 .px2vh(line-height, 40);
                 .overFlowEllipsis();
@@ -1089,4 +1093,18 @@
 :global(.ant-select-item-option-selected:not(.ant-select-item-option-disabled)) {
   color: #6cccff;
   background: rgba(0, 60, 130, 0.8) !important;
+}
+.goodsItem {
+  display: flex;
+  justify-content: space-between;
+  height: 25px;
+  overflow: hidden;
+}
+.showGoodsItem {
+  display: flex;
+  justify-content: space-between;
+  height: auto;
+}
+.showGoodsIcon {
+  line-height: 25px;
 }
