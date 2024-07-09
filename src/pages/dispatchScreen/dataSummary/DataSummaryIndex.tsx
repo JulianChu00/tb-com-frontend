@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-07-05 10:49:33
+ * @LastEditTime: 2024-07-09 10:09:52
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -66,6 +66,7 @@ export default function DataSummaryIndex(props: any) {
   const handleRefresh = () => {
     const time = moment().valueOf();
     setRefreshFlag(time);
+ 
   };
   const handleChange = (value: any) => {
     setDeptNoStr(value);
@@ -145,6 +146,10 @@ export default function DataSummaryIndex(props: any) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
+                  if (item.value === '食品') {
+                    message.warn('暂未开放，敬请期待');
+                    return;
+                  }
 
                   setActiveTab(item.value);
                 }}
@@ -158,9 +163,9 @@ export default function DataSummaryIndex(props: any) {
       <div className={styles.dataSummaryContent}>
         <div className={styles.dataSummaryTopWarp}>
           {activeTab === '猪只' ? (
-            <PigTransport deptNoStr={deptNoStr} />
+            <PigTransport deptNoStr={deptNoStr} refreshFlag={refreshFlag} />
           ) : (
-            <FeedTransport deptNoStr={deptNoStr} />
+            <FeedTransport deptNoStr={deptNoStr} refreshFlag={refreshFlag} />
           )}
 
           <div className={styles.rightWarp}>
@@ -182,6 +187,7 @@ export default function DataSummaryIndex(props: any) {
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
               deptNoStr={deptNoStr}
+              activeTab={activeTab}
             />
           </div>
         </div>
