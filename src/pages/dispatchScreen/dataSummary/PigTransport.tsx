@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-07-09 09:50:51
+ * @LastEditTime: 2024-07-09 16:15:42
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -198,7 +198,7 @@ export default function PigTransport(props: any) {
                         style={{ width: '10%' }}
                         title={item.carNum ? item.carNum.toString() : ''}
                       >
-                        {item.carNum}
+                        {item.carNum||0}
                       </div>
 
                       <div
@@ -206,7 +206,7 @@ export default function PigTransport(props: any) {
                         style={{ width: '15%' }}
                         title={`${item.loadRadio} ${item.loadRadio ? '%' : ''}`}
                       >
-                        {item.loadRadio}
+                        {item.loadRadio||0}
                         {item.loadRadio ? '%' : ''}
                       </div>
 
@@ -215,21 +215,21 @@ export default function PigTransport(props: any) {
                         style={{ width: '15%' }}
                         title={item.goodsNum ? item.goodsNum.toString() : ''}
                       >
-                        {item.goodsNum}
+                        {item.goodsNum||0}
                       </div>
                       <div
                         className={styles.tableTd}
                         style={{ width: '15%' }}
                         title={item.avgNum ? item.avgNum.toString() : ''}
                       >
-                        {item.avgNum}
+                        {item.avgNum||0}
                       </div>
                       <div
                         className={styles.tableTd}
                         style={{ width: '15%' }}
                         title={item.avgNumM ? item.avgNumM.toString() : ''}
                       >
-                        {item.avgNumM}
+                        {item.avgNumM||0}
                       </div>
                       <div
                         className={styles.tableTd}
@@ -239,7 +239,7 @@ export default function PigTransport(props: any) {
                         }`}
                       >
                         {item.radioM > 0 ? '+' : ''}
-                        {item.radioM}
+                        {item.radioM||0}
                         {item.radioM ? '%' : ''}
                       </div>
                     </div>
@@ -314,14 +314,14 @@ export default function PigTransport(props: any) {
                         {item.name}
                       </div>
                       <div className={styles.tableTd} style={{ width: '10%' }} title={item.carNum}>
-                        {item.carNum}
+                        {item.carNum||0}
                       </div>
                       <div
                         className={styles.tableTd}
                         style={{ width: '10%' }}
                         title={`${item.loadRadio}${item.loadRadio ? '%' : ''}`}
                       >
-                        {item.loadRadio}
+                        {item.loadRadio||0}
                         {item.loadRadio ? '%' : ''}
                       </div>
 
@@ -330,21 +330,21 @@ export default function PigTransport(props: any) {
                         style={{ width: '14%' }}
                         title={item.goodsNum}
                       >
-                        {item.goodsNum}
+                        {item.goodsNum||0}
                       </div>
                       <div
                         className={`${styles.tableTd}`}
                         style={{ width: '10.8%' }}
                         title={item.avgNum}
                       >
-                        {item.avgNum}
+                        {item.avgNum||0}
                       </div>
                       <div
                         className={`${styles.tableTd}`}
                         style={{ width: '10.8%' }}
                         title={item.avgNumM}
                       >
-                        {item.avgNumM}
+                        {item.avgNumM||0}
                       </div>
                       <div
                         className={`${styles.tableTd}`}
@@ -354,7 +354,7 @@ export default function PigTransport(props: any) {
                         }`}
                       >
                         {item.radioM > 0 ? '+' : ''}
-                        {item.radioM}
+                        {item.radioM||0}
                         {item.radioM ? '%' : ''}
                       </div>
                     </div>
