@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './dataSummary.less';
 import { Input, Table, message } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { DownOutlined, RightOutlined, SearchOutlined } from '@ant-design/icons';
 import moment from 'moment';
 import {
   getGpsAlarm,
@@ -170,9 +170,14 @@ export default function TableGroup(props: any) {
     },
     {
       title: '货量(吨)',
-      dataIndex: 'goods_avg_weight',
-      key: 'goods_avg_weight',
+      dataIndex: 'goodsList',
+      key: 'goodsList',
       width: '10%',
+      render: (text: any, record: any, index: number) => {
+        const { goodsList } = record;
+
+        return <GoodsPanel goodsList={goodsList} index={index} />;
+      },
     },
 
     {
@@ -621,6 +626,49 @@ export default function TableGroup(props: any) {
           },
         }}
       />
+    </div>
+  );
+}
+function GoodsPanel(props: any) {
+  const { goodsList, index } = props;
+  const [showGoodsIndex, setShowGoodsIndex] = useState(-1); //显示完整货物信息
+
+  if (!goodsList || goodsList.length === 0) return null;
+  return (
+    <div className={showGoodsIndex === index ? styles.showGoodsItem : styles.goodsItem}>
+      <div>
+        {goodsList.map((item: any, index: number) => {
+          return (
+            <div key={index}>
+              <div>
+                【{item.goodsType}】/{' '}
+                {item.goodsAvgWeight ? (item.goodsAvgWeight / 1000).toFixed(2) : 0}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {Array.isArray(goodsList) && goodsList.length > 1 ? (
+        <div className={styles.showGoodsIcon}>
+          {showGoodsIndex === index ? (
+            <DownOutlined
+              onClick={() => {
+                setShowGoodsIndex(-1);
+              }}
+              style={{ color: '#007bff' }}
+            />
+          ) : (
+            <RightOutlined
+              onClick={() => {
+                setShowGoodsIndex(index);
+              }}
+              style={{ color: '#007bff' }}
+            />
+          )}
+        </div>
+      ) : (
+        ''
+      )}
     </div>
   );
 }
