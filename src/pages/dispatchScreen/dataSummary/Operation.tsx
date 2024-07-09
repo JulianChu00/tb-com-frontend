@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-09 11:47:48
+ * @LastEditTime: 2024-07-09 16:05:28
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -20,27 +20,32 @@ import classNames from 'classnames';
 const columns = [
   {
     title: '日志标题',
-    width: '15%',
+    width: '35%',
+    align: 'left',
   },
-  {
-    title: '操作类型',
-    width: '15%',
-  },
+  // {
+  //   title: '操作类型',
+  //   width: '15%',
+  // },
   {
     title: '数据来源',
-    width: '20%',
+    width: '15%',
+    align: 'right',
   },
   {
     title: '角色',
-    width: '12%',
+    width: '15%',
+    align: 'center',
   },
   {
     title: '时间',
-    width: '28%',
+    width: '20%',
+    align: 'center',
   },
   {
     title: '操作人',
-    width: '10%',
+    width: '15%',
+    align: 'left',
   },
 ];
 
@@ -107,14 +112,14 @@ export default function RealTimeWaybill(props: any) {
     if (!isOpenDatePanel) {
       queryData();
     }
-  }, [isOpenDatePanel,deptNoStr]);
+  }, [isOpenDatePanel, deptNoStr]);
   useEffect(() => {
     // 点刷新按钮时，重新获取数据
     if (refreshFlag) {
       queryData();
     }
   }, [refreshFlag]);
- 
+
   useEffect(() => {
     getListByDict();
   }, []);
@@ -137,7 +142,11 @@ export default function RealTimeWaybill(props: any) {
           {columns.map((item, index) => (
             <div
               key={index}
-              style={{ width: item.width, textAlign: item.title === '时间' ? 'center' : 'left' }}
+              style={{
+                width: item.width,
+                textAlign: item.align,
+                paddingRight: item.title === '数据来源' ? 5 : 0,
+              }}
             >
               {item.title}
             </div>
@@ -188,36 +197,36 @@ function DataCont(props: any) {
               [styles.realTimeBillTableRow]: true,
             })}
           >
-            <div style={{ width: '15%' }}>{item.title}</div>
-            <div
+            <div style={{ width: '35%' }} title={item.title}>{item.title}</div>
+            {/* <div
               style={{ width: '15%' }}
               className={`${styles.goodItem} ${styles1.overFlowEllipsis}`}
             >
               {item.module}
-            </div>
+            </div> */}
             <div
-              style={{ width: '20%' }}
+              style={{ width: '15%', textAlign: 'right', paddingRight: 5 }}
               className={styles1.overFlowEllipsis}
               title={current?.dictLabel}
             >
               {current?.dictLabel}
             </div>
             <div
-              style={{ width: '12%' }}
+              style={{ width: '15%',textAlign:'center' }}
               className={styles1.overFlowEllipsis}
               title={item.roleName}
             >
               {item.roleName || '-'}
             </div>
             <div
-              style={{ width: '28%', textAlign: 'center' }}
+              style={{ width: '20%', textAlign: 'center' }}
               className={styles1.overFlowEllipsis}
-              title={item.operTime ? moment(item.operTime).format('YYYY/MM/DD HH:MM') : ''}
+              title={item.operTime ? moment(item.operTime).format('MM/DD HH:MM') : ''}
             >
-              {item.operTime ? moment(item.operTime).format('YYYY/MM/DD HH:MM') : ''}
+              {item.operTime ? moment(item.operTime).format('MM/DD HH:MM') : ''}
             </div>
             <div
-              style={{ width: '10%' }}
+              style={{ width: '15%' }}
               className={styles1.overFlowEllipsis}
               title={item.operName}
             >

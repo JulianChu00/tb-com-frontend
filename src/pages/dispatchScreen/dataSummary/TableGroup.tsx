@@ -247,19 +247,19 @@ export default function TableGroup(props: any) {
       title: '车牌号',
       dataIndex: 'vehicleNo',
       key: 'vehicleNo',
-      width: '10%',
+      width: '5%',
     },
     {
       title: '预警开始时间',
       dataIndex: 'alarmStartTime',
       key: 'alarmStartTime',
-      width: '20%',
+      width: '10%',
     },
     {
       title: '预警结束时间',
       dataIndex: 'createTime',
       key: 'createTime',
-      width: '20%',
+      width: '10%',
     },
     {
       title: '预警类型',
@@ -271,13 +271,13 @@ export default function TableGroup(props: any) {
       title: '异常地点',
       dataIndex: 'address',
       key: 'address',
-      width: '20%',
+      width: '25%',
     },
     {
       title: '预警内容',
       dataIndex: 'alarmContent',
       key: 'alarmContent',
-      width: '10%',
+      width: '30%',
     },
     // {
     //   title: '处理状态',
