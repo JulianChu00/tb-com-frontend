@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-05 10:54:12
+ * @LastEditTime: 2024-07-09 11:47:48
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -17,18 +17,6 @@ import moment from 'moment';
 import { Loading } from '@/components/Loading';
 import classNames from 'classnames';
 
-const iconNormalMap = {
-  生猪: 'yundan01.png',
-  饲料: 'yundan02.png',
-  食品: 'yundan03.png',
-  物资: 'yundan04.png',
-};
-const iconWarnMap = {
-  生猪: 'yundan001.png',
-  饲料: 'yundan002.png',
-  食品: 'yundan003.png',
-  物资: 'yundan004.png',
-};
 const columns = [
   {
     title: '日志标题',
@@ -79,8 +67,8 @@ export default function RealTimeWaybill(props: any) {
     clearInterval(Timer);
     Timer = null;
     const params = {
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD 00:00:00'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD 23:59:59'),
       limitSize: 20,
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
@@ -115,10 +103,18 @@ export default function RealTimeWaybill(props: any) {
     Timer = setInterval(animation, 50);
   };
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag || deptNoStr.length) {
+    // 日期有变化时，重新获取数据
+    if (!isOpenDatePanel) {
       queryData();
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag, deptNoStr]);
+  }, [isOpenDatePanel,deptNoStr]);
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData();
+    }
+  }, [refreshFlag]);
+ 
   useEffect(() => {
     getListByDict();
   }, []);

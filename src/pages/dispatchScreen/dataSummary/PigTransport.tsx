@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-07-05 11:00:26
+ * @LastEditTime: 2024-07-09 09:50:51
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -17,7 +17,7 @@ import { Loading } from '@/components/Loading';
 import CustomIcon from '@/utils/CustomIcon';
 
 export default function PigTransport(props: any) {
-  const { deptNoStr } = props;
+  const { deptNoStr, refreshFlag } = props;
   //  总日期筛选
   const [dateRange, setDateRange] = useState(moment().format('YYYY-MM')); //选择猪场
   const [currentKey, setCurrentKey] = useState('');
@@ -53,7 +53,7 @@ export default function PigTransport(props: any) {
   };
   useEffect(() => {
     queryPigTransportMonthStatistics(dateRange);
-  }, [deptNoStr]);
+  }, [deptNoStr, refreshFlag]);
 
   const handleSelect = (item: any, month: any) => {
     setCurrentKey(item.name);

@@ -145,6 +145,89 @@ export default function TableGroup(props: any) {
       },
     },
   ];
+  const columnsTransportFeed = [
+    {
+      title: '序号',
+      dataIndex: 'name',
+      key: 'name',
+      width: '5%',
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
+    },
+
+    {
+      title: '时间',
+      dataIndex: 'create_time',
+      key: 'create_time',
+      width: '10%',
+    },
+    {
+      title: '猪场',
+      dataIndex: 'unloading_farm_desc',
+      key: 'unloading_farm_desc',
+      width: '20%',
+    },
+    {
+      title: '货量(吨)',
+      dataIndex: 'goods_avg_weight',
+      key: 'goods_avg_weight',
+      width: '10%',
+    },
+
+    {
+      title: '满载率',
+      dataIndex: 'load_radio',
+      key: 'load_radio',
+      width: '10%',
+      render: (text: number) => {
+        return <span>{text ? `${text.toFixed(2)}%` : ''}</span>;
+      },
+    },
+    {
+      title: '客户姓名',
+      dataIndex: 'unloading_point_contact',
+      key: 'unloading_point_contact',
+      width: '15%',
+    },
+    {
+      title: '配送地址',
+      dataIndex: 'unloading_place',
+      key: 'unloading_place',
+      width: '20%',
+    },
+    {
+      title: '当前状态',
+      dataIndex: 'status_desc',
+      key: 'status_desc',
+      width: '5%',
+    },
+    {
+      title: '操作',
+      dataIndex: 'name',
+      key: 'name',
+      width: '5%',
+
+      render: (text: string, record: any, index: number) => {
+        const { transport_order_no } = record;
+        return (
+          <div className={styles.actionWarp}>
+            {transport_order_no ? (
+              <span
+                onClick={() => {
+                  handleGoTransDetail(transport_order_no);
+                }}
+              >
+                详情
+              </span>
+            ) : (
+              ''
+            )}
+          </div>
+        );
+      },
+    },
+  ];
   const columnsWarn = [
     {
       title: '序号',
@@ -373,22 +456,42 @@ export default function TableGroup(props: any) {
       }
     });
   };
+  // useEffect(() => {
+  //   if (activeTab) {
+  //     if (!isOpenDatePanel || refreshFlag || deptNoStr.length) {
+  //       // 切换了类型 需要初始化数据
+  //       if (previousActiveTab !== activeTab) {
+  //         setWarnPage({ ...DEFAULT_PAGE });
+  //         setTransportPage({ ...DEFAULT_PAGE });
+  //         setGpsPage({ ...DEFAULT_PAGE });
+  //         handleSearchCar(DEFAULT_PAGE);
+  //       } else {
+  //         // 只切换了日期、刷新
+  //         handleSearchCar();
+  //       }
+  //     }
+  //   }
+  // }, [refreshFlag, dateRange, isOpenDatePanel, activeTab, deptNoStr]);
+
   useEffect(() => {
-    if (activeTab) {
-      if (!isOpenDatePanel || refreshFlag || deptNoStr.length) {
-        // 切换了类型 需要初始化数据
-        if (previousActiveTab !== activeTab) {
-          setWarnPage({ ...DEFAULT_PAGE });
-          setTransportPage({ ...DEFAULT_PAGE });
-          setGpsPage({ ...DEFAULT_PAGE });
-          handleSearchCar(DEFAULT_PAGE);
-        } else {
-          // 只切换了日期、刷新
-          handleSearchCar();
-        }
+    if (refreshFlag) {
+      handleSearchCar();
+    }
+  }, [refreshFlag]);
+
+  useEffect(() => {
+    if (!isOpenDatePanel) {
+      if (previousActiveTab !== activeTab) {
+        setWarnPage({ ...DEFAULT_PAGE });
+        setTransportPage({ ...DEFAULT_PAGE });
+        setGpsPage({ ...DEFAULT_PAGE });
+        handleSearchCar(DEFAULT_PAGE);
+      } else {
+        handleSearchCar();
       }
     }
-  }, [refreshFlag, dateRange, isOpenDatePanel, activeTab, deptNoStr]);
+  }, [isOpenDatePanel, activeTab, deptNoStr]);
+
   const handleSearchCar = (page?: any) => {
     queryData(page || warnPage);
     if (activeTab === '猪只') {
@@ -432,7 +535,7 @@ export default function TableGroup(props: any) {
       </div>
       <Table
         dataSource={transportDataSource}
-        columns={columnsTransport}
+        columns={activeTab === '饲料' ? columnsTransportFeed : columnsTransport}
         className={styles.warnTableWarp}
         size="small"
         bordered

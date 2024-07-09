@@ -3,7 +3,7 @@
  * @Description: 运单处理
  * @Autor: zsf
  * @Date: 2024-06-14 11:23:32
- * @LastEditTime: 2024-07-05 11:06:08
+ * @LastEditTime: 2024-07-09 11:49:45
  */
 import React, { useEffect, useState } from 'react';
 import styles from './dataSummary.less';
@@ -22,6 +22,7 @@ export default function TransportNoHaddle(props: any) {
     dateRange,
     isOpenDatePanel,
     deptNoStr,
+    activeTab,
   } = props;
 
   const [initDataList, setInitDataList] = useState([]);
@@ -35,6 +36,7 @@ export default function TransportNoHaddle(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+      bizType: activeTab,
     }).then((res: any) => {
       if (res.code === 200) {
         const list = res.data?.list || [];
@@ -64,10 +66,18 @@ export default function TransportNoHaddle(props: any) {
     }
   }, [showPigTransport]);
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag || deptNoStr.length) {
+    // 切换类型时 重新查询
+    if (!isOpenDatePanel && activeTab) {
       queryBigPlatformPigWayBill();
     }
-  }, [refreshFlag, dateRange, isOpenDatePanel, deptNoStr]);
+  }, [isOpenDatePanel, activeTab,deptNoStr]);
+  useEffect(() => {
+    // 点击刷新按钮 刷新数据
+    if (refreshFlag) {
+      queryBigPlatformPigWayBill();
+    }
+  }, [refreshFlag]);
+
 
   return (
     <div className={styles.transportNoHaddle} style={{ height: showPigTransport ? '100%' : 270 }}>
