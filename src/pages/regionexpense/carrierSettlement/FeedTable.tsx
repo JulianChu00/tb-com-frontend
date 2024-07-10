@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-06-28 15:59:46
+ * @LastEditTime: 2024-07-10 15:39:26
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -385,7 +385,11 @@ function FeedTable(props: any, ref: any) {
   }, []);
   useEffect(() => {
     if (from) {
-      settleQueryForm?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+      settleQueryForm?.setFieldsValue({
+        stateDesc: stateCodeList?.split(','),
+        settleNo,
+        settleTime: settleNo ? [] : [moment().startOf('month'), moment()],
+      });
 
       replaceRouteUrl();
     }
@@ -2485,6 +2489,7 @@ function FeedTable(props: any, ref: any) {
     setUnloadingFarm,
     setLoadingFarm,
     refreshData,
+    settleNo
   };
   return (
     <GridContent>

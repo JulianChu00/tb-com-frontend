@@ -439,7 +439,6 @@ function PigTable(props: any, ref: any) {
   };
   useEffect(() => {
     getDisplayCol();
-    queryCustomerPigList();
     getAllCarrier();
     queryCarCodeList();
     getListByDict();
@@ -457,7 +456,11 @@ function PigTable(props: any, ref: any) {
   }, []);
   useEffect(() => {
     if (from) {
-      settleQueryForm?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+      settleQueryForm?.setFieldsValue({
+        stateDesc: stateCodeList?.split(','),
+        settleNo,
+        settleTime: settleNo ? [] : [moment().startOf('month'), moment()],
+      });
       refreshData();
       replaceRouteUrl();
     }
