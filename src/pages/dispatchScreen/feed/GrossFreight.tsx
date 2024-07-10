@@ -17,7 +17,7 @@ export default function GrossFreight(props: any) {
   const { freightAmountList, loading, activeTab } = props;
   const new_number = formatNumber(freightAmountList?.total || 0);
   const dataList = freightAmountList?.list || [];
-
+  console.log(freightAmountList, dataList, 'freightAmountList');
   const grossFreightRef = useRef(null);
   const chartInstance = useRef(null);
   const colorList = [

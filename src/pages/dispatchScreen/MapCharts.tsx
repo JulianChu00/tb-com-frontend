@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-08 15:27:51
+ * @LastEditTime: 2024-07-10 19:49:02
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -326,7 +326,8 @@ function MapCharts(props: any) {
         });
       }
     }
-    var zoomLevel = myChart.getOption().geo[0].zoom;
+    const zoom = myChart.getOption()?.geo || [];
+    const zoomLevel = zoom.length ? zoom[0].zoom : 2;
 
     const plateNumberIndex = option.series.findIndex((item: any) => item.name === 'plateNumber');
     const plateCircleIndex = option.series.findIndex(
@@ -337,7 +338,7 @@ function MapCharts(props: any) {
       if (plateCircleIndex > -1) {
         // 删除索引为plateNumberIndex的数据
         option.series[plateCircleIndex].data = new_carListData;
-     
+
         if (plateNumberIndex > -1) {
           option.series[plateNumberIndex].data = [];
         }
@@ -345,7 +346,7 @@ function MapCharts(props: any) {
         if (plateNumberIndex > -1) {
           option.series[plateNumberIndex].data = [];
         }
-  
+
         option.series.push({
           name: 'plateNumberCircle',
           type: 'scatter', //猪场
@@ -376,12 +377,10 @@ function MapCharts(props: any) {
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
         }
-      
       } else {
         if (plateCircleIndex > -1) {
           option.series[plateCircleIndex].data = [];
         }
-    
 
         option.series.push({
           name: 'plateNumber',
