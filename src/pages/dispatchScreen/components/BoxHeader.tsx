@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-07-08 15:50:57
+ * @LastEditTime: 2024-07-10 10:10:56
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -144,8 +144,7 @@ function CarrierAction(props: any) {
   // 切换部门
   const handleChange = (value: string) => {
     setCurrentDept(value);
-    const currentDept = deptList.find((it) => it.deptId === value);
-    queryData(currentDept?.deptName || '全部');
+    queryData(value||'全部');
   };
   return (
     <div className={styles.carrierSelect} id="carrierSelect">

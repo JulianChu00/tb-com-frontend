@@ -3,7 +3,7 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-06-05 16:21:11
+ * @LastEditTime: 2024-07-10 10:12:10
  */
 import React, { useEffect, useRef, useState } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -93,7 +93,10 @@ export default function RouteFollowing(props: any) {
       />
       <div className={styles.routeTableBody} ref={dataContentDomRef}>
         <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
-        <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+        {
+          Array.isArray(dataList) &&dataList.length>4?<DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />:''
+        }
+        
       </div>
     </div>
   );
