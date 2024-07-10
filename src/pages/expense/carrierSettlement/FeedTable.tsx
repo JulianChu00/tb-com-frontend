@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-06-28 15:59:00
+ * @LastEditTime: 2024-07-10 15:13:50
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -278,6 +278,7 @@ function FeedTable(props: any, ref: any) {
   const queryCarrierFeedList = (pageProps?: any) => {
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
+    console.log(queryParams, 'queryParams');
     carrierFeedList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         const sourceData = res.data || [];
@@ -344,7 +345,6 @@ function FeedTable(props: any, ref: any) {
   };
   useEffect(() => {
     getDisplayCol();
-    queryCarrierFeedList();
     queryCarrierList();
     queryCarCodeList();
     getListByDict();
@@ -363,7 +363,11 @@ function FeedTable(props: any, ref: any) {
   }, []);
   useEffect(() => {
     if (from) {
-      settleQueryForm?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+      settleQueryForm?.setFieldsValue({
+        stateDesc: stateCodeList?.split(','),
+        settleNo,
+        settleTime: settleNo ? [] : [moment().startOf('month'), moment()],
+      });
       refreshData();
       replaceRouteUrl();
     }
@@ -2352,6 +2356,7 @@ function FeedTable(props: any, ref: any) {
     setUnloadingFarm,
     setLoadingFarm,
     refreshData,
+    settleNo,
   };
   return (
     <GridContent>

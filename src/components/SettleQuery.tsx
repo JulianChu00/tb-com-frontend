@@ -222,16 +222,16 @@ export const SettleQuery = ({
     setOldQueryString(str?.slice(0, str.length - 1));
   };
   const init = () => {
-    let str = `结算时间：${moment().startOf('month').format('YYYY-MM-DD')}～${moment().format(
-      'YYYY-MM-DD',
-    )}`;
+    let str = '';
     if (settleNo) {
-      str += `，结算单号：${settleNo}`;
-    }
-    if (stateCodeList) {
+      str += `结算单号：${settleNo}`;
+    } else if (stateCodeList) {
       str += `选择节点：${stateCodeList.map((val: any) => val[1]).toString()}`;
+    } else {
+      str = `结算时间：${moment().startOf('month').format('YYYY-MM-DD')}～${moment().format(
+        'YYYY-MM-DD',
+      )}`;
     }
-
     setOldQueryString(str);
     setQueryString(str);
   };
@@ -362,9 +362,9 @@ export const SettleQuery = ({
           form={settleQueryForm}
           layout="vertical"
           name="settleQueryForm"
-          initialValues={{
-            settleTime: [moment().startOf('month'), moment()],
-          }}
+          // initialValues={{
+          //   settleTime: [moment().startOf('month'), moment()],
+          // }}
         >
           {['pigCarrier', 'feedCarrier', 'feedCustomer', 'pigCustomer'].includes(type) ? (
             <Row gutter={16}>

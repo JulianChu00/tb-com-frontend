@@ -455,7 +455,6 @@ function PigTable(props: any, ref: any) {
   };
   useEffect(() => {
     getDisplayCol();
-    queryCarrierPigList();
     getAllCarrier();
     queryCarrierList();
     queryCarCodeList();
@@ -474,7 +473,11 @@ function PigTable(props: any, ref: any) {
   }, []);
   useEffect(() => {
     if (from) {
-      settleQueryForm?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+      settleQueryForm?.setFieldsValue({
+        stateDesc: stateCodeList?.split(','),
+        settleNo,
+        settleTime: settleNo ? [] : [moment().startOf('month'), moment()],
+      });
       refreshData();
       replaceRouteUrl();
     }
@@ -2418,6 +2421,7 @@ function PigTable(props: any, ref: any) {
     setUnloadingFarm,
     setLoadingFarm,
     refreshData,
+    settleNo,
   };
 
   return (
