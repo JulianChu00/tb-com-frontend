@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-07-09 10:09:52
+ * @LastEditTime: 2024-07-10 13:51:16
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -66,7 +66,6 @@ export default function DataSummaryIndex(props: any) {
   const handleRefresh = () => {
     const time = moment().valueOf();
     setRefreshFlag(time);
- 
   };
   const handleChange = (value: any) => {
     setDeptNoStr(value);
@@ -167,29 +166,27 @@ export default function DataSummaryIndex(props: any) {
           ) : (
             <FeedTransport deptNoStr={deptNoStr} refreshFlag={refreshFlag} />
           )}
-
-          <div className={styles.rightWarp}>
-            {showPigTransport ? (
-              ''
-            ) : (
-              <Operation
-                refreshFlag={refreshFlag}
-                dateRange={dateRange}
-                isOpenDatePanel={isOpenDatePanel}
-                deptNoStr={deptNoStr}
-              />
-            )}
-
-            <TransportNoHaddle
-              setShowPigTransport={setShowPigTransport}
-              showPigTransport={showPigTransport}
+        </div>
+        <div className={styles.dataMiddleWarp}>
+          <TransportNoHaddle
+            setShowPigTransport={setShowPigTransport}
+            showPigTransport={showPigTransport}
+            refreshFlag={refreshFlag}
+            dateRange={dateRange}
+            isOpenDatePanel={isOpenDatePanel}
+            deptNoStr={deptNoStr}
+            activeTab={activeTab}
+          />
+           {showPigTransport ? (
+            ''
+          ) : (
+            <Operation
               refreshFlag={refreshFlag}
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
               deptNoStr={deptNoStr}
-              activeTab={activeTab}
             />
-          </div>
+          )}
         </div>
         <TableGroup
           refreshFlag={refreshFlag}

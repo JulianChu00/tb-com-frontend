@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-09 16:05:28
+ * @LastEditTime: 2024-07-10 14:32:35
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -20,13 +20,14 @@ import classNames from 'classnames';
 const columns = [
   {
     title: '日志标题',
-    width: '35%',
+    width: '20%',
     align: 'left',
   },
-  // {
-  //   title: '操作类型',
-  //   width: '15%',
-  // },
+  {
+    title: '操作类型',
+    width: '15%',
+    align: 'left',
+  },
   {
     title: '数据来源',
     width: '15%',
@@ -52,6 +53,7 @@ const columns = [
 let Timer;
 let isClearTimer = false;
 let backMap: any = null;
+type TextAlign = 'left' | 'right' | 'center';
 export default function RealTimeWaybill(props: any) {
   const { dateRange, isOpenDatePanel, refreshFlag, deptNoStr } = props;
   const [sysOperSource, setSysOperSource] = useState([]); //数据来源
@@ -126,7 +128,7 @@ export default function RealTimeWaybill(props: any) {
 
   const animation = () => {
     if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
-      if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
+      if ((dataContentDomRef.current as HTMLElement).scrollTop >= content1Dom?.current?.offsetHeight) {
         dataContentDomRef.current.scrollTop = 0;
       } else {
         dataContentDomRef.current.scrollTop++;
@@ -144,7 +146,7 @@ export default function RealTimeWaybill(props: any) {
               key={index}
               style={{
                 width: item.width,
-                textAlign: item.align,
+                textAlign: item.align as TextAlign, 
                 paddingRight: item.title === '数据来源' ? 5 : 0,
               }}
             >
@@ -189,7 +191,6 @@ function DataCont(props: any) {
     <div className={styles.realTimeBillTableCont} ref={content1Dom}>
       {dataList.map((item: any, index: number) => {
         const current = sysOperSource.find((it) => it.dictValue == item.operatorType);
-
         return (
           <div
             key={index}
@@ -197,13 +198,13 @@ function DataCont(props: any) {
               [styles.realTimeBillTableRow]: true,
             })}
           >
-            <div style={{ width: '35%' }} title={item.title}>{item.title}</div>
-            {/* <div
+            <div style={{ width: '20%' }} title={item.title}>{item.title}</div>
+            <div
               style={{ width: '15%' }}
               className={`${styles.goodItem} ${styles1.overFlowEllipsis}`}
             >
               {item.module}
-            </div> */}
+            </div>
             <div
               style={{ width: '15%', textAlign: 'right', paddingRight: 5 }}
               className={styles1.overFlowEllipsis}
@@ -221,9 +222,9 @@ function DataCont(props: any) {
             <div
               style={{ width: '20%', textAlign: 'center' }}
               className={styles1.overFlowEllipsis}
-              title={item.operTime ? moment(item.operTime).format('MM/DD HH:MM') : ''}
+              title={item.operTime ? moment(item.operTime).format('YYYY/MM/DD HH:mm') : ''}
             >
-              {item.operTime ? moment(item.operTime).format('MM/DD HH:MM') : ''}
+              {item.operTime ? moment(item.operTime).format('YYYY/MM/DD HH:mm') : ''}
             </div>
             <div
               style={{ width: '15%' }}
