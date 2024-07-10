@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-05 09:02:20
+ * @LastEditTime: 2024-07-10 10:16:24
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -169,7 +169,8 @@ export default function RealTimeWaybill(props: any) {
             setCurrentData={setCurrentData}
             currentData={currentData}
           />
-          <DataCont
+          {
+            Array.isArray(dataList)&&dataList.length>7?  <DataCont
             onClickRow={onClickRow}
             dataList={dataList}
             content1Dom={content1Dom}
@@ -177,7 +178,9 @@ export default function RealTimeWaybill(props: any) {
             isAmapVisible={isAmapVisible}
             setCurrentData={setCurrentData}
             currentData={currentData}
-          />
+          />:''
+          }
+        
         </div>
       </div>
     </div>

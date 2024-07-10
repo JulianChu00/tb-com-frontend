@@ -3,7 +3,7 @@
  * @Description: 常跑路线排名
  * @Autor: zsf
  * @Date: 2024-05-07 13:54:26
- * @LastEditTime: 2024-06-06 10:30:02
+ * @LastEditTime: 2024-07-10 10:19:23
  */
 import React, { useEffect, useRef } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -54,7 +54,10 @@ export default function RouteRightRate(props: any) {
       ) : (
         <div className={styles.routeTableBody} ref={dataContentDomRef}>
           <DataCont content1Dom={content1Dom} dataList={foodRouteList} uuid="1" />
-          <DataCont content1Dom={content1Dom} dataList={foodRouteList} uuid="2" />
+          {
+            Array.isArray(foodRouteList) &&foodRouteList.length>6?<DataCont content1Dom={content1Dom} dataList={foodRouteList} uuid="2" />:''
+          }
+          
         </div>
       )}
     </div>
