@@ -3,7 +3,7 @@
  * @Description: 饲料大屏首页
  * @Autor: zsf
  * @Date: 2024-05-06 10:15:50
- * @LastEditTime: 2024-07-04 15:35:11
+ * @LastEditTime: 2024-07-10 19:47:16
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -190,7 +190,7 @@ export default function Index(props: any) {
           const new_data = list.map((item) => {
             return {
               ...item,
-              value:item.radio? Number(item.radio.toFixed(2)):0,
+              value: item.radio ? Number(item.radio.toFixed(2)) : 0,
               name: item.dept_name,
             };
           });
@@ -264,7 +264,7 @@ export default function Index(props: any) {
         const list = _.get(res, 'data.list', []);
         const new_data = list.map((item) => {
           return {
-            value:item.amount? Number(item.amount.toFixed(2)):0,
+            value: item.amount ? Number(item.amount.toFixed(2)) : 0,
 
             name: item.dept_name,
           };
@@ -289,7 +289,7 @@ export default function Index(props: any) {
         const list = _.get(res, 'data.list', []);
         const new_data = list.map((item) => {
           return {
-            value:item.cnt? Number(item.cnt.toFixed(2)):0,
+            value: item.cnt ? Number(item.cnt.toFixed(2)) : 0,
             name: item.dept_name,
           };
         });
@@ -313,7 +313,7 @@ export default function Index(props: any) {
         const list = _.get(res, 'data.list', []);
         const new_data = list.map((item) => {
           return {
-            value: item.mileage?Number(item.mileage.toFixed(2)):0,
+            value: item.mileage ? Number(item.mileage.toFixed(2)) : 0,
             name: item.dept_name,
           };
         });
@@ -351,7 +351,7 @@ export default function Index(props: any) {
         const new_data = list.map((item) => {
           return {
             ...item,
-            value: item.unitprice?Number(item.unitprice.toFixed(2)):0,
+            value: item.unitprice ? Number(item.unitprice.toFixed(2)) : 0,
             name: item.dept_name,
           };
         });
@@ -401,7 +401,7 @@ export default function Index(props: any) {
         const new_data = list.map((item) => {
           return {
             ...item,
-            value: item.avg?Number(item.avg.toFixed(2)):0,
+            value: item.avg ? Number(item.avg.toFixed(2)) : 0,
             name: item.dept_name,
           };
         });
@@ -453,20 +453,22 @@ export default function Index(props: any) {
   useEffect(() => {
     if (!isOpenDatePanel || refreshFlag) {
       queryCardData();
-      queryTotalFreightAmount();
-      queryAvgCostPerTon();
       // 饲料-每单平均用时
       if (activeTab === 'feed') {
         queryAvgTimePerOrder();
         queryTransLossRate();
         queryRegionTrainNum();
         queryAvgMileage();
+        queryTotalFreightAmount();
+        queryAvgCostPerTon();
       } else if (activeTab === 'pig') {
         // 猪只-途亡率
         queryTransDeathRate();
         queryTransLossRate();
         queryRegionTrainNum();
         queryAvgMileage();
+        queryTotalFreightAmount();
+        queryAvgCostPerTon();
       } else if (activeTab === 'food') {
         // 食品-常跑路线
         queryFoodRouteRanking();
@@ -481,7 +483,10 @@ export default function Index(props: any) {
       <TimeConsuming avgTimePerOrderList={avgTimePerOrderList} loading={avgTimePerOrderLoading} />
     ),
     pig: (
-      <RoadFatalityRate transDeathRateList={transDeathRateList} loading={transDeathRateLoading} />
+      <RoadFatalityRate
+        transDeathRateList={activeTab === 'food' ? { total: 0, list: [] } : transDeathRateList}
+        loading={transDeathRateLoading}
+      />
     ),
     food: (
       <HaulDistanceSum customerRankingList={customerRankingList} loading={customerRankingLoading} />
@@ -607,7 +612,14 @@ export default function Index(props: any) {
             {/* 运费总金额 */}
             <GrossFreight
               activeTab={activeTab}
-              freightAmountList={freightAmountList}
+              freightAmountList={
+                activeTab === 'food'
+                  ? {
+                      list: [],
+                      total: 0,
+                    }
+                  : freightAmountList
+              }
               loading={freightLoading}
             />
 
@@ -631,7 +643,14 @@ export default function Index(props: any) {
             {/* 吨均运输 */}
             <TransportationCost
               activeTab={activeTab}
-              avgCostPerTonList={avgCostPerTonList}
+              avgCostPerTonList={
+                activeTab === 'food'
+                  ? {
+                      total: {},
+                      list: [],
+                    }
+                  : avgCostPerTonList
+              }
               queryAvgCostPerTon={queryAvgCostPerTon}
               loading={avgCostPerTonLoading}
             />
