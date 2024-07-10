@@ -3,7 +3,7 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-05-27 17:13:35
+ * @LastEditTime: 2024-07-10 10:09:27
  */
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
@@ -19,6 +19,11 @@ export default function VehicleOperationBarchart(props: any) {
   const [loading, setLoading] = useState(true); //
   const VehicleOperationBarchartRef = useRef(null);
   const chartInstance = useRef(null);
+  const findLongestElement = (array) => {
+    const lengths = array.map((element) => element.length);
+    const longestLength = Math.max(...lengths);
+    return array.find((element) => element.length === longestLength);
+  };
   const queryData = () => {
     setLoading(true);
     const params = {
@@ -32,7 +37,10 @@ export default function VehicleOperationBarchart(props: any) {
           setLoading(false);
           return;
         }
-        const newData = data[0].data;
+        //  取出所有数据中的类型
+        const maxData = data.map((it) => it.data) || [];
+        // 取出newData中最长的元素（最完整的横坐标）
+        const newData = findLongestElement(maxData);
         const arr = newData
           .filter((it) => it.orderTypeDesc !== '物流货车')
           .map((it: any) => it.orderTypeDesc);
@@ -59,28 +67,42 @@ export default function VehicleOperationBarchart(props: any) {
         //   };
         // });
         const new_dataList = data.map((item: any) => {
-          const new_data = item.data.filter((it) => it.orderTypeDesc !== '物流货车').reverse();
+          const new_data = item.data.filter((it) => it.orderTypeDesc !== '物流货车');
           return {
             name: item.name,
             type: 'bar',
             barWidth: 20,
-            data: new_data.map((it) => {
+            data:arr.map((item)=>{
               return {
-                ...it,
-                name: it.orderTypeDesc,
-                value: it.cnt,
-                label: {
-                  show: it.cnt ? true : false,
-                  position: 'top',
-                  color: '#fff',
+                name:item,
+                value:new_data.find((it)=>it.orderTypeDesc===item)?.cnt||0,
+                radioM:new_data.find((it)=>it.orderTypeDesc===item)?.radioM||0,
+                radioY:new_data.find((it)=>it.orderTypeDesc===item)?.radioY||0,
+                label:{
+                  show:new_data.find((it)=>it.orderTypeDesc===item)?.cnt?true:false,
+                  position:'top',
+                  color:'#fff'
                 },
-              };
-            }),
+
+              }
+            })
+            // data: new_data.map((it) => {
+            //   return {
+            //     ...it,
+            //     name: it.orderTypeDesc,
+            //     value: it.cnt,
+            //     label: {
+            //       show: it.cnt ? true : false,
+            //       position: 'top',
+            //       color: '#fff',
+            //     },
+            //   };
+            // }),
           };
         });
         // 将arr和new_dataList颠倒
         setLoading(false);
-        initCharts(arr.reverse(), new_dataList);
+        initCharts(arr, new_dataList);
       }
     });
   };
@@ -218,10 +240,17 @@ export default function VehicleOperationBarchart(props: any) {
     if (!isOpenDatePanel || refreshFlag) {
       queryData();
     }
+    // window.addEventListener('resize', resizeChart);
+    // // 清理函数，移除事件监听
+    // return () => window.removeEventListener('resize', resizeChart);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
+
+  useEffect(() => {
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, []);
+
   const resizeChart = () => {
     if (chartInstance.current) {
       chartInstance.current.resize();

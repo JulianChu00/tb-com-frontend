@@ -479,7 +479,10 @@ function PigTable(props: any, ref: any) {
   };
   useEffect(() => {
     if (from) {
-      settleQueryForm?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
+      settleQueryForm?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo,
+        settleTime: settleNo ? [] : [moment().startOf('month'), moment()],
+
+       });
 
       // formRef?.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
       replaceRouteUrl();
@@ -2661,6 +2664,7 @@ function PigTable(props: any, ref: any) {
     setUnloadingFarm,
     setLoadingFarm,
     refreshData,
+    settleNo
   };
   return (
     <GridContent>

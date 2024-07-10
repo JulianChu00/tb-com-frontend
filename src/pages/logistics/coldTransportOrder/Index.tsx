@@ -679,7 +679,7 @@ export default function OrderListManage(props: any) {
       },
     },
     {
-      title: '发货日期',
+      title: '发车日期',
       key: 'loadingDate',
       dataIndex: 'loadingDate',
       hideInTable: hideColumns('loadingDate'),
@@ -688,7 +688,6 @@ export default function OrderListManage(props: any) {
       fieldProps: {
         ranges: { ...DATE_RANGE },
       },
-      formItemProps: { label: '发车日期' },
       valueType: 'dateRange',
       // initialValue: [moment().startOf('month').format('YYYY-MM-DD'), moment().format('YYYY-MM-DD')],
       initialValue: salesOrderNo

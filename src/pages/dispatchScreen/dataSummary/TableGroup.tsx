@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './dataSummary.less';
 import { Input, Table, message } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { DownOutlined, RightOutlined, SearchOutlined } from '@ant-design/icons';
 import moment from 'moment';
 import {
   getGpsAlarm,
@@ -25,7 +25,7 @@ export default function TableGroup(props: any) {
 
     return ref.current;
   }
-  const { refreshFlag, dateRange, isOpenDatePanel, activeTab } = props;
+  const { refreshFlag, dateRange, isOpenDatePanel, activeTab, deptNoStr } = props;
   // 预警
   const [warnDataSource, setWarnDataSource] = useState([]);
   const [warnTotal, setWarnTotal] = useState(0);
@@ -145,6 +145,94 @@ export default function TableGroup(props: any) {
       },
     },
   ];
+  const columnsTransportFeed = [
+    {
+      title: '序号',
+      dataIndex: 'name',
+      key: 'name',
+      width: '5%',
+      render: (text: string, record: any, index: number) => {
+        return <span>{index + 1}</span>;
+      },
+    },
+
+    {
+      title: '时间',
+      dataIndex: 'create_time',
+      key: 'create_time',
+      width: '10%',
+    },
+    {
+      title: '猪场',
+      dataIndex: 'unloading_farm_desc',
+      key: 'unloading_farm_desc',
+      width: '20%',
+    },
+    {
+      title: '货量(吨)',
+      dataIndex: 'goodsList',
+      key: 'goodsList',
+      width: '10%',
+      render: (text: any, record: any, index: number) => {
+        const { goodsList } = record;
+
+        return <GoodsPanel goodsList={goodsList} index={index} />;
+      },
+    },
+
+    {
+      title: '满载率',
+      dataIndex: 'load_radio',
+      key: 'load_radio',
+      width: '10%',
+      render: (text: number) => {
+        return <span>{text ? `${text.toFixed(2)}%` : ''}</span>;
+      },
+    },
+    {
+      title: '客户姓名',
+      dataIndex: 'unloading_point_contact',
+      key: 'unloading_point_contact',
+      width: '15%',
+    },
+    {
+      title: '配送地址',
+      dataIndex: 'unloading_place',
+      key: 'unloading_place',
+      width: '20%',
+    },
+    {
+      title: '当前状态',
+      dataIndex: 'status_desc',
+      key: 'status_desc',
+      width: '5%',
+    },
+    {
+      title: '操作',
+      dataIndex: 'name',
+      key: 'name',
+      width: '5%',
+
+      render: (text: string, record: any, index: number) => {
+        const { transport_order_no } = record;
+        return (
+          <div className={styles.actionWarp}>
+            {transport_order_no ? (
+              <span
+                onClick={() => {
+                  handleGoTransDetail(transport_order_no);
+                }}
+              >
+                详情
+              </span>
+            ) : (
+              ''
+            )}
+          </div>
+        );
+      },
+    },
+  ];
   const columnsWarn = [
     {
       title: '序号',
@@ -159,19 +247,19 @@ export default function TableGroup(props: any) {
       title: '车牌号',
       dataIndex: 'vehicleNo',
       key: 'vehicleNo',
-      width: '10%',
+      width: '5%',
     },
     {
       title: '预警开始时间',
       dataIndex: 'alarmStartTime',
       key: 'alarmStartTime',
-      width: '20%',
+      width: '10%',
     },
     {
       title: '预警结束时间',
       dataIndex: 'createTime',
       key: 'createTime',
-      width: '20%',
+      width: '10%',
     },
     {
       title: '预警类型',
@@ -183,13 +271,13 @@ export default function TableGroup(props: any) {
       title: '异常地点',
       dataIndex: 'address',
       key: 'address',
-      width: '20%',
+      width: '25%',
     },
     {
       title: '预警内容',
       dataIndex: 'alarmContent',
       key: 'alarmContent',
-      width: '10%',
+      width: '30%',
     },
     // {
     //   title: '处理状态',
@@ -287,6 +375,7 @@ export default function TableGroup(props: any) {
       bizType: activeTab,
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     getGpsAlarm({ ...params }).then((res: any) => {
       if (res.code === 200) {
@@ -309,6 +398,8 @@ export default function TableGroup(props: any) {
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       plateNumber,
       bizType: activeTab,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+
       ...pageObj,
     }).then((res: any) => {
       if (res.code === 200) {
@@ -330,6 +421,7 @@ export default function TableGroup(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       plateNumber,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
       ...pageObj,
     }).then((res: any) => {
       if (res.code === 200) {
@@ -351,6 +443,7 @@ export default function TableGroup(props: any) {
       ...pageObj,
       plateNumber,
       bizType: activeTab,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
 
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
@@ -368,22 +461,42 @@ export default function TableGroup(props: any) {
       }
     });
   };
+  // useEffect(() => {
+  //   if (activeTab) {
+  //     if (!isOpenDatePanel || refreshFlag || deptNoStr.length) {
+  //       // 切换了类型 需要初始化数据
+  //       if (previousActiveTab !== activeTab) {
+  //         setWarnPage({ ...DEFAULT_PAGE });
+  //         setTransportPage({ ...DEFAULT_PAGE });
+  //         setGpsPage({ ...DEFAULT_PAGE });
+  //         handleSearchCar(DEFAULT_PAGE);
+  //       } else {
+  //         // 只切换了日期、刷新
+  //         handleSearchCar();
+  //       }
+  //     }
+  //   }
+  // }, [refreshFlag, dateRange, isOpenDatePanel, activeTab, deptNoStr]);
+
   useEffect(() => {
-    if (activeTab) {
-      if (!isOpenDatePanel || refreshFlag) {
-        // 切换了类型 需要初始化数据
-        if (previousActiveTab !== activeTab) {
-          setWarnPage({ ...DEFAULT_PAGE });
-          setTransportPage({ ...DEFAULT_PAGE });
-          setGpsPage({ ...DEFAULT_PAGE });
-          handleSearchCar(DEFAULT_PAGE);
-        } else {
-          // 只切换了日期、刷新
-          handleSearchCar();
-        }
+    if (refreshFlag) {
+      handleSearchCar();
+    }
+  }, [refreshFlag]);
+
+  useEffect(() => {
+    if (!isOpenDatePanel) {
+      if (previousActiveTab !== activeTab) {
+        setWarnPage({ ...DEFAULT_PAGE });
+        setTransportPage({ ...DEFAULT_PAGE });
+        setGpsPage({ ...DEFAULT_PAGE });
+        handleSearchCar(DEFAULT_PAGE);
+      } else {
+        handleSearchCar();
       }
     }
-  }, [refreshFlag, dateRange, isOpenDatePanel, activeTab]);
+  }, [isOpenDatePanel, activeTab, deptNoStr]);
+
   const handleSearchCar = (page?: any) => {
     queryData(page || warnPage);
     if (activeTab === '猪只') {
@@ -427,7 +540,7 @@ export default function TableGroup(props: any) {
       </div>
       <Table
         dataSource={transportDataSource}
-        columns={columnsTransport}
+        columns={activeTab === '饲料' ? columnsTransportFeed : columnsTransport}
         className={styles.warnTableWarp}
         size="small"
         bordered
@@ -513,6 +626,49 @@ export default function TableGroup(props: any) {
           },
         }}
       />
+    </div>
+  );
+}
+function GoodsPanel(props: any) {
+  const { goodsList, index } = props;
+  const [showGoodsIndex, setShowGoodsIndex] = useState(-1); //显示完整货物信息
+
+  if (!goodsList || goodsList.length === 0) return null;
+  return (
+    <div className={showGoodsIndex === index ? styles.showGoodsItem : styles.goodsItem}>
+      <div>
+        {goodsList.map((item: any, index: number) => {
+          return (
+            <div key={index}>
+              <div>
+                【{item.goodsType}】/{' '}
+                {item.goodsAvgWeight ? (item.goodsAvgWeight / 1000).toFixed(2) : 0}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {Array.isArray(goodsList) && goodsList.length > 1 ? (
+        <div className={styles.showGoodsIcon}>
+          {showGoodsIndex === index ? (
+            <DownOutlined
+              onClick={() => {
+                setShowGoodsIndex(-1);
+              }}
+              style={{ color: '#007bff' }}
+            />
+          ) : (
+            <RightOutlined
+              onClick={() => {
+                setShowGoodsIndex(index);
+              }}
+              style={{ color: '#007bff' }}
+            />
+          )}
+        </div>
+      ) : (
+        ''
+      )}
     </div>
   );
 }

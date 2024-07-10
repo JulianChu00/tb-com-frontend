@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-02 15:42:57
+ * @LastEditTime: 2024-07-10 14:32:35
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -17,50 +17,45 @@ import moment from 'moment';
 import { Loading } from '@/components/Loading';
 import classNames from 'classnames';
 
-const iconNormalMap = {
-  生猪: 'yundan01.png',
-  饲料: 'yundan02.png',
-  食品: 'yundan03.png',
-  物资: 'yundan04.png',
-};
-const iconWarnMap = {
-  生猪: 'yundan001.png',
-  饲料: 'yundan002.png',
-  食品: 'yundan003.png',
-  物资: 'yundan004.png',
-};
 const columns = [
   {
     title: '日志标题',
-    width: '15%',
+    width: '20%',
+    align: 'left',
   },
   {
     title: '操作类型',
     width: '15%',
+    align: 'left',
   },
   {
     title: '数据来源',
-    width: '20%',
+    width: '15%',
+    align: 'right',
   },
   {
     title: '角色',
-    width: '12%',
+    width: '15%',
+    align: 'center',
   },
   {
     title: '时间',
-    width: '28%',
+    width: '20%',
+    align: 'center',
   },
   {
     title: '操作人',
-    width: '10%',
+    width: '15%',
+    align: 'left',
   },
 ];
 
 let Timer;
 let isClearTimer = false;
 let backMap: any = null;
+type TextAlign = 'left' | 'right' | 'center';
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel, refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, refreshFlag, deptNoStr } = props;
   const [sysOperSource, setSysOperSource] = useState([]); //数据来源
 
   const dataContentDomRef = useRef(null);
@@ -73,15 +68,16 @@ export default function RealTimeWaybill(props: any) {
     const { sys_oper_source } = allDicts;
     setSysOperSource(sys_oper_source);
   };
-  const queryData = (type?: string) => {
+  const queryData = () => {
     setLoading(true);
     setDataList([]);
     clearInterval(Timer);
     Timer = null;
     const params = {
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD 00:00:00'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD 23:59:59'),
       limitSize: 20,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     getDeptOperLog(params).then((res: any) => {
       if (res.code === 200) {
@@ -114,17 +110,25 @@ export default function RealTimeWaybill(props: any) {
     Timer = setInterval(animation, 50);
   };
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
-      queryData('');
+    // 日期有变化时，重新获取数据
+    if (!isOpenDatePanel) {
+      queryData();
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [isOpenDatePanel, deptNoStr]);
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData();
+    }
+  }, [refreshFlag]);
+
   useEffect(() => {
     getListByDict();
   }, []);
 
   const animation = () => {
     if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
-      if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
+      if ((dataContentDomRef.current as HTMLElement).scrollTop >= content1Dom?.current?.offsetHeight) {
         dataContentDomRef.current.scrollTop = 0;
       } else {
         dataContentDomRef.current.scrollTop++;
@@ -140,7 +144,11 @@ export default function RealTimeWaybill(props: any) {
           {columns.map((item, index) => (
             <div
               key={index}
-              style={{ width: item.width, textAlign: item.title === '时间' ? 'center' : 'left' }}
+              style={{
+                width: item.width,
+                textAlign: item.align as TextAlign, 
+                paddingRight: item.title === '数据来源' ? 5 : 0,
+              }}
             >
               {item.title}
             </div>
@@ -183,7 +191,6 @@ function DataCont(props: any) {
     <div className={styles.realTimeBillTableCont} ref={content1Dom}>
       {dataList.map((item: any, index: number) => {
         const current = sysOperSource.find((it) => it.dictValue == item.operatorType);
-
         return (
           <div
             key={index}
@@ -191,7 +198,7 @@ function DataCont(props: any) {
               [styles.realTimeBillTableRow]: true,
             })}
           >
-            <div style={{ width: '15%' }}>{item.title}</div>
+            <div style={{ width: '20%' }} title={item.title}>{item.title}</div>
             <div
               style={{ width: '15%' }}
               className={`${styles.goodItem} ${styles1.overFlowEllipsis}`}
@@ -199,28 +206,28 @@ function DataCont(props: any) {
               {item.module}
             </div>
             <div
-              style={{ width: '20%' }}
+              style={{ width: '15%', textAlign: 'right', paddingRight: 5 }}
               className={styles1.overFlowEllipsis}
               title={current?.dictLabel}
             >
               {current?.dictLabel}
             </div>
             <div
-              style={{ width: '12%' }}
+              style={{ width: '15%',textAlign:'center' }}
               className={styles1.overFlowEllipsis}
               title={item.roleName}
             >
               {item.roleName || '-'}
             </div>
             <div
-              style={{ width: '28%', textAlign: 'center' }}
+              style={{ width: '20%', textAlign: 'center' }}
               className={styles1.overFlowEllipsis}
-              title={item.operTime ? moment(item.operTime).format('YYYY/MM/DD HH:MM') : ''}
+              title={item.operTime ? moment(item.operTime).format('YYYY/MM/DD HH:mm') : ''}
             >
-              {item.operTime ? moment(item.operTime).format('YYYY/MM/DD HH:MM') : ''}
+              {item.operTime ? moment(item.operTime).format('YYYY/MM/DD HH:mm') : ''}
             </div>
             <div
-              style={{ width: '10%' }}
+              style={{ width: '15%' }}
               className={styles1.overFlowEllipsis}
               title={item.operName}
             >

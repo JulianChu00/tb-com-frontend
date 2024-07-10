@@ -64,10 +64,56 @@
           .px2font(16);
         }
       }
+      .carrierSelect {
+        .px2vw(width, 190);
+        .px2vw(height, 32);
+
+        :global(.ant-select-single:not(.ant-select-customize-input) .ant-select-selector) {
+          .px2vh(height, 32);
+          color: #6cccff;
+
+          background: rgba(0, 60, 130, 0.8);
+          border: 1px solid #0052d9;
+        }
+        :global(.ant-select-selection-placeholder) {
+          color: #428dc3;
+        }
+        :global(.ant-select:not(.ant-select-customize-input) .ant-select-selector) {
+          color: #6cccff;
+
+          background: rgba(0, 60, 130, 0.8);
+          border: 1px solid #0052d9;
+        }
+        :global(.ant-select-multiple .ant-select-selection-item) {
+          color: #6cccff;
+          background: rgba(0, 60, 130, 0.8);
+        }
+        :global(.ant-select-multiple .ant-select-selection-item-remove) {
+          color: #6cccff;
+        }
+        :global(.ant-select-arrow) {
+          color: #6cccff;
+        }
+        :global(.ant-select-clear) {
+          color: #6cccff;
+          background: rgba(0, 60, 130, 0.8);
+        }
+        :global(.ant-select-clear:hover) {
+          color: #6cccff;
+        }
+        :global(.ant-select-single:not(.ant-select-customize-input)
+            .ant-select-selector
+            .ant-select-selection-search-input) {
+          height: 32px;
+        }
+        :global(.ant-select-single .ant-select-selector .ant-select-selection-item) {
+          line-height: 30px;
+        }
+      }
       .leftWarpDate {
-        .px2vw(margin-left, 20);
-        .px2vw(margin-right, 20);
-        .px2vw(width, 265);
+        .px2vw(margin-left, 15);
+        .px2vw(margin-right, 15);
+        .px2vw(width, 250);
         :global(.ant-picker) {
           box-sizing: border-box;
           background: rgba(0, 60, 130, 0.8);
@@ -139,16 +185,18 @@
     }
     .mapActionWarp {
       position: absolute;
-      .px2vw(left, 0);
-      .px2vh(top, 0);
+      .px2vw(left, 350);
+      .px2vh(top, 120);
     }
     .mapActionWarpTop {
       position: absolute;
-      .px2vw(left, 0);
-      .px2vh(top, -100);
+      .px2vw(left, 350);
+      .px2vh(top, 60);
     }
     .factorySelect {
       position: absolute;
+      top: 0;
+      left: 0;
       z-index: 20;
       height: @boxHeaderHeight;
       padding: 0 5px;
@@ -158,12 +206,12 @@
       border: 1px solid #0052d9;
       border-radius: 3px;
       cursor: pointer;
-      .px2vw(left, 350);
-      .px2vw(width, 240);
-      .px2vh(top, 120);
+      .px2vh(width, 240);
     }
     .factorySelectAmap {
       position: absolute;
+      top: 0;
+      left: 0;
       z-index: 20;
       height: @boxHeaderHeight;
       padding: 0 5px;
@@ -173,12 +221,11 @@
       border: 1px solid #0f83ff;
       border-radius: 3px;
       cursor: pointer;
-      .px2vh(top, 70);
-      .px2vw(left, 350);
       .px2vw(width, 240);
     }
     .carFilterTagWarp {
       position: absolute;
+      left: 0;
       z-index: 20;
       display: flex;
       justify-content: space-between;
@@ -186,8 +233,7 @@
       color: #6cccff;
       border-radius: 3px;
       cursor: pointer;
-      .px2vw(left, 350);
-      .px2vh(top, 185);
+      .px2vh(top, 60);
       .carTag {
         display: flex;
         align-items: center;
@@ -227,15 +273,15 @@
             width: 24px;
             height: 100%;
             .cardItemPoint {
-              width: 7px;
-              height: 7px;
+              width: 6px;
+              height: 6px;
               margin: 0 auto;
               background: #04387b;
               border-radius: 50%;
             }
             .cardItemPointActived {
-              width: 9px;
-              height: 9px;
+              width: 8px;
+              height: 8px;
               margin: 0 auto;
               background: #00f6ff;
               border-radius: 50%;
@@ -276,14 +322,14 @@
     }
     .carFilterTagWarpAmap {
       position: absolute;
+      left: 0;
       z-index: 20;
       display: flex;
       justify-content: space-between;
       width: 200px;
       border-radius: 3px;
       cursor: pointer;
-      .px2vw(left, 350);
-      .px2vh(top, 120);
+      .px2vh(top, 50);
       .carTag {
         display: flex;
         align-items: center;

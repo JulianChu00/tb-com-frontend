@@ -3,17 +3,18 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-06-04 14:46:47
+ * @LastEditTime: 2024-07-10 10:10:56
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
 import { IMAGE_PATH } from '@/utils/common';
-import { Select } from 'antd';
+import { Select, Tooltip } from 'antd';
 import classNames from 'classnames';
 import { currentDate } from '../common';
 
 import { getOwnRoleRegionList } from '@/services/Common';
 import { MenuFoldOutlined, MenuUnfoldOutlined, RightCircleFilled } from '@ant-design/icons';
+import CustomIcon from '@/utils/CustomIcon';
 const { Option } = Select;
 export default function BoxHeader(props: any) {
   const {
@@ -44,6 +45,7 @@ export default function BoxHeader(props: any) {
         currentDept={currentDept}
         setCurrentDept={setCurrentDept}
         queryData={queryData}
+        title={regionTitle}
       />
     ),
     车辆运行情况: <BoxCollapse title={title} onClose={onClose} />,
@@ -56,7 +58,16 @@ export default function BoxHeader(props: any) {
   return (
     <div className={styles.headerBoxWarp}>
       <div className={styles.boxIconWarp}></div>
-      <div>{title}</div>
+      <div className={styles.boxTitle}>
+        {title}
+        {title === '运费总金额(元)' ? (
+          <Tooltip title="当天创建的运单，根据货物或里程预估的结算金额（调度确认，不仅限于当天确认的）">
+            <CustomIcon type="icon-a-lujing2" className={styles.remarkIcon} />
+          </Tooltip>
+        ) : (
+          ''
+        )}
+      </div>
       {Component[title]}
     </div>
   );
@@ -118,7 +129,7 @@ function RouteAction(props: any) {
 }
 // 承运商运力情况操作
 function CarrierAction(props: any) {
-  const { currentDept, setCurrentDept, queryData } = props;
+  const { currentDept, setCurrentDept, queryData, title } = props;
   const [deptList, setDeptList] = useState([]); //组织&部门列表
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
@@ -134,8 +145,12 @@ function CarrierAction(props: any) {
   // 切换部门
   const handleChange = (value: string) => {
     setCurrentDept(value);
-    const currentDept = deptList.find((it) => it.deptId === value);
-    queryData(currentDept?.deptName || '全部');
+    if (title === '大区汇总') {
+      const currentDept = deptList.find((it) => it.deptId === value);
+      queryData(currentDept?.deptName || '全部');
+    } else {
+      queryData(value || '全部');
+    }
   };
   return (
     <div className={styles.carrierSelect} id="carrierSelect">

@@ -3,7 +3,7 @@
  * @Description: 异常告警
  * @Autor: zsf
  * @Date: 2024-04-22 10:39:23
- * @LastEditTime: 2024-07-04 14:55:46
+ * @LastEditTime: 2024-07-04 15:01:43
  */
 import React, { useEffect, useState } from 'react';
 import { Space } from 'antd';
@@ -54,27 +54,27 @@ function AbnormalWarn(props: any) {
       if (res.code === 200) {
         const { gpsAlarmsList } = res.data;
         const new_gpsAlarmsList = gpsAlarmsList
-          .map((item: any) => {
-            const alarmList = item.alarmList || [];
-            const lng = alarmList.length ? Number(alarmList[0].lng) : null;
-            const lat = alarmList.length ? Number(alarmList[0].lat) : null;
-            const location = alarmList.length ? alarmList[0].location : '';
-            const new_location = location ? JSON.parse(location) : null;
-            const locationLng = new_location?.lng || '';
-            const locationLat = new_location?.lat || '';
-            let value: any = [];
-            if (lng && lat) {
-              value = [lng, lat];
-            } else if (locationLng && locationLat) {
-              value = [locationLng, locationLat];
-            }
-            return {
-              ...item,
-              name: item.plate_number,
-              value: value,
-            };
-          })
-          .filter((it) => it.value.length);
+        .map((item: any) => {
+          const alarmList = item.alarmList || [];
+          const lng = alarmList.length ? Number(alarmList[0].lng) : null;
+          const lat = alarmList.length ? Number(alarmList[0].lat) : null;
+          const location = alarmList.length ? alarmList[0].location : '';
+          const new_location = location ? JSON.parse(location) : null;
+          const locationLng = new_location?.lng || '';
+          const locationLat = new_location?.lat || '';
+          let value: any = [];
+          if (lng && lat) {
+            value = [lng, lat];
+          } else if (locationLng && locationLat) {
+            value = [locationLng, locationLat];
+          }
+          return {
+            ...item,
+            name: item.plate_number,
+            value: value,
+          };
+        })
+        .filter((it) => it.value.length);
         setAbnormalData(res.data);
         upDateCarList(new_gpsAlarmsList);
 

@@ -21,8 +21,11 @@ export default function CarToolTipBox(props: any) {
     telephone,
     gpsAlarm,
     stopTime,
+    standardMileage,
+    mileage,
   } = carTooltipData;
   const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
+  const new_mileage = mileage ? Number(mileage).toFixed(2) : '暂无';
   const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY-MM-DD HH:mm') : '';
@@ -129,8 +132,22 @@ export default function CarToolTipBox(props: any) {
           <div>
             <i></i>
             <span>行驶里程(km)：</span>
-            <span className={styles.listValue}>{new_settleMileage}</span>
+            {/* 饲料取值new_mileage */}
+            <span className={styles.listValue}>
+              {orderTypeDesc === '饲料' ? new_mileage : new_settleMileage}
+            </span>
           </div>
+          {/* 饲料单据 */}
+          {orderTypeDesc === '饲料' ? (
+            <div>
+              <i></i>
+              <span>标准运距：</span>
+              <span className={styles.listValue}>{standardMileage}</span>
+            </div>
+          ) : (
+            ''
+          )}
+
           <div>
             <i></i>
             <span>货物总重(吨)：</span>

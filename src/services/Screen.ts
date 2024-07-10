@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-06-21 15:51:33
+ * @LastEditTime: 2024-07-03 14:23:01
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -27,6 +27,10 @@ export const getWayBillMileageWeigh = async (params: any) => {
   // /logistics/bigPlatform/getTencentRoutePlanning
   // return await apiGet(`/logistics/bigPlatform/getDrivingRoutePlanning`, params);
   return await apiGet(`/logistics/bigPlatform/getWayBillMileageWeigh`, params);
+};
+// 数据监控平台接口--查询距离终点多少、剩余时间多少
+export const getDrivingRoutePlanning = async (params: any) => {
+  return await apiGet(`/logistics/tencentLocation/getDrivingRoutePlanning`, params);
 };
 // 数据监控平台接口--车辆导航轨迹
 export const getTencentRoutePlanning = async (params: any) => {

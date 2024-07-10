@@ -3,12 +3,12 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-07-02 11:29:39
+ * @LastEditTime: 2024-07-10 13:51:16
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
 import { ReloadOutlined } from '@ant-design/icons';
-import { Space, DatePicker, message } from 'antd';
+import { Space, DatePicker, message, Select } from 'antd';
 import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate } from '@/utils/utils';
 import moment from 'moment';
@@ -19,6 +19,7 @@ import TransportNoHaddle from './TransportNoHaddle';
 import TableGroup from './TableGroup';
 import FeedTransport from './FeedTransport';
 import { history } from 'umi';
+const { Option } = Select;
 
 const { RangePicker } = DatePicker;
 
@@ -39,6 +40,8 @@ export const typeList = [
 export default function DataSummaryIndex(props: any) {
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
+  const deptList = currentUser.depts || [];
+
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
     // momentjs获取昨天
@@ -49,6 +52,7 @@ export default function DataSummaryIndex(props: any) {
   const [refreshFlag, setRefreshFlag] = useState(0); //刷新时间戳标记
   const [activeTab, setActiveTab] = useState('猪只'); //默认选中面板
   const [showPigTransport, setShowPigTransport] = useState(false); //默认展示猪场运输
+  const [deptNoStr, setDeptNoStr] = useState([]); //当前选择的部门
 
   // 切换日期
   const handleChangeDate = (date: any, dateString: any) => {
@@ -62,6 +66,9 @@ export default function DataSummaryIndex(props: any) {
   const handleRefresh = () => {
     const time = moment().valueOf();
     setRefreshFlag(time);
+  };
+  const handleChange = (value: any) => {
+    setDeptNoStr(value);
   };
   return (
     <div
@@ -81,9 +88,29 @@ export default function DataSummaryIndex(props: any) {
         ></div>
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
-          <Space className={styles.currentDate}>
-            <span>{currentUser.roles[0].roleName}</span>
-          </Space>
+          <div className={styles.carrierSelect} id="carrierSelect">
+            <Select
+              style={{ width: '100%' }}
+              allowClear={true}
+              value={deptNoStr}
+              onChange={handleChange}
+              mode="multiple"
+              maxTagCount={1}
+              maxTagTextLength={4}
+              placeholder="切换组织"
+              getPopupContainer={() => document.getElementById('carrierSelect')} //不然全屏模式下打不开
+            >
+              {Array.isArray(deptList)
+                ? deptList.map((item: any) => {
+                    return (
+                      <Option key={item.deptId} value={item.deptId}>
+                        {item.deptName}
+                      </Option>
+                    );
+                  })
+                : ''}
+            </Select>
+          </div>
           <div className={styles.leftWarpDate} id="rangePicker">
             <RangePicker
               value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
@@ -118,10 +145,11 @@ export default function DataSummaryIndex(props: any) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  if (item.value !== '猪只') {
+                  if (item.value === '食品') {
                     message.warn('暂未开放，敬请期待');
                     return;
                   }
+
                   setActiveTab(item.value);
                 }}
               >
@@ -133,33 +161,39 @@ export default function DataSummaryIndex(props: any) {
       </div>
       <div className={styles.dataSummaryContent}>
         <div className={styles.dataSummaryTopWarp}>
-          {activeTab === '猪只' ? <PigTransport /> : <FeedTransport />}
-
-          <div className={styles.rightWarp}>
-            {showPigTransport ? (
-              ''
-            ) : (
-              <Operation
-                refreshFlag={refreshFlag}
-                dateRange={dateRange}
-                isOpenDatePanel={isOpenDatePanel}
-              />
-            )}
-
-            <TransportNoHaddle
-              setShowPigTransport={setShowPigTransport}
-              showPigTransport={showPigTransport}
+          {activeTab === '猪只' ? (
+            <PigTransport deptNoStr={deptNoStr} refreshFlag={refreshFlag} />
+          ) : (
+            <FeedTransport deptNoStr={deptNoStr} refreshFlag={refreshFlag} />
+          )}
+        </div>
+        <div className={styles.dataMiddleWarp}>
+          <TransportNoHaddle
+            setShowPigTransport={setShowPigTransport}
+            showPigTransport={showPigTransport}
+            refreshFlag={refreshFlag}
+            dateRange={dateRange}
+            isOpenDatePanel={isOpenDatePanel}
+            deptNoStr={deptNoStr}
+            activeTab={activeTab}
+          />
+           {showPigTransport ? (
+            ''
+          ) : (
+            <Operation
               refreshFlag={refreshFlag}
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
+              deptNoStr={deptNoStr}
             />
-          </div>
+          )}
         </div>
         <TableGroup
           refreshFlag={refreshFlag}
           dateRange={dateRange}
           isOpenDatePanel={isOpenDatePanel}
           activeTab={activeTab}
+          deptNoStr={deptNoStr}
         />
       </div>
     </div>

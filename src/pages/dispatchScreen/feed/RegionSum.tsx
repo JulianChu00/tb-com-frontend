@@ -3,7 +3,7 @@
  * @Description: 大区汇总
  * @Autor: zsf
  * @Date: 2024-05-07 08:56:04
- * @LastEditTime: 2024-06-03 15:03:36
+ * @LastEditTime: 2024-07-10 14:29:54
  */
 import React, { useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -146,6 +146,7 @@ export default function RegionSum(props: any) {
       pig: setDataListPig,
       food: setDataListFood,
     };
+
     if (dataList && dataList.length) {
       const data = dataList.filter((item) => item.name === deptName);
       const newData = defaultMap[activeTab].map((item) => {

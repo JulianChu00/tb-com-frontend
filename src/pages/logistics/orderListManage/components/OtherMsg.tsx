@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:10:49
- * @LastEditTime: 2024-07-03 10:40:30
+ * @LastEditTime: 2024-07-05 10:12:23
  */
 import { useRef, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message, Space, Tag } from 'antd';
@@ -28,7 +28,7 @@ export default function OtherMsg(props: any) {
   const localCenterList = localStorage.getItem('localCenterList');
   let localCenterData = localCenterList ? JSON.parse(localCenterList) : [];
 
-  const { detailInfo, updateData, editable, specialRoles ,fromType} = props;
+  const { detailInfo, updateData, editable, specialRoles, fromType } = props;
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const inputOnChange = (value: any, key: string) => {
     const obj = { ...transportOrderInfo, [key]: value };
@@ -237,7 +237,7 @@ export default function OtherMsg(props: any) {
         <div className={styles.inputMsgBox}>
           <div className={styles.leftInputBox}>
             <div className={styles.costBox}>
-              <span>成本中心：</span>
+              <div style={{ width: 100 }}>成本中心：</div>
               <Input
                 disabled={
                   transportOrderInfo.status == '5' ||
@@ -277,44 +277,44 @@ export default function OtherMsg(props: any) {
               </a>
             </div>
           </div>
-          {
-            fromType==='coldTransportOrder'?'':
+          {fromType === 'coldTransportOrder' ? (
+            ''
+          ) : (
             <div className={styles.leftInputBox}>
-            <div className={styles.costBox}>
-              <span>责任人：</span>
-              <Select
-                style={{ minWidth: 300, maxWidth: 650, width: '100%' }}
-                placeholder="支持模糊查询选择"
-                showSearch
-                labelInValue
-                autoFocus
-                allowClear={false}
-                defaultActiveFirstOption={false}
-                showArrow={false}
-                filterOption={(input, option) =>
-                  (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
-                }
-                status={!transportOrderInfo.sapPersonCode && !specialRoles ? 'error' : ''}
-                onSearch={(value) => handleSearchName(value)}
-                onChange={selectUser}
-                notFoundContent={fetching ? <Spin size="small" /> : null}
-                fieldNames={{ label: 'labelInValue', value: 'value' }}
-                options={userOptions}
-                value={
-                  transportOrderInfo.sapPersonCode
-                    ? transportOrderInfo.sapPerson + '(' + transportOrderInfo.sapPersonCode + ')'
-                    : undefined
-                }
-                disabled={
-                  transportOrderInfo.status == '5' ||
-                  transportOrderInfo.operationStatus == '2' ||
-                  hasRole('zcnq')
-                }
-              />
+              <div className={styles.costBox}>
+                <div style={{ width: 75 }}>责任人：</div>
+                <Select
+                  style={{ minWidth: 300, maxWidth: 650, width: '100%' }}
+                  placeholder="支持模糊查询选择"
+                  showSearch
+                  labelInValue
+                  autoFocus
+                  allowClear={false}
+                  defaultActiveFirstOption={false}
+                  showArrow={false}
+                  filterOption={(input, option) =>
+                    (option?.labelInValue ?? '').toLowerCase().includes(input.toLowerCase())
+                  }
+                  status={!transportOrderInfo.sapPersonCode && !specialRoles ? 'error' : ''}
+                  onSearch={(value) => handleSearchName(value)}
+                  onChange={selectUser}
+                  notFoundContent={fetching ? <Spin size="small" /> : null}
+                  fieldNames={{ label: 'labelInValue', value: 'value' }}
+                  options={userOptions}
+                  value={
+                    transportOrderInfo.sapPersonCode
+                      ? transportOrderInfo.sapPerson + '(' + transportOrderInfo.sapPersonCode + ')'
+                      : undefined
+                  }
+                  disabled={
+                    transportOrderInfo.status == '5' ||
+                    transportOrderInfo.operationStatus == '2' ||
+                    hasRole('zcnq')
+                  }
+                />
+              </div>
             </div>
-          </div>
-          }
-       
+          )}
         </div>
         <Input
           placeholder="驾驶员或调度员上传的运输记录信息，主要是一些异常或者需要报备的事情"
