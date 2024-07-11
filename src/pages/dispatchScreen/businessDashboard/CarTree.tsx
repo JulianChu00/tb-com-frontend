@@ -239,7 +239,7 @@ export default function CarTree(props: any) {
       for (var i = 2; i < new_polyline.length; i++) {
         new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
       }
-     //  调试数据
+      //  调试数据
       // const speedData1 = [[0, 31]]; //缓行
       // const speedData2 = [[50, 101]]; //拥堵
       // const speedData4 = [[120, 201]]; //严重拥堵
@@ -255,15 +255,6 @@ export default function CarTree(props: any) {
         .filter((it) => [4].includes(it.level)) //严重拥堵
         .map((it) => it.polyline_idx);
 
-      //坐标解压（返回的点串坐标，通过前向差分进行压缩）
-      let newSpeedData = [];
-      for (let i = 0; i < speedData1.length; i++) {
-        const item = speedData1[i];
-        const newArray = new_polyline.slice(item[0], item[1] + 1);
-        if (newArray.length) {
-          newSpeedData.push(newArray);
-        }
-      }
       let speedRoute1 = getSpeedData(speedData1, new_polyline);
       // 拥堵路段
       const speedRouteList = speedRoute1.map((route, index) => {
