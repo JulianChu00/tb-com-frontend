@@ -785,7 +785,7 @@ function AmapCharts(props: any) {
               // 把speed从km/h换算成m/s
               const speedInMetersPerMinute = (speed * 1000) / 60;
               // 计算堵车时间单位是分钟 向上取整
-              const time = (distance / speedInMetersPerMinute).toFixed(2);
+              const time =speedInMetersPerMinute? (distance / speedInMetersPerMinute).toFixed(2):0;
 
               return `缓行 ${distanceInKilometers}公里,${time}分钟`;
             },
@@ -826,7 +826,7 @@ function AmapCharts(props: any) {
               // 把speed从km/h换算成m/s
               const speedInMetersPerMinute = (speed * 1000) / 60;
               // 计算堵车时间单位是分钟 向上取整
-              const time = (distance / speedInMetersPerMinute).toFixed(2);
+              const time = speedInMetersPerMinute?(distance / speedInMetersPerMinute).toFixed(2):0;
 
               return `堵 ${distanceInKilometers}公里,${time}分钟`;
             },
@@ -867,7 +867,7 @@ function AmapCharts(props: any) {
               // 把speed从km/h换算成m/s
               const speedInMetersPerMinute = (speed * 1000) / 60;
               // 计算堵车时间单位是分钟 向上取整
-              const time = (distance / speedInMetersPerMinute).toFixed(2);
+              const time =speedInMetersPerMinute? (distance / speedInMetersPerMinute).toFixed(2):0;
 
               return `堵 ${distanceInKilometers}公里,${time}分钟`;
             },
