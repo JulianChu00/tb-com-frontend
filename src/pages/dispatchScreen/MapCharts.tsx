@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-10 19:49:02
+ * @LastEditTime: 2024-07-11 17:23:15
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -90,7 +90,9 @@ function MapCharts(props: any) {
   const [truckPlanData, setAmapTruckPlanSeries] = useState([]); //amap图导航路线
   const [speedRouteList, setAmapSpeedRouteSeries] = useState([]); //amap图堵车路线
   const [stopPointData, setAmapStopPointSeries] = useState([]); //amap图停车点
-
+  const [jamRouteList, setAmapJamRouteSeries] = useState([]); //amap图堵车路线
+  const [severeJamRouteList, setSevereJamRouteSeries] = useState([]); //amap图堵车路线
+ 
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择大区
   const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
   const [pigFactory, setPigFactory] = useState([]); //养殖场数据
@@ -870,6 +872,29 @@ function MapCharts(props: any) {
       fromType: AMapParams.name ? 'provice' : 'realtime', //有名称就说明是从省份列表进入的，否则就是实时地图
     });
   };
+  const getSpeedData = (speedData: any, polyline: any) => {
+    let data = [];
+    let newSpeedData = [];
+    for (let i = 0; i < speedData.length; i++) {
+      const item = speedData[i];
+      const newArray = polyline.slice(item[0], item[1] + 1);
+      if (newArray.length) {
+        newSpeedData.push(newArray);
+      }
+    }
+    data = newSpeedData.map((item) => {
+      let new_route = [];
+      for (var i = 0; i < item.length; i += 2) {
+        new_route.push([item[i + 1], item[i]]);
+      }
+      var new_pl = [];
+      for (var i = 0; i < new_route.length - 1; i++) {
+        new_pl.push([new_route[i], new_route[i + 1]]);
+      }
+      return new_pl;
+    });
+    return data;
+  };
   const upDateFilterBiztype = (type: any) => {
     dispatch({
       type: `${Name_Space}/updateState`,
@@ -989,6 +1014,12 @@ function MapCharts(props: any) {
       }
       const { polyline, ...rest2 } = routes;
       const speed = routes.speed ? JSON.parse(routes.speed) : [];
+      const new_polyline = polyline ? JSON.parse(polyline) : [];
+      //坐标解压（返回的点串坐标，通过前向差分进行压缩）
+      var kr = 1000000;
+      for (var i = 2; i < new_polyline.length; i++) {
+        new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
+      }
       // 堵车点
       const speedData = speed
         .filter((it) => [4].includes(it.level)) //拥堵
@@ -1015,8 +1046,39 @@ function MapCharts(props: any) {
         }
         return new_pl;
       });
+
+      const speedData1 = speed
+      .filter((it) => [1].includes(it.level)) //缓行
+      .map((it) => it.polyline_idx);
+
+    const speedData2 = speed
+      .filter((it) => [2].includes(it.level)) //拥堵
+      .map((it) => it.polyline_idx);
+
+    const speedData4 = speed
+      .filter((it) => [4].includes(it.level)) //严重拥堵
+      .map((it) => it.polyline_idx);
+       
+      let speedRoute1 = getSpeedData(speedData1, new_polyline);
       // 拥堵路段
-      const speedRouteList: any = speedRoute.map((route, index) => {
+      const speedRouteList =Array.isArray(speedRoute1)&&speedRoute1.length ?speedRoute1.map((route, index) => {
+        return {
+          name: `缓行路段${index + 1}`,
+          speed: speed[index].speed,
+          distance: speed[index].distance,
+          data: route.map((it) => {
+            return {
+              coords: it, //[[经度，纬度],[经度，纬度]]
+              plateNumber: item.plate_number,
+              startPoint: item.startPoint,
+              endPoint: item.endPoint,
+            };
+          }),
+        };
+      }):[];
+      let speedRoute2 = getSpeedData(speedData2, new_polyline);
+      // 拥堵路段
+      const jamRouteList = Array.isArray(speedRoute2)&&speedRoute2.length?speedRoute2.map((route, index) => {
         return {
           name: `拥堵路段${index + 1}`,
           speed: speed[index].speed,
@@ -1030,15 +1092,44 @@ function MapCharts(props: any) {
             };
           }),
         };
-      });
+      }):[];
 
-      const new_polyline = polyline ? JSON.parse(polyline) : [];
+      let speedRoute4 = getSpeedData(speedData4, new_polyline);
+      // 拥堵路段
+      const severeJamRouteList =Array.isArray(speedRoute4)&&speedRoute4.length? speedRoute4.map((route, index) => {
+        return {
+          name: `严重拥堵路段${index + 1}`,
+          speed: speed[index].speed,
+          distance: speed[index].distance,
+          data: route.map((it) => {
+            return {
+              coords: it, //[[经度，纬度],[经度，纬度]]
+              plateNumber: item.plate_number,
+              startPoint: item.startPoint,
+              endPoint: item.endPoint,
+            };
+          }),
+        };
+      }):[];
+      // 拥堵路段
+      // const speedRouteList: any = speedRoute.map((route, index) => {
+      //   return {
+      //     name: `拥堵路段${index + 1}`,
+      //     speed: speed[index].speed,
+      //     distance: speed[index].distance,
+      //     data: route.map((it) => {
+      //       return {
+      //         coords: it, //[[经度，纬度],[经度，纬度]]
+      //         plateNumber: item.plate_number,
+      //         startPoint: item.startPoint,
+      //         endPoint: item.endPoint,
+      //       };
+      //     }),
+      //   };
+      // });
+
       let pl = [];
-      //坐标解压（返回的点串坐标，通过前向差分进行压缩）
-      var kr = 1000000;
-      for (var i = 2; i < new_polyline.length; i++) {
-        new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
-      }
+
       //将解压后的坐标放入点串数组pl中
       for (var i = 0; i < new_polyline.length; i += 2) {
         pl.push([new_polyline[i + 1], new_polyline[i]]);
@@ -1079,6 +1170,8 @@ function MapCharts(props: any) {
       setAmapCarSeries(carData); //车辆实时点
       setAmapTruckPlanSeries(truckPlanData); //导航路线
       setAmapSpeedRouteSeries(speedRouteList); //堵车路线
+      setAmapJamRouteSeries(jamRouteList); //堵车路线
+      setSevereJamRouteSeries(severeJamRouteList); //堵车路线
       setAmapStopPointSeries(stopPointData); //停车点
       setIsAmapVisible(true);
       setIsShowMask(false);
@@ -1149,6 +1242,8 @@ function MapCharts(props: any) {
           carList={carList}
           truckPlanData={truckPlanData}
           speedRouteList={speedRouteList}
+          jamRouteList={jamRouteList}
+          severeJamRouteList={severeJamRouteList}
           stopPointData={stopPointData}
           handleClickAbnormalCar={handleClickAbnormalCar}
         />
