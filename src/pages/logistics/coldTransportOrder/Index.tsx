@@ -202,7 +202,7 @@ export default function OrderListManage(props: any) {
         : '',
       salesmanStr: salesman,
       deliveryStatus,
-      salesOrderNo,
+      salesOrderNo: rest.salesOrderNo || salesOrderNo,
     };
 
     return params;

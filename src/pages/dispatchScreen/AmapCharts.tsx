@@ -43,6 +43,8 @@ function AmapCharts(props: any) {
     dateRange,
     truckPlanData,
     speedRouteList,
+    jamRouteList,
+    severeJamRouteList,
     stopPointData,
     handleClickAbnormalCar,
   } = props;
@@ -85,6 +87,8 @@ function AmapCharts(props: any) {
     amapCarSeries,
     truckPlanData,
     speedRouteList,
+    jamRouteList,
+    severeJamRouteList,
     stopPointData,
   ]);
   useEffect(() => {
@@ -403,10 +407,34 @@ function AmapCharts(props: any) {
     const pigCarList = carList.filter((item) => item.order_type === '猪只');
     // 冷链车
     const coldCarList = carList.filter((item) => item.order_type === '冷链');
-    // 拥堵路段线段
+    // 缓行路段
     const congestionLineData =
       Array.isArray(speedRouteList) && speedRouteList.length
         ? speedRouteList.map((item: any) => {
+            return {
+              name: '缓行路段',
+              type: 'lines',
+              coordinateSystem: 'amap',
+              zlevel: 8,
+              polyline: true,
+              lineStyle: {
+                type: 'solid',
+                width: 5,
+                opacity: 1,
+                curveness: 0,
+                orient: 'horizontal',
+                color: '#FF7300',
+              },
+              show: true,
+              data: item.data,
+            };
+          })
+        : [];
+
+    // 拥堵路段
+    const jamLineData =
+      Array.isArray(jamRouteList) && jamRouteList.length
+        ? jamRouteList.map((item: any) => {
             return {
               name: '拥堵路段',
               type: 'lines',
@@ -419,7 +447,30 @@ function AmapCharts(props: any) {
                 opacity: 1,
                 curveness: 0,
                 orient: 'horizontal',
-                color: '#FF0021',
+                color: '#FF0000',
+              },
+              show: true,
+              data: item.data,
+            };
+          })
+        : [];
+    // 严重拥堵路段
+    const severeJamLineData =
+      Array.isArray(severeJamRouteList) && severeJamRouteList.length
+        ? severeJamRouteList.map((item: any) => {
+            return {
+              name: '严重拥堵路段',
+              type: 'lines',
+              coordinateSystem: 'amap',
+              zlevel: 8,
+              polyline: true,
+              lineStyle: {
+                type: 'solid',
+                width: 5,
+                opacity: 1,
+                curveness: 0,
+                orient: 'horizontal',
+                color: '#780101',
               },
               show: true,
               data: item.data,
@@ -709,7 +760,132 @@ function AmapCharts(props: any) {
             show: isShowPlateNumber,
           },
         },
+        {
+          name: '堵车点-缓行',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          hoverAnimation: true,
+          zlevel: 9,
+          itemStyle: {
+            opacity: 1, // 设置透明度为1（不透明）
+          },
+          label: {
+            show: true,
+            color: '#fff',
+            fontSize: 14,
+            backgroundColor: 'rgba(255, 0, 0, 0.66)',
+            borderRadius: 2,
+            padding: [3, 5],
+            offset: [0, -23],
+            formatter: (params: any) => {
+              const distance = params.data.distance || 0; //米
+              // distance换算成公里
+              const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
+              const speed = params.data.speed || 0; //速度千米/时
+              // 把speed从km/h换算成m/s
+              const speedInMetersPerMinute = (speed * 1000) / 60;
+              // 计算堵车时间单位是分钟 向上取整
+              const time = (distance / speedInMetersPerMinute).toFixed(2);
+
+              return `缓行 ${distanceInKilometers}公里,${time}分钟`;
+            },
+          },
+          data: Array.isArray(speedRouteList)
+            ? speedRouteList.map((item, index) => {
+                return {
+                  name: `堵车点${index}`,
+                  value: item.data[0].coords[0],
+                  speed: item.speed,
+                  distance: item.distance,
+                };
+              })
+            : [],
+        },
+        {
+          name: '堵车点-拥堵',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          hoverAnimation: true,
+          zlevel: 9,
+          itemStyle: {
+            opacity: 1, // 设置透明度为1（不透明）
+          },
+          label: {
+            show: true,
+            color: '#fff',
+            fontSize: 14,
+            backgroundColor: 'rgba(255, 0, 0, 0.66)',
+            borderRadius: 2,
+            padding: [3, 5],
+            offset: [0, -23],
+            formatter: (params: any) => {
+              const distance = params.data.distance || 0; //米
+              // distance换算成公里
+              const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
+              const speed = params.data.speed || 0; //速度千米/时
+              // 把speed从km/h换算成m/s
+              const speedInMetersPerMinute = (speed * 1000) / 60;
+              // 计算堵车时间单位是分钟 向上取整
+              const time = (distance / speedInMetersPerMinute).toFixed(2);
+
+              return `堵 ${distanceInKilometers}公里,${time}分钟`;
+            },
+          },
+          data: Array.isArray(jamLineData)
+            ? jamLineData.map((item, index) => {
+                return {
+                  name: `堵车点${index}`,
+                  value: item.data[0].coords[0],
+                  speed: item.speed,
+                  distance: item.distance,
+                };
+              })
+            : [],
+        },
+        {
+          name: '堵车点-严重拥堵',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          hoverAnimation: true,
+          zlevel: 9,
+          itemStyle: {
+            opacity: 1, // 设置透明度为1（不透明）
+          },
+          label: {
+            show: true,
+            color: '#fff',
+            fontSize: 14,
+            backgroundColor: 'rgba(255, 0, 0, 0.66)',
+            borderRadius: 2,
+            padding: [3, 5],
+            offset: [0, -23],
+            formatter: (params: any) => {
+              const distance = params.data.distance || 0; //米
+              // distance换算成公里
+              const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
+              const speed = params.data.speed || 0; //速度千米/时
+              // 把speed从km/h换算成m/s
+              const speedInMetersPerMinute = (speed * 1000) / 60;
+              // 计算堵车时间单位是分钟 向上取整
+              const time = (distance / speedInMetersPerMinute).toFixed(2);
+
+              return `堵 ${distanceInKilometers}公里,${time}分钟`;
+            },
+          },
+          data: Array.isArray(severeJamRouteList)
+            ? severeJamRouteList.map((item, index) => {
+                return {
+                  name: `堵车点${index}`,
+                  value: item.data[0].coords[0],
+                  speed: item.speed,
+                  distance: item.distance,
+                };
+              })
+            : [],
+        },
         ...congestionLineData,
+        ...jamLineData,
+        ...severeJamLineData,
       ],
     };
     if (!isBusinessPage) {

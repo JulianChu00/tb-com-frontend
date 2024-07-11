@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-07-10 13:51:16
+ * @LastEditTime: 2024-07-11 16:29:41
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -19,6 +19,7 @@ import TransportNoHaddle from './TransportNoHaddle';
 import TableGroup from './TableGroup';
 import FeedTransport from './FeedTransport';
 import { history } from 'umi';
+import FoodIndex from './food/Index';
 const { Option } = Select;
 
 const { RangePicker } = DatePicker;
@@ -41,6 +42,11 @@ export default function DataSummaryIndex(props: any) {
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
   const deptList = currentUser.depts || [];
+  const rolesList = currentUser.roles || [];
+  // 是否冷链角色
+  const coldChainRoles = ['SPLLDDJSLQ', 'SFWDGLY', 'SPLLDDJSXY'];
+  // 判断rolesList中是否有roleKey等于coldChainRoles中的元素(食品业务版本再做)
+  const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
 
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
@@ -159,43 +165,47 @@ export default function DataSummaryIndex(props: any) {
           })}
         </div>
       </div>
-      <div className={styles.dataSummaryContent}>
-        <div className={styles.dataSummaryTopWarp}>
-          {activeTab === '猪只' ? (
-            <PigTransport deptNoStr={deptNoStr} refreshFlag={refreshFlag} />
-          ) : (
-            <FeedTransport deptNoStr={deptNoStr} refreshFlag={refreshFlag} />
-          )}
-        </div>
-        <div className={styles.dataMiddleWarp}>
-          <TransportNoHaddle
-            setShowPigTransport={setShowPigTransport}
-            showPigTransport={showPigTransport}
-            refreshFlag={refreshFlag}
-            dateRange={dateRange}
-            isOpenDatePanel={isOpenDatePanel}
-            deptNoStr={deptNoStr}
-            activeTab={activeTab}
-          />
-           {showPigTransport ? (
-            ''
-          ) : (
-            <Operation
+      {activeTab === '食品' ? (
+        <FoodIndex />
+      ) : (
+        <div className={styles.dataSummaryContent}>
+          <div className={styles.dataSummaryTopWarp}>
+            {activeTab === '猪只' ? (
+              <PigTransport deptNoStr={deptNoStr} refreshFlag={refreshFlag} />
+            ) : (
+              <FeedTransport deptNoStr={deptNoStr} refreshFlag={refreshFlag} />
+            )}
+          </div>
+          <div className={styles.dataMiddleWarp}>
+            <TransportNoHaddle
+              setShowPigTransport={setShowPigTransport}
+              showPigTransport={showPigTransport}
               refreshFlag={refreshFlag}
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
               deptNoStr={deptNoStr}
+              activeTab={activeTab}
             />
-          )}
+            {showPigTransport ? (
+              ''
+            ) : (
+              <Operation
+                refreshFlag={refreshFlag}
+                dateRange={dateRange}
+                isOpenDatePanel={isOpenDatePanel}
+                deptNoStr={deptNoStr}
+              />
+            )}
+          </div>
+          <TableGroup
+            refreshFlag={refreshFlag}
+            dateRange={dateRange}
+            isOpenDatePanel={isOpenDatePanel}
+            activeTab={activeTab}
+            deptNoStr={deptNoStr}
+          />
         </div>
-        <TableGroup
-          refreshFlag={refreshFlag}
-          dateRange={dateRange}
-          isOpenDatePanel={isOpenDatePanel}
-          activeTab={activeTab}
-          deptNoStr={deptNoStr}
-        />
-      </div>
+      )}
     </div>
   );
 }

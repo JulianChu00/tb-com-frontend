@@ -121,6 +121,8 @@ function MapCharts(props: any) {
   const [amapCarSeries, setAmapCarSeries] = useState([]); //amap图车辆实时点数据
   const [truckPlanData, setAmapTruckPlanSeries] = useState([]); //amap图导航路线
   const [speedRouteList, setAmapSpeedRouteSeries] = useState([]); //amap图堵车路线
+  const [jamRouteList, setAmapJamRouteSeries] = useState([]); //amap图堵车路线
+  const [severeJamRouteList, setSevereJamRouteSeries] = useState([]); //amap图堵车路线
   const [stopPointData, setAmapStopPointSeries] = useState([]); //amap图停车点
 
   const [feedFactory, setFeedFactory] = useState([]); //饲料厂数据
@@ -777,12 +779,16 @@ function MapCharts(props: any) {
         const carData = result.carData || [];
         const truckPlanData = result.truckPlanData || [];
         const speedRouteList = result.speedRouteList || [];
+        const jamRouteList = result.jamRouteList || [];
+        const severeJamRouteList = result.severeJamRouteList || [];
         const stopPointData = result.stopPointData || []; //停车点
 
         setAmapRouteSeries(routeData); //行驶路线
         setAmapCarSeries(carData); //车辆实时点
         setAmapTruckPlanSeries(truckPlanData); //导航路线
         setAmapSpeedRouteSeries(speedRouteList); //堵车路线
+        setAmapJamRouteSeries(jamRouteList); //堵车路线
+        setSevereJamRouteSeries(severeJamRouteList); //堵车路线
         setAmapStopPointSeries(stopPointData); //停车点
         setIsAmapVisible(true);
         setIsShowMask(false);
@@ -998,6 +1004,8 @@ function MapCharts(props: any) {
     setAmapCarSeries([]);
     setAmapTruckPlanSeries([]);
     setAmapSpeedRouteSeries([]);
+    setAmapJamRouteSeries([]); //堵车路线
+    setSevereJamRouteSeries([]); //堵车路线
     setAmapStopPointSeries([]);
     setIsShowMask(true);
     setAMapParams({
@@ -1073,6 +1081,8 @@ function MapCharts(props: any) {
           carList={AmapCarListData}
           truckPlanData={truckPlanData}
           speedRouteList={speedRouteList}
+          jamRouteList={jamRouteList}
+          severeJamRouteList={severeJamRouteList}
           stopPointData={stopPointData}
         />
       ) : (
