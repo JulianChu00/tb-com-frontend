@@ -371,6 +371,7 @@ export default function PigTransport(props: any) {
                         title={`${item.loadRadio} ${item.loadRadio ? '%' : ''}`}
                       >
                         {item.loadRadio || 0}
+                        {item.loadRadio ? '%' : ''}
                       </div>
                       <div
                         className={`${styles.tableTd}`}

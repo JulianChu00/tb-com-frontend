@@ -199,6 +199,9 @@
         font-family: PingFang SC;
         cursor: pointer;
         .px2font(16);
+        & > img {
+          .px2vw(width, 14);
+        }
       }
       .leftWarpDate {
         position: absolute;
@@ -489,9 +492,11 @@
           .rightTableBox {
             width: calc(100% - 600px);
             max-height: 100%;
+            overflow: hidden;
           }
           .rightFeedTableBox {
             width: calc((100% - 80px) / 2);
+            overflow: hidden;
           }
           .rightTableHeader {
             .px2vh(height, 60);
@@ -550,7 +555,7 @@
             }
           }
           .rightTableBody {
-            .px2vh(max-height, 500);
+            .px2vh(max-height, 400);
             .px2vh(min-height, 200);
             position: relative;
             overflow-y: auto;
