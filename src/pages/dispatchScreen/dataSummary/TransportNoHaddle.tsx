@@ -3,7 +3,7 @@
  * @Description: 运单处理
  * @Autor: zsf
  * @Date: 2024-06-14 11:23:32
- * @LastEditTime: 2024-07-10 14:16:53
+ * @LastEditTime: 2024-07-11 08:53:20
  */
 import React, { useEffect, useState } from 'react';
 import styles from './dataSummary.less';
@@ -50,7 +50,6 @@ export default function TransportNoHaddle(props: any) {
         } else {
           setDataList(showList);
         }
-
       } else {
         setTransportOrder({});
         setDataList([]);
@@ -88,25 +87,25 @@ export default function TransportNoHaddle(props: any) {
       <div className={styles.headerBoxWarp}>
         <div className={styles.boxIconWarp}></div>
         <div>当天实时运单处理</div>
-        <div
-          className={styles.rightAction}
-          onClick={() => {
-            setShowPigTransport(() => !showPigTransport);
-          }}
-        >
-          {showPigTransport ? '收起' : '展开'}
-          <img
-            src={`${IMAGE_PATH}/screen/arrowDown.png`}
-            style={{
-              transform: showPigTransport ? 'rotate(90deg)' : 'rotate(-90deg)',
-              marginLeft: 6,
+        {initDataList.length > 2 ? (
+          <div
+            className={styles.rightAction}
+            onClick={() => {
+              setShowPigTransport(() => !showPigTransport);
             }}
-          />
-          {/* <CustomIcon
-            type="icon-zhankai"
-            style={{ transform: showPigTransport ? 'rotate(180deg)' : '' }}
-          /> */}
-        </div>
+          >
+            {showPigTransport ? '收起' : '展开'}
+            <img
+              src={`${IMAGE_PATH}/screen/arrowDown.png`}
+              style={{
+                transform: showPigTransport ? 'rotate(90deg)' : 'rotate(-90deg)',
+                marginLeft: 6,
+              }}
+            />
+          </div>
+        ) : (
+          ''
+        )}
       </div>
       {loading ? (
         <div className={styles.contentBox}>
