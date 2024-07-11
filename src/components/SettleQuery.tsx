@@ -362,9 +362,9 @@ export const SettleQuery = ({
           form={settleQueryForm}
           layout="vertical"
           name="settleQueryForm"
-          // initialValues={{
-          //   settleTime: [moment().startOf('month'), moment()],
-          // }}
+          initialValues={{
+            settleTime: settleNo?[]:[moment().startOf('month'), moment()],
+          }}
         >
           {['pigCarrier', 'feedCarrier', 'feedCustomer', 'pigCustomer'].includes(type) ? (
             <Row gutter={16}>
