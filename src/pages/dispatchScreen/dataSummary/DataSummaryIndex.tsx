@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-07-11 16:29:41
+ * @LastEditTime: 2024-07-15 17:10:05
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -20,6 +20,7 @@ import TableGroup from './TableGroup';
 import FeedTransport from './FeedTransport';
 import { history } from 'umi';
 import FoodIndex from './food/Index';
+import { isFoodRole } from '../common';
 const { Option } = Select;
 
 const { RangePicker } = DatePicker;
@@ -42,11 +43,9 @@ export default function DataSummaryIndex(props: any) {
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
   const deptList = currentUser.depts || [];
-  const rolesList = currentUser.roles || [];
-  // 是否冷链角色
-  const coldChainRoles = ['SPLLDDJSLQ', 'SFWDGLY', 'SPLLDDJSXY'];
-  // 判断rolesList中是否有roleKey等于coldChainRoles中的元素(食品业务版本再做)
-  const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
+  const isColdChain = isFoodRole(); //是否食品角色
+
+  const [currentMonth, setCurrentMonth] = useState(moment().format('YYYY-MM')); //选择猪场
 
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
@@ -62,7 +61,11 @@ export default function DataSummaryIndex(props: any) {
 
   // 切换日期
   const handleChangeDate = (date: any, dateString: any) => {
-    setDateRange(dateString);
+    if (activeTab === '食品') {
+      setCurrentMonth(dateString);
+    } else {
+      setDateRange(dateString);
+    }
   };
   // 日期面板关闭后(希望关闭后才触发接口查询)
   const handleOpenChange = (open: boolean) => {
@@ -118,16 +121,29 @@ export default function DataSummaryIndex(props: any) {
             </Select>
           </div>
           <div className={styles.leftWarpDate} id="rangePicker">
-            <RangePicker
-              value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
-              allowClear={false}
-              className={styles.popupDateWarp}
-              ranges={{ ...DATE_RANGE }}
-              onChange={handleChangeDate}
-              onOpenChange={handleOpenChange}
-              format={'YYYY/MM/DD'}
-              getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
-            />
+            {activeTab === '食品' ? (
+              <DatePicker
+                value={getMomentDate(currentMonth)}
+                allowClear={false}
+                className={styles.popupDateWarp}
+                onChange={handleChangeDate}
+                onOpenChange={handleOpenChange}
+                format={'YYYY-MM'}
+                picker="month"
+                getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
+              />
+            ) : (
+              <RangePicker
+                value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
+                allowClear={false}
+                className={styles.popupDateWarp}
+                ranges={{ ...DATE_RANGE }}
+                onChange={handleChangeDate}
+                onOpenChange={handleOpenChange}
+                format={'YYYY/MM/DD'}
+                getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
+              />
+            )}
           </div>
           <div className={styles.leftRefreshIcon} onClick={handleRefresh}>
             <ReloadOutlined />
@@ -151,10 +167,6 @@ export default function DataSummaryIndex(props: any) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  if (item.value === '食品') {
-                    message.warn('暂未开放，敬请期待');
-                    return;
-                  }
 
                   setActiveTab(item.value);
                 }}
@@ -166,7 +178,12 @@ export default function DataSummaryIndex(props: any) {
         </div>
       </div>
       {activeTab === '食品' ? (
-        <FoodIndex />
+        <FoodIndex
+          refreshFlag={refreshFlag}
+          deptNoStr={deptNoStr}
+          currentMonth={currentMonth}
+          isOpenDatePanel={isOpenDatePanel}
+        />
       ) : (
         <div className={styles.dataSummaryContent}>
           <div className={styles.dataSummaryTopWarp}>

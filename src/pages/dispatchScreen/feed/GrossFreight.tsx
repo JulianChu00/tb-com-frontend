@@ -3,21 +3,21 @@
  * @Description: 运费总金额
  * @Autor: zsf
  * @Date: 2024-05-06 13:43:24
- * @LastEditTime: 2024-07-08 14:57:35
+ * @LastEditTime: 2024-07-12 13:08:17
  */
 import React, { useEffect, useRef } from 'react';
-import styles from './index.less';
+import styles from './grossFreight.less';
 import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { formatNumber, money2Thousandth } from '@/utils/utils';
 import { Loading } from '@/components/Loading';
 import { commonTooltip } from '../common';
+import classNames from 'classnames';
 
 export default function GrossFreight(props: any) {
   const { freightAmountList, loading, activeTab } = props;
   const new_number = formatNumber(freightAmountList?.total || 0);
   const dataList = freightAmountList?.list || [];
-  console.log(freightAmountList, dataList, 'freightAmountList');
   const grossFreightRef = useRef(null);
   const chartInstance = useRef(null);
   const colorList = [
@@ -134,7 +134,13 @@ export default function GrossFreight(props: any) {
     }
   };
   return (
-    <div className={styles.feedLeftTopContent}>
+    <div className={
+      classNames({
+        [styles.feedLeftTopContent]:true,
+        [styles.feedLeftTop]:activeTab !== 'food',
+        [styles.foodLeftTopContent]:activeTab === 'food',
+      })
+    }>
       <BoxHeader title="运费总金额(元)" />
       {activeTab === 'food' ? (
         <div className={styles.feedLeftTopWarpNodata}>敬请期待</div>

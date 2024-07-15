@@ -514,10 +514,34 @@
         z-index: 21;
         .px2vw(right, 50);
         .px2vw(bottom, -60);
+
         & > img {
           transform: rotate(-90deg);
           .px2vw(height, 116);
           .px2vh(width, 32);
+        }
+        .breathingText {
+          position: absolute;
+          z-index: 10;
+          display: inline-block;
+          color: #fff;
+          // background: red;
+          // border-radius: 50%;
+          animation: breathing 2s ease-in-out infinite;
+          .px2font(14);
+          .px2vw(right, -50);
+          .px2vw(top, 32);
+        }
+        @keyframes breathing {
+          0%,
+          100% {
+            transform: scale(1);
+            opacity: 1;
+          }
+          50% {
+            transform: scale(1.1);
+            opacity: 1;
+          }
         }
       }
       .contentBottomHidden {

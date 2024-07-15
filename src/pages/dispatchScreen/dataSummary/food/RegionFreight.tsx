@@ -3,21 +3,52 @@
  * @Description: 月度各大区吨均运费和装载率
  * @Autor: zsf
  * @Date: 2024-07-11 11:31:50
- * @LastEditTime: 2024-07-11 14:31:19
+ * @LastEditTime: 2024-07-15 16:56:39
  */
 
 import React, { useEffect, useRef } from 'react';
 import styles from '../dataSummary.less';
 import * as echarts from 'echarts';
+import { getFoodMonthDeptFreightAndRadio } from '@/services/Screen';
+import moment from 'moment';
 
-export default function RegionFreight() {
+export default function RegionFreight(props: any) {
+  const { deptNoStr, refreshFlag, isOpenDatePanel, currentMonth } = props;
+
   const RegionFreightRef = useRef(null);
   const chartInstance = useRef(null);
+  const queryFoodMonthDeptFreightAndRadio = () => {
+    getFoodMonthDeptFreightAndRadio({
+      startMonth: moment(currentMonth).format('YYYY-MM'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+    }).then((res: any) => {
+      if (res.code == 200) {
+        const data = res.data || [];
+        const xAxisData = data.map((item) => item.dept_name);
+        // 配送吨均运费
+        const barData = data.map((item) => item.amount_avg_ton);
+        // 装载率
+        const lineData = data.map((item) => item.load_radio);
+        initCharts(xAxisData, barData, lineData);
+      }
+    });
+  };
   useEffect(() => {
-    initCharts();
-  }, []);
-  const initCharts = () => {
+    // 日期有变化时，重新获取数据
+    if (!isOpenDatePanel) {
+      queryFoodMonthDeptFreightAndRadio();
+    }
+  }, [isOpenDatePanel, deptNoStr, currentMonth]);
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryFoodMonthDeptFreightAndRadio();
+    }
+  }, [refreshFlag]);
+
+  const initCharts = (xAxisData: any, barData: any, lineData: any) => {
     chartInstance.current = echarts.init(RegionFreightRef.current);
+    chartInstance.current.clear();
 
     const option = {
       tooltip: {
@@ -43,7 +74,7 @@ export default function RegionFreight() {
       xAxis: [
         {
           type: 'category',
-          data: ['皖南大区', '皖北大区', '江苏大区', '上海大区', '浙江大区', '食品大区'],
+          data: xAxisData,
           axisPointer: {
             type: 'line',
           },
@@ -107,7 +138,7 @@ export default function RegionFreight() {
           type: 'bar',
           tooltip: {
             valueFormatter: function (value) {
-              return value + ' ml';
+              return value + '元';
             },
           },
           barWidth: 25,
@@ -132,7 +163,7 @@ export default function RegionFreight() {
             },
             borderRadius: 2,
           },
-          data: [2.0, 4.9, 7.0, 23.2, 25.6, 76.7, 135.6, 162.2, 32.6, 20.0, 6.4, 3.3],
+          data: barData,
         },
 
         {
@@ -146,10 +177,10 @@ export default function RegionFreight() {
           },
           tooltip: {
             valueFormatter: function (value) {
-              return value + ' °C';
+              return value + '%';
             },
           },
-          data: [2.0, 2.2, 3.3, 4.5, 6.3, 10.2, 20.3, 23.4, 23.0, 16.5, 12.0, 6.2],
+          data: lineData,
         },
       ],
     };

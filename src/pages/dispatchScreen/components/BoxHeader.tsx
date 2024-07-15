@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-07-10 10:10:56
+ * @LastEditTime: 2024-07-12 14:52:29
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -34,6 +34,20 @@ export default function BoxHeader(props: any) {
     //   <RouteAction queryData={queryData} setSortType={setSortType} sortType={sortType} />
     // ),
     承运商运力情况: (
+      <CarrierAction
+        currentDept={currentDept}
+        setCurrentDept={setCurrentDept}
+        queryData={queryData}
+      />
+    ),
+    单据处理情况: (
+      <CarrierAction
+        currentDept={currentDept}
+        setCurrentDept={setCurrentDept}
+        queryData={queryData}
+      />
+    ),
+    '时效跟踪&耗时分析': (
       <CarrierAction
         currentDept={currentDept}
         setCurrentDept={setCurrentDept}

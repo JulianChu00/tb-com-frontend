@@ -204,7 +204,6 @@ function AmapCharts(props: any) {
     }
     var zoomLevel = chartInstance.current.getOption().amap[0].zoom;
     var center = chartInstance.current.getOption().amap[0].center;
-
     // 饲料车
     const feedCarList = dataList.filter((item) => item.order_type === '饲料');
     // 猪只车
@@ -500,7 +499,8 @@ function AmapCharts(props: any) {
       //amap地图配置
       amap: {
         center: showCenter(),
-        mapStyle: 'amap://styles/macaron', //地图样式白色
+        // mapStyle: 'amap://styles/macaron', //地图样式白色
+        mapStyle: 'amap://styles/normal', //地图样式白色
         roam: true,
         zoom: orderTypeDesc === '食品' ? 8 : 10, //缩放
       },
@@ -611,7 +611,7 @@ function AmapCharts(props: any) {
           symbolSize: [30, 35], // 散点大小
           symbolOffset: [0, '-50%'],
           hoverAnimation: true,
-          zlevel: 9,
+          zlevel: 101,
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },
@@ -634,7 +634,7 @@ function AmapCharts(props: any) {
           symbolSize: [30, 35], // 散点大小
           symbolOffset: [0, '-50%'],
           hoverAnimation: true,
-          zlevel: 9,
+          zlevel: 101,
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },
@@ -773,7 +773,7 @@ function AmapCharts(props: any) {
             show: true,
             color: '#fff',
             fontSize: 14,
-            backgroundColor: 'rgba(255, 0, 0, 0.66)',
+            backgroundColor: 'rgba(255,115, 0,0.66)',
             borderRadius: 2,
             padding: [3, 5],
             offset: [0, -23],
@@ -781,13 +781,16 @@ function AmapCharts(props: any) {
               const distance = params.data.distance || 0; //米
               // distance换算成公里
               const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
+
               const speed = params.data.speed || 0; //速度千米/时
               // 把speed从km/h换算成m/s
               const speedInMetersPerMinute = (speed * 1000) / 60;
               // 计算堵车时间单位是分钟 向上取整
-              const time =speedInMetersPerMinute? (distance / speedInMetersPerMinute).toFixed(2):0;
+              const time = speedInMetersPerMinute
+                ? (distance / speedInMetersPerMinute).toFixed(2)
+                : 0;
 
-              return `缓行 ${distanceInKilometers}公里,${time}分钟`;
+              return `缓行 ${distanceInKilometers}公里\n${time}分钟`;
             },
           },
           data: Array.isArray(speedRouteList)
@@ -826,13 +829,15 @@ function AmapCharts(props: any) {
               // 把speed从km/h换算成m/s
               const speedInMetersPerMinute = (speed * 1000) / 60;
               // 计算堵车时间单位是分钟 向上取整
-              const time = speedInMetersPerMinute?(distance / speedInMetersPerMinute).toFixed(2):0;
+              const time = speedInMetersPerMinute
+                ? (distance / speedInMetersPerMinute).toFixed(2)
+                : 0;
 
-              return `堵 ${distanceInKilometers}公里,${time}分钟`;
+              return `堵 ${distanceInKilometers}公里\n${time}分钟`;
             },
           },
-          data: Array.isArray(jamLineData)
-            ? jamLineData.map((item, index) => {
+          data: Array.isArray(jamRouteList)
+            ? jamRouteList.map((item, index) => {
                 return {
                   name: `堵车点${index}`,
                   value: item.data[0].coords[0],
@@ -855,7 +860,7 @@ function AmapCharts(props: any) {
             show: true,
             color: '#fff',
             fontSize: 14,
-            backgroundColor: 'rgba(255, 0, 0, 0.66)',
+            backgroundColor: 'rgba(120 ,1 ,1 ,0.66)',
             borderRadius: 2,
             padding: [3, 5],
             offset: [0, -23],
@@ -863,13 +868,16 @@ function AmapCharts(props: any) {
               const distance = params.data.distance || 0; //米
               // distance换算成公里
               const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
+
               const speed = params.data.speed || 0; //速度千米/时
               // 把speed从km/h换算成m/s
               const speedInMetersPerMinute = (speed * 1000) / 60;
               // 计算堵车时间单位是分钟 向上取整
-              const time =speedInMetersPerMinute? (distance / speedInMetersPerMinute).toFixed(2):0;
+              const time = speedInMetersPerMinute
+                ? (distance / speedInMetersPerMinute).toFixed(2)
+                : 0;
 
-              return `堵 ${distanceInKilometers}公里,${time}分钟`;
+              return `堵 ${distanceInKilometers}公里\n${time}分钟`;
             },
           },
           data: Array.isArray(severeJamRouteList)
@@ -902,7 +910,6 @@ function AmapCharts(props: any) {
         },
       });
     }
-    console.log(option, 'option');
     chartInstance?.current?.setOption(option);
     chartInstance.current.resize();
     chartInstance.current.on('click', (params) => {

@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-09 14:56:28
+ * @LastEditTime: 2024-07-12 11:34:42
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -23,8 +23,8 @@ import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
+import FoodIndex from './food/Index';
 import { mapParams, typeList } from './common';
-import CarTree from './indexPig/CarTree';
 
 const { RangePicker } = DatePicker;
 
@@ -34,7 +34,7 @@ export default function Index() {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
-  const [activeTab, setActiveTab] = useState(''); //默认选中面板
+  const [activeTab, setActiveTab] = useState('food'); //默认选中面板
   const [subActiveTab, setSubActiveTab] = useState('ZCC'); //二级下钻页面、、默认总车次
   const [isShowMask, setIsShowMask] = useState(true); //是否展示遮罩层
   const [isShowLeft, setIsShowLeft] = useState(true); //是否显示左边
@@ -197,8 +197,19 @@ export default function Index() {
           {isFullscreen ? '' : <FullscreenOutlined />}
         </div>
       </div>
-      {['feed', 'pig', 'food'].includes(activeTab) ? (
+      {['feed', 'pig'].includes(activeTab) ? (
         <FeedIndex
+          activeTab={activeTab}
+          setSubActiveTab={setSubActiveTab}
+          dateRange={dateRange}
+          isOpenDatePanel={isOpenDatePanel}
+          refreshFlag={refreshFlag}
+        />
+      ) : (
+        ''
+      )}
+      {['food'].includes(activeTab) ? (
+        <FoodIndex
           activeTab={activeTab}
           setSubActiveTab={setSubActiveTab}
           dateRange={dateRange}

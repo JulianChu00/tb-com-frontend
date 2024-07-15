@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { Divider, Space, Table, Tag } from 'antd';
+import { Badge, Divider, Space, Table, Tag } from 'antd';
 import { MenuFoldOutlined } from '@ant-design/icons';
 import styles from './index.less';
 import moment from 'moment';
@@ -8,10 +8,13 @@ import { getGpsAlarm } from '@/services/Screen';
 import { openNewRoute } from '@/utils/utils';
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
 import { IMAGE_PATH } from '@/utils/common';
+import { isFoodRole } from '../common';
 let searchWarnData: any = null;
 const unsubscribe = useUnsubscribe();
 
 export default function WarnTable(props: any) {
+  const isColdChain = isFoodRole();
+
   const { dateRange, refreshFlag, isOpenDatePanel, onCloseBottom, isShowBottom } = props;
   const [dataSource, setDataSource] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -39,6 +42,7 @@ export default function WarnTable(props: any) {
       plateNumber,
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      bizType: isColdChain ? '食品' : '',
     };
     getGpsAlarm({ ...params }).then((res: any) => {
       if (res.code === 200) {
@@ -173,16 +177,28 @@ export default function WarnTable(props: any) {
       </div>
     ),
   };
+  if (isShowBottom) {
+    return (
+      <Table
+        dataSource={dataSource}
+        columns={columns}
+        className={isShowBottom ? styles.warnTableWarp : styles.warnTableWarpHidden}
+        pagination={false}
+        size="small"
+        loading={loading}
+        scroll={{ y: 233 }}
+        locale={locale}
+      />
+    );
+  }
   return (
-    <Table
-      dataSource={dataSource}
-      columns={columns}
-      className={isShowBottom ? styles.warnTableWarp : styles.warnTableWarpHidden}
-      pagination={false}
-      size="small"
-      loading={loading}
-      scroll={{ y: 233 }}
-      locale={locale}
-    />
+    <div className={styles.contentBottomIcon}>
+      {dataSource.length ? (
+        <Badge count={dataSource.length} className={styles.breathingText} />
+      ) : (
+        ''
+      )}
+      <img src={`${IMAGE_PATH}/screen/fanye02.png`} onClick={onCloseBottom} />
+    </div>
   );
 }

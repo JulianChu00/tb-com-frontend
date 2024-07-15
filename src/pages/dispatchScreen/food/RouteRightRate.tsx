@@ -3,20 +3,19 @@
  * @Description: 常跑路线排名
  * @Autor: zsf
  * @Date: 2024-05-07 13:54:26
- * @LastEditTime: 2024-07-10 10:19:23
+ * @LastEditTime: 2024-07-12 13:05:08
  */
 import React, { useEffect, useRef } from 'react';
 import BoxHeader from '../components/BoxHeader';
-import { Space, Progress, Row, Col } from 'antd';
-import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
-import GaugeChart from '../components/GaugeChart';
-import styles from '../feed/index.less';
+
+import styles from '../feed/grossFreight.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Loading } from '@/components/Loading';
+import classNames from 'classnames';
 let Timer;
 
 export default function RouteRightRate(props: any) {
-  const { foodRouteList, loading } = props;
+  const { foodRouteList, loading ,activeTab} = props;
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
   useEffect(() => {
@@ -36,7 +35,7 @@ export default function RouteRightRate(props: any) {
     Timer = setInterval(animation, 50);
   };
   const animation = () => {
-    if (dataContentDomRef && dataContentDomRef.current&&content1Dom&& content1Dom.current) {
+    if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
       if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
         dataContentDomRef.current.scrollTop = 0;
       } else {
@@ -45,7 +44,13 @@ export default function RouteRightRate(props: any) {
     }
   };
   return (
-    <div className={styles.feedLeftTopContent}>
+    <div className={
+      classNames({
+        [styles.feedLeftTopContent]:true,
+        [styles.feedLeftTop]:activeTab !== 'food',
+        [styles.foodLeftTopContent]:activeTab === 'food',
+      })
+    }>
       <BoxHeader title="常跑路线排名" />
       {loading ? (
         <div className={styles.routeTableBody} ref={dataContentDomRef}>
@@ -54,10 +59,11 @@ export default function RouteRightRate(props: any) {
       ) : (
         <div className={styles.routeTableBody} ref={dataContentDomRef}>
           <DataCont content1Dom={content1Dom} dataList={foodRouteList} uuid="1" />
-          {
-            Array.isArray(foodRouteList) &&foodRouteList.length>6?<DataCont content1Dom={content1Dom} dataList={foodRouteList} uuid="2" />:''
-          }
-          
+          {Array.isArray(foodRouteList) && foodRouteList.length > 6 ? (
+            <DataCont content1Dom={content1Dom} dataList={foodRouteList} uuid="2" />
+          ) : (
+            ''
+          )}
         </div>
       )}
     </div>

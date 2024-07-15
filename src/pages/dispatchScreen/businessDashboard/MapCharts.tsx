@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-09 14:41:30
+ * @LastEditTime: 2024-07-12 11:17:53
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -23,6 +23,7 @@ import {
   carTooltip,
   trackTooltip,
   getPlateNumberObj,
+  isFoodRole,
 } from '../common';
 import moment from 'moment';
 import styles from './index.less';
@@ -66,13 +67,8 @@ let myChart: any = null;
 let carListData = [];
 function MapCharts(props: any) {
   const publish = usePublish();
-  const userInfo = sessionStorage.getItem('userInfo');
-  const currentUser = JSON.parse(userInfo as any);
-  const rolesList = currentUser.roles || [];
   // 是否冷链角色
-  const coldChainRoles = ['SPLLDDJSLQ', 'SFWDGLY', 'SPLLDDJSXY'];
-  // 判断rolesList中是否有roleKey等于coldChainRoles中的元素(食品业务版本再做)
-  const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
+  const isColdChain = isFoodRole();
   const {
     deptNoStr,
     onCloseBottom, //收起底部节点数据模块
@@ -102,13 +98,7 @@ function MapCharts(props: any) {
   });
   const [carTooltipData, setCarTooltipData] = useState({});
 
-  const [cardData, setCardData] = useState({
-    cnt: 0, //总运单
-    weightFeed: 0, //总货重-饲料
-    weightPig: 0, //总货重-猪只
-    mileage: 0, //总里程
-    numPig: 0, //总头数
-  });
+  const [cardData, setCardData] = useState({});
   const [treeData, setTreeData] = useState<any[]>([]); //左侧目录树
   const [AmapCarListData, setAmapCarListData] = useState([]); //Amap地图车辆-展示数据
   const [initCarListData, setInitCarListData] = useState([]); //地图车辆原始数据
@@ -148,7 +138,12 @@ function MapCharts(props: any) {
         setCarNum(dataList, 0);
       }
     });
-    queryTopCard();
+    // 食品顶部统计
+    if (isColdChain) {
+      queryFoodTopCard();
+    } else {
+      queryTopCard();
+    }
     queryCarrierCarStatistics(carFilterParams);
     // 非冷链的才看猪场、饲料厂
     if (!isColdChain) {
@@ -165,6 +160,7 @@ function MapCharts(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+      bizType: isColdChain ? '食品' : '',
       ...new_obj,
     };
     if (obj) {
@@ -174,15 +170,7 @@ function MapCharts(props: any) {
       ...params,
     }).then((res: any) => {
       if (res.code === 200) {
-        const allCarList = res.data?.carList || []; //全部车辆
-        let carList = [];
-        // 食品的车辆
-        if (isColdChain) {
-          carList = allCarList.filter((item) => item.order_type == '食品');
-        } else {
-          carList = allCarList.filter((item) => item.order_type !== '食品');
-        }
-
+        const carList = res.data?.carList || []; //全部车辆
         const carrierList = res.data?.carrierList || [];
         if (carrierList.length) {
           setTreeData([
@@ -477,7 +465,7 @@ function MapCharts(props: any) {
     // 猪只车
     const pigCarList = dataList.filter((item) => item.order_type === '猪只');
     // 冷链车
-    const coldCarList = dataList.filter((item) => item.order_type === '冷链');
+    const coldCarList = dataList.filter((item) => item.order_type === '冷链车');
     var zoomLevel = myChart.getOption().geo[0].zoom;
 
     const plateNumberPigIndex = option.series.findIndex(
@@ -683,6 +671,36 @@ function MapCharts(props: any) {
           numPig: 0,
           weightFeed: 0,
           weightPig: 0,
+          mileage: 0,
+        });
+        message.error(res.msg || '获取总数失败');
+      }
+    });
+  };
+  // 查询食品顶部卡片总数
+  const queryFoodTopCard = () => {
+    const params = {
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+      bizType: '食品',
+    };
+    getTopStatistics(params).then((res: any) => {
+      if (res.code === 200) {
+        const { cntCar, cntCustomer, cntOrder, weight, mileage } = res.data;
+        setCardData({
+          cntCar,
+          cntCustomer,
+          cntOrder,
+          weight: weight ? weight.toFixed(2) : 0,
+          mileage: mileage ? mileage.toFixed(2) : 0,
+        });
+      } else {
+        setCardData({
+          cntCar: 0,
+          cntCustomer: 0,
+          cntOrder: 0,
+          weight: 0,
           mileage: 0,
         });
         message.error(res.msg || '获取总数失败');
@@ -1114,11 +1132,9 @@ function MapCharts(props: any) {
       <div className={styles.mapChartsContainer} ref={chartRef}></div>
       {isAmapVisible ? (
         ''
-      ) : 
-      // isManager ? (
-      //   <ColdCard showTop={showTop} isManager={isManager} />
-      // ) : 
-      (
+      ) : isColdChain ? (
+        <ColdCard showTop={showTop} isManager={isManager} cardData={cardData} />
+      ) : (
         <div className={styles.contentTop2} style={{ display: showTop ? 'flex' : 'none' }}>
           <TopCard
             isManager={isManager}
@@ -1221,13 +1237,13 @@ function MapCharts(props: any) {
       )}
 
       {/* 底部节点车辆数据 */}
-      {isShowBottom ? (
+      {/* {isShowBottom ? (
         ''
       ) : (
         <div className={styles.contentBottomIcon}>
           <img src={`${IMAGE_PATH}/screen/fanye02.png`} onClick={onCloseBottom} />
         </div>
-      )}
+      )} */}
     </div>
   );
 }

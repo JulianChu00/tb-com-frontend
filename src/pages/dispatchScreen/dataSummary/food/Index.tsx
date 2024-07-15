@@ -4,15 +4,32 @@ import MonthlyData from './MonthlyData';
 import RegionData from './RegionData';
 import RegionDetail from './RegionDetail';
 import RegionFreight from './RegionFreight';
-export default function Index() {
+export default function Index(props: any) {
+  const { deptNoStr, refreshFlag, isOpenDatePanel, currentMonth } = props;
+
   return (
     <div className={styles.dataSummaryContent}>
-      <MonthlyData />
+      <MonthlyData
+        refreshFlag={refreshFlag}
+        deptNoStr={deptNoStr}
+        isOpenDatePanel={isOpenDatePanel}
+        currentMonth={currentMonth}
+      />
       <div className={styles.foodBottomWarp}>
         <RegionData />
         <div className={styles.rightWarp}>
-          <RegionDetail />
-          <RegionFreight />
+          <RegionDetail
+            isOpenDatePanel={isOpenDatePanel}
+            currentMonth={currentMonth}
+            refreshFlag={refreshFlag}
+            deptNoStr={deptNoStr}
+          />
+          <RegionFreight
+            isOpenDatePanel={isOpenDatePanel}
+            currentMonth={currentMonth}
+            refreshFlag={refreshFlag}
+            deptNoStr={deptNoStr}
+          />
         </div>
       </div>
     </div>

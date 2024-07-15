@@ -3,18 +3,20 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-25 18:21:53
- * @LastEditTime: 2024-07-08 15:31:46
+ * @LastEditTime: 2024-07-12 11:14:56
  */
 import React from 'react';
 import styles from './topCard.less';
-import { Space } from 'antd';
+import { Space, Tooltip } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { money2Thousandth, formatNumber } from '@/utils/utils';
 import classNames from 'classnames';
 import CustomIcon from '@/utils/CustomIcon';
+import { isFoodRole } from '../common';
 
 export default function TopCard(props: any) {
-  const { title, number, icon, color, isManager } = props;
+  const { title, number, icon, color, isManager, toolTip } = props;
+  const isColdChain = isFoodRole();
 
   const new_number = formatNumber(number);
   return (
@@ -22,11 +24,19 @@ export default function TopCard(props: any) {
       className={classNames(
         {
           [styles.contentTopCardLarge]: isManager,
-          [styles.contentTopCardSmall]: !isManager,
+          [styles.contentTopCardSmall]: !isManager || isColdChain,
         },
         styles.contentTopCard,
       )}
     >
+      {toolTip ? (
+        <Tooltip title={toolTip}>
+          <CustomIcon type="icon-a-lujing2" className={styles.remarkIcon} />
+        </Tooltip>
+      ) : (
+        ''
+      )}
+
       <div className={styles.topCardLeft}>
         <img className={styles.leftImg} src={`${IMAGE_PATH}/screen/${icon}`} />
       </div>

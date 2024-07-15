@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-07-03 14:23:01
+ * @LastEditTime: 2024-07-15 16:48:32
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -149,6 +149,22 @@ export const getFoodRouteRanking = async (params: any) => {
 // 食品-客户签收排名
 export const getFoodCustomerReceiptRanking = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformDetail/getFoodCustomerReceiptRanking`, params);
+};
+// 食品-月度发运数据-发车情况
+export const getFoodMonthTransportTotal = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFoodMonthTransportTotal`, params);
+};
+// 食品-月度发运数据-运费情况
+export const getFoodMonthFreightTotal = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFoodMonthFreightTotal`, params);
+};
+// 食品-月度各大区发运数据明细
+export const getFoodMonthDeptTransportDetail = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFoodMonthDeptTransportDetail`, params);
+};
+// 食品-月度各大区吨位运费和装载率
+export const getFoodMonthDeptFreightAndRadio = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFoodMonthDeptFreightAndRadio`, params);
 };
 /**************猪只业务*****************/
 export const getGpsAlarm = async (params: any) => {

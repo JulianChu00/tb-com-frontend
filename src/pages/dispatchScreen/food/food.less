@@ -1,0 +1,586 @@
+@import url(../../../global.less);
+@import url(../../commonStyle.less);
+@boxHeaderHeight: (40/1080) * 100vh;
+@headerHeight: (80/1080) * 100vh;
+.foodIndex {
+  position: absolute;
+  top: @headerHeight;
+  right: 0;
+  bottom: 20px;
+  left: 0;
+  overflow-y: auto;
+  .cardContainer {
+    display: flex;
+    justify-content: space-between;
+    height: 184px;
+    .px2vh(padding-top, 16);
+    .px2vh(padding-left, 20);
+    .px2vh(padding-right, 20);
+  }
+}
+
+// 食品页面
+.foodContent {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  height: 370px;
+  margin-top: 20px;
+  .px2vw(padding-left, 20);
+  .px2vw(padding-right, 20);
+}
+// 单据处理情况
+.documentHandlingIndex {
+  width: calc(100% - @boxHeaderHeight);
+  height: 150px;
+  margin: 0 auto;
+  margin-top: 20px;
+  background: rgba(11, 45, 105, 0.6);
+  border: 1px solid #094a9f;
+  filter: blur(0px);
+  .documentHandlingContent::-webkit-scrollbar {
+    height: 5px;
+  }
+  .documentHandlingContent::-webkit-scrollbar-thumb {
+    background: #0052d9;
+    border-radius: 3px;
+    -webkit-box-shadow: inset 0 0 5px #0052d9;
+  }
+  .documentHandlingContent::-webkit-scrollbar-track {
+    background: #003c82;
+    border-radius: 3px;
+    -webkit-box-shadow: inset 0 0 5px #003c82;
+  }
+  .documentHandlingContent {
+    display: flex;
+    align-items: center;
+    height: calc(100% - @boxHeaderHeight);
+    padding: 20px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    .px2vw(padding-left, 20);
+    .px2vw(padding-right, 20);
+    & > div {
+      flex: 0 0 auto;
+      width: 170px;
+      height: 100%;
+      margin-right: 10px;
+      padding: 8px 15px;
+      background: linear-gradient(180deg, rgba(0, 98, 181, 0) 0%, rgba(0, 98, 181, 0.76) 100%);
+      border: 1px solid #0062b5;
+      border-radius: 4px;
+      cursor: pointer;
+      .cardTop {
+        display: flex;
+        justify-content: space-between;
+        .cardNum {
+          color: #00ddff;
+          font-family: Impact;
+          font-variation-settings: 'opsz' auto;
+
+          .px2font(22);
+        }
+        .cardIcon {
+          .px2font(16);
+          color: #00ddff;
+        }
+      }
+      .cardTitle {
+        color: #ffffff;
+        font-family: PingFang SC;
+      }
+    }
+  }
+}
+// 时效跟踪&耗时分析
+.agingTrackingIndex {
+  width: calc(100% - @boxHeaderHeight);
+  margin: 0 auto;
+  margin-top: 20px;
+  background: rgba(11, 45, 105, 0.6);
+  border: 1px solid #094a9f;
+  filter: blur(0px);
+  .listCardWarp {
+    padding: 10px;
+    .listCardBox {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 125px;
+      background: rgba(0, 99, 205, 0.2);
+      border: 1px solid #006eb2;
+      /*四个角框*/
+      .border_corner {
+        position: absolute;
+        z-index: 2500;
+        width: 8px;
+        height: 8px;
+        background: rgba(0, 0, 0, 0);
+        border: 2px solid #00f6ff;
+      }
+      .border_corner_left_top {
+        top: -2px;
+        left: -2px;
+        border-right: none;
+        border-bottom: none;
+      }
+      .border_corner_right_top {
+        top: -2px;
+        right: -2px;
+        border-bottom: none;
+        border-left: none;
+      }
+      .border_corner_left_bottom {
+        bottom: -2px;
+        left: -2px;
+        border-top: none;
+        border-right: none;
+      }
+      .border_corner_right_bottom {
+        right: -2px;
+        bottom: -2px;
+        border-top: none;
+        border-left: none;
+      }
+      .leftOrderContent {
+        width: 36%;
+        overflow: hidden;
+        border-right: 1px solid #006eb2;
+        .leftHeader {
+          height: 35px;
+          padding: 0 10px;
+          color: #ffffff;
+          line-height: 35px;
+          background: rgba(0, 138, 255, 0.3);
+        }
+        .leftRowTH {
+          display: flex;
+          justify-content: space-between;
+          padding: 10px 10px 0 10px;
+          color: #ffffff;
+        }
+        .leftRowTr {
+          display: flex;
+          justify-content: space-between;
+          padding: 0 10px;
+          color: #00ddff;
+          font-weight: normal;
+          font-family: PingFang SC;
+          font-variation-settings: 'opsz' auto;
+        }
+      }
+      .rightOrderContent {
+        display: flex;
+        width: 64%;
+        padding: 10px;
+        .nodeCard {
+          position: relative;
+          width: 130px;
+
+          .nodeConetent {
+            position: absolute;
+            width: 90%;
+            height: 100%;
+            padding: 20px 0;
+            text-align: center;
+            .nodeCircle {
+              width: 12px;
+              height: 12px;
+              margin: 0 auto;
+              background: #00ddff;
+              border-radius: 50%;
+            }
+            .nodeName {
+              padding: 5px 0;
+              color: #00ddff;
+              font-weight: normal;
+              font-size: 14px;
+              font-family: PingFang SC;
+            }
+            .nodeTime {
+              color: #fff;
+              font-size: 12px;
+            }
+          }
+          .intervalLine {
+            position: absolute;
+            top: 6px;
+            right: -42px;
+            left: 72px;
+            height: 100%;
+            text-align: center;
+            .intervalNum {
+              position: absolute;
+              top: -5px;
+              /* left: 50%; */
+              width: 100%;
+              color: #fff;
+              font-size: 12px;
+              text-align: center;
+            }
+            .intervalNumLine {
+              position: absolute;
+              top: 20px;
+              right: 3px;
+              left: 0;
+              border-bottom: 2px dashed #008aff;
+            }
+
+            /* 箭头 */
+            .intervalArrow {
+              position: absolute;
+              top: 17px;
+              right: -7px;
+              width: 0;
+              height: 0;
+              border-top: 4px solid transparent;
+              border-bottom: 4px solid transparent;
+              border-left: 8px solid #008aff;
+              transform: translateX(-50%);
+            }
+          }
+        }
+      }
+    }
+  }
+  .paginationWarp {
+    text-align: right;
+    :global(.ant-pagination) {
+      margin: 5px 0 0 0;
+      color: #fff;
+    }
+    :global(.action) {
+      color: #00c8ff;
+    }
+    :global(.ant-pagination.mini
+        .ant-pagination-prev
+        .ant-pagination-item-link, .ant-pagination.mini
+        .ant-pagination-next
+        .ant-pagination-item-link) {
+      color: #00c8ff;
+      border-color: #00c8ff !important;
+    }
+    :global(.ant-pagination-prev .ant-pagination-item-link, .ant-pagination-next
+        .ant-pagination-item-link) {
+      color: #00c8ff;
+      border-color: #00c8ff !important;
+    }
+    :global(.ant-pagination-item-ellipsis) {
+      color: #00c8ff;
+    }
+    :global(.ant-pagination-item a) {
+      color: #00c8ff;
+      border-color: #00c8ff;
+    }
+    :global(.ant-pagination.mini .ant-pagination-item) {
+      margin-left: 5px;
+      color: #00c8ff;
+      border-color: #00c8ff;
+    }
+    :global(.ant-pagination-item-active) {
+      color: #fff !important;
+      background: #00a6ff;
+    }
+    :global(.ant-pagination-item-active a) {
+      color: #fff !important;
+      background: #00a6ff;
+      border-color: #00a6ff;
+    }
+    :global(.ant-pagination.mini .ant-pagination-prev, .ant-pagination.mini .ant-pagination-next) {
+      margin: 0 5px;
+    }
+  }
+}
+// 温度异常
+.temperatureAbnormal {
+  width: calc(((100% - 60px) / 4) * 2 + 20px);
+  height: 100%;
+  background: rgba(11, 45, 105, 0.6);
+  border: 1px solid #094a9f;
+  filter: blur(0px);
+  .realTimeBillContent {
+    width: 100%;
+    height: calc(100% - @boxHeaderHeight);
+    text-align: center;
+
+    .realTimeBillTableHeader {
+      display: flex;
+      justify-content: space-between;
+      height: 30px;
+      color: #ecd248;
+      font-weight: 600;
+      font-family: PingFang SC;
+      line-height: 30px;
+      text-align: left;
+      border-bottom: 1px dashed #4d98ed;
+      .px2vw(margin-left, 13);
+      .px2vw(margin-right, 13);
+    }
+    .realTimeBillTableBody {
+      height: calc(100% - 30px);
+      overflow: hidden;
+      color: #fff;
+      line-height: 28px;
+      .realTimeBillTableCont {
+        height: auto;
+        overflow: hidden;
+
+        .realTimeBillTableRow {
+          display: flex;
+          justify-content: space-between;
+          height: 20px;
+          margin-top: 8px;
+          line-height: 20px;
+          text-align: left;
+          cursor: pointer;
+          transition: all 0.3s;
+          .px2vw(padding-left, 13);
+          .px2vw(padding-right, 13);
+          & > div {
+            .overFlowEllipsis();
+          }
+          .goodItem {
+            display: flex;
+            align-items: center;
+            justify-content: left;
+            .goodItemImg {
+              width: 17px;
+              margin-top: -3px;
+            }
+            .goodItemLabel {
+              padding-left: 2px;
+            }
+          }
+        }
+        // .realTimeBillTableRow:hover {
+        //   background: rgba(0, 131, 255, 1);
+        // }
+        // .realTimeBillTableRowSelect {
+        //   background: rgba(0, 131, 255, 1);
+        // }
+      }
+    }
+  }
+}
+// 单据处理情况明细弹窗
+.documentModal {
+  background: rgba(7, 39, 95, 0.6);
+  border: 2px solid;
+  border-image: linear-gradient(
+      270deg,
+      rgba(0, 219, 255, 0.1) 0%,
+      #00dbff 49%,
+      rgba(0, 218, 255, 0.1) 100%
+    )
+    2;
+
+  box-shadow: inset 0px 4px 10px 0px rgba(15, 194, 255, 0.43);
+  :global(.ant-modal-content) {
+    background-color: transparent;
+  }
+  :global(.ant-modal-header) {
+    background-color: transparent;
+  }
+  .documentHeaderTitle {
+    font-weight: 600;
+    font-size: 20px;
+    font-family: PingFang SC;
+    background: linear-gradient(180deg, #ffffff 9%, #8be5ff 72%), #ffffff;
+    -webkit-background-clip: text;
+    background-clip: text;
+    font-variation-settings: 'opsz' auto;
+    -webkit-text-fill-color: transparent;
+    text-fill-color: transparent;
+  }
+  .documentHeaderIcon {
+    color: #2b9eff;
+    font-size: 24px;
+  }
+  // 表格统一样式
+  .normalTableWarp {
+    border: 1px solid #007bff;
+    border-right: none;
+    border-bottom: none;
+    .px2vw(left, 350);
+    .emptyWarp {
+      .px2vw(width, 120);
+      .px2vh(height, 200);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      color: #55d4ff;
+      & > img {
+        width: 100%;
+      }
+    }
+    :global(.specialTd) {
+      padding: 8px 0 !important;
+    }
+    :global(.ant-table-cell-scrollbar) {
+      box-shadow: none;
+    }
+    :global(.ant-table-tbody > tr.ant-table-row:hover > td, .ant-table-tbody
+        > tr
+        > td.ant-table-cell-row-hover) {
+      background: transparent;
+    }
+    :global(.ant-table-container table > thead > tr:first-child th:last-child) {
+      border-top-right-radius: 0;
+    }
+    :global(.ant-table-thead > tr > th) {
+      color: #fff;
+      background: rgba(7, 39, 95, 0.9);
+      background: linear-gradient(180deg, rgba(0, 98, 181, 0.3) 0%, rgba(0, 98, 181, 0.76) 100%);
+      border-right: 1px solid #007bff !important;
+      border-bottom: 1px solid #007bff;
+    }
+
+    :global(.ant-table-tbody > tr > td) {
+      background: transparent !important ;
+      border-right: 1px solid #007bff !important;
+      border-bottom: 1px solid #007bff;
+    }
+    :global(.ant-table-tbody) {
+      color: #fff;
+      background: rgba(7, 39, 95, 0.9);
+    }
+    :global(.ant-table-thead
+        > tr
+        > th:not(:last-child):not(.ant-table-selection-column):not(.ant-table-row-expand-icon-cell):not([colspan])::before) {
+      width: 0;
+    }
+    :global(.ant-table) {
+      background: transparent;
+    }
+    :global(.ant-table-tbody > tr.ant-table-row:hover > td, .ant-table-tbody
+        > tr
+        > td.ant-table-cell-row-hover) {
+      background: transparent;
+    }
+    :global(.ant-empty-description) {
+      color: #fff;
+    }
+    :global(.ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-content
+        > table
+        > thead
+        > tr
+        > th, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-header
+        > table
+        > thead
+        > tr
+        > th, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-body
+        > table
+        > thead
+        > tr
+        > th, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-summary
+        > table
+        > thead
+        > tr
+        > th, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-content
+        > table
+        > tbody
+        > tr
+        > td, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-header
+        > table
+        > tbody
+        > tr
+        > td, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-body
+        > table
+        > tbody
+        > tr
+        > td, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-summary
+        > table
+        > tbody
+        > tr
+        > td, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-content
+        > table
+        > tfoot
+        > tr
+        > th, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-header
+        > table
+        > tfoot
+        > tr
+        > th, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-body
+        > table
+        > tfoot
+        > tr
+        > th, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-summary
+        > table
+        > tfoot
+        > tr
+        > th, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-content
+        > table
+        > tfoot
+        > tr
+        > td, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-header
+        > table
+        > tfoot
+        > tr
+        > td, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-body
+        > table
+        > tfoot
+        > tr
+        > td, .ant-table.ant-table-bordered
+        > .ant-table-container
+        > .ant-table-summary
+        > table
+        > tfoot
+        > tr
+        > td) {
+      border-right: 1px solid #007bff;
+    }
+    .menuFoldOutlined {
+      color: #0fc2ff;
+      transform: rotate(-90deg);
+      cursor: pointer;
+    }
+    .actionWarp {
+      display: flex;
+      align-items: center;
+      color: #0fc2ff;
+      cursor: pointer;
+
+      :global(.ant-divider-vertical) {
+        border-left: 1px solid #0fc2ff;
+      }
+    }
+    .tagItem {
+      padding: 2px 4px;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+  }
+}
