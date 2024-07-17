@@ -3,7 +3,7 @@
  * @Description: 单据处理情况明细弹窗
  * @Autor: zsf
  * @Date: 2024-07-15 11:07:39
- * @LastEditTime: 2024-07-16 19:21:06
+ * @LastEditTime: 2024-07-17 14:11:45
  */
 import React, { useEffect, useState } from 'react';
 import { Input, Table, message, Modal, Pagination } from 'antd';
@@ -12,6 +12,7 @@ import styles from './food.less';
 import { CloseCircleFilled } from '@ant-design/icons';
 import moment from 'moment';
 import { getFoodOrderProcessDetail } from '@/services/Screen';
+import { openNewRoute } from '@/utils/utils';
 const DEFAULT_PAGE = {
   pageNum: 1,
   pageSize: 10,
@@ -103,13 +104,13 @@ export default function DocumentModal(props: any) {
       key: 'action',
       width: '5%',
       render: (text: string, record: any, index: number) => {
-        const { delivery_no } = record;
+        const { delivery_no,transport_order_no } = record;
         return (
           <div className={styles.actionWarp}>
             {delivery_no ? (
               <span
                 onClick={() => {
-                  handleGoTransDetail(delivery_no);
+                  handleGoTransDetail(delivery_no,transport_order_no);
                 }}
               >
                 详情
@@ -122,10 +123,10 @@ export default function DocumentModal(props: any) {
       },
     },
   ];
-  const handleGoTransDetail = (deliveryNo: string) => {
-    // openNewRoute(
-    //   `/#/logistics/coldTransportOrder/detail?deliveryNo=${deliveryNo}&transportOrderNo=${record.transportOrderNo}`,
-    // );
+  const handleGoTransDetail = (deliveryNo: string,transportOrderNo:string) => {
+    openNewRoute(
+      `/#/logistics/coldTransportOrder/detail?deliveryNo=${deliveryNo}&transportOrderNo=${transportOrderNo}`,
+    );
   };
   const handleCancel = () => {
     setDocumentVisible(false);

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-17 08:59:11
+ * @LastEditTime: 2024-07-17 13:20:43
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -45,6 +45,7 @@ import {
   getCarrierCarStatistics,
   getFoodFactoryLocation,
   getFoodCustomerLocation,
+  getWayBillFoodByFactory,
 } from '@/services/Screen';
 import AmapCharts from '../AmapCharts';
 import classNames from 'classnames';
@@ -369,10 +370,6 @@ function MapCharts(props: any) {
 
       limitSize: 100,
       factoryName: name,
-      // startDate: '2024-04-01',
-      // endDate: '2024-04-30',
-      // limitSize: 100,
-      // factoryName: '蚌埠天邦饲料科技有限公司',
     }).then((res: any) => {
       if (res.code !== 200) return;
       const { fromList, toList } = res.data;
@@ -441,6 +438,47 @@ function MapCharts(props: any) {
       myChart?.resize();
     });
   };
+  // 点击食品工厂 查询进出场数据
+  const handleFoodFactoryData = (factoryData: any, value: any) => {
+    const { factory, location } = factoryData;
+    getWayBillFoodByFactory({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      limitSize: 100,
+      factoryName: factory,
+    }).then((res: any) => {
+      if (res.code !== 200) return;
+      const { fromList, toList } = res.data;
+      // 过滤掉经纬度为Null或者0的数据
+      const fromLineData = getLineData(fromList);
+      const toLineData = getLineData(toList);
+      const seriesData = setLinesData(option, fromLineData, toLineData);
+      const new_option = {
+        ...option,
+        tooltip: {
+          ...option.tooltip,
+          formatter: function () {
+            let tipHtml = vehicleTooltip(res.data);
+            return tipHtml;
+          },
+        },
+        geo: [
+          {
+            ...option.geo,
+            zoom: 9,
+            center: value,
+          },
+        ],
+        series: seriesData,
+      };
+      option = new_option;
+
+      myChart?.setOption({
+        ...new_option,
+      });
+      myChart?.resize();
+    });
+  };
   // 猪场标记点
   const setPigFactoryPoint = (dataList: any, type?: string) => {
     const series = option.series;
@@ -485,12 +523,6 @@ function MapCharts(props: any) {
     const foodFactoryIndex = series.findIndex((item: any) => item.name === 'foodFactory');
     if (foodFactoryIndex > -1) {
       option.series[foodFactoryIndex].data = dataList;
-      // if (type && type === 'search' && Array.isArray(dataList) && dataList.length) {
-      //   const name = dataList[0].factory;
-      //   const code = dataList[0].code;
-      //   const value = dataList[0].mes_dept_no;
-      //   handleBreedData(name, code, value);
-      // }
     } else {
       option.series.push({
         name: 'foodFactory',
@@ -499,7 +531,7 @@ function MapCharts(props: any) {
         symbol: `image://${IMAGE_PATH}/screen/foodFactory.png`, // 自定义散点样式
         symbolSize: [20, 20], // 散点大小
         hoverAnimation: true,
-        zlevel: 1,
+        zlevel: 3,
         itemStyle: {
           color: '#00ffbf',
           opacity: 1, // 设置透明度为1（不透明）
@@ -523,12 +555,6 @@ function MapCharts(props: any) {
     const foodCustomerIndex = series.findIndex((item: any) => item.name === 'foodCustomer');
     if (foodCustomerIndex > -1) {
       option.series[foodCustomerIndex].data = dataList;
-      // if (type && type === 'search' && Array.isArray(dataList) && dataList.length) {
-      //   const name = dataList[0].factory;
-      //   const code = dataList[0].code;
-      //   const value = dataList[0].mes_dept_no;
-      //   handleBreedData(name, code, value);
-      // }
     } else {
       option.series.push({
         name: 'foodCustomer',
@@ -838,105 +864,6 @@ function MapCharts(props: any) {
     setIsChinaMap(data);
   };
 
-  // useEffect(() => {
-  //   if (!isOpenDatePanel || refreshFlag || deptNoStr.length) {
-  //     myChart = echarts.init(chartRef.current);
-  //     const mapData = isChinaMap ? china : province;
-  //     echarts.registerMap('china', mapData);
-  //     initOption();
-  //     myChart.setOption(option); //绘图
-  //     myChart.on('click', (params) => {
-  //       const { name } = params;
-  //       const { features } = china;
-  //       const provice = features.find((item) => {
-  //         return item.properties.name === name;
-  //       });
-  //       if (params.seriesName === '车辆实时点') {
-  //         const offsetX = params.event.offsetX + 20;
-  //         const offsetY = params.event.offsetY - 200;
-  //         setCarToolXY({
-  //           left: offsetX,
-  //           top: offsetY,
-  //         });
-  //         setCarTooltipData(params.data);
-  //         return;
-  //       }
-  //       if (params.seriesName === 'plateNumberCircle') {
-  //         const dataName = params.data.name;
-  //         const proviceData = features.find((item) => {
-  //           return item.properties.name === dataName;
-  //         });
-  //         setIsShowMask(false); //层级放大 去掉遮罩层
-  //         setAMapParams({
-  //           zoom: 7,
-  //           center: proviceData.properties.cp,
-  //           coordinates: proviceData.geometry.coordinates,
-  //           name: proviceData.properties.name,
-  //         });
-  //         setIsAmapVisible(true);
-  //         return;
-  //       }
-  //       if (provice) {
-  //         setIsShowMask(false); //层级放大 去掉遮罩层
-  //         setAMapParams({
-  //           zoom: 7,
-  //           center: provice.properties.cp,
-  //           coordinates: provice.geometry.coordinates,
-  //           name: provice.properties.name,
-  //         });
-  //         setIsAmapVisible(true);
-  //         return;
-  //       }
-  //       // 点击饲料厂
-  //       if (params.seriesName === 'siliaochang') {
-  //         handleFeedData(params.name, params.data.value);
-  //       }
-  //       if (params.seriesName === 'zhuchang') {
-  //         handleBreedData(params.name, params.data.code, params.data.value);
-  //       }
-  //     });
-  //     myChart.on('mouseover', (params) => {
-  //       const new_option = {
-  //         ...option,
-  //         tooltip: {
-  //           ...option.tooltip,
-  //           formatter: setFormatterToolTip(params),
-  //         },
-  //       };
-  //       option = new_option;
-  //       myChart?.setOption({
-  //         ...new_option,
-  //       });
-  //     });
-
-  //     unsubscribe(searchCarRoute);
-  //     searchCarRoute = useSubscribe('searchCarRoute', function (msg: any, result: any) {
-  //       const routeData = result.routeData || [];
-  //       const carData = result.carData || [];
-  //       const truckPlanData = result.truckPlanData || [];
-  //       const speedRouteList = result.speedRouteList || [];
-  //       const jamRouteList = result.jamRouteList || [];
-  //       const severeJamRouteList = result.severeJamRouteList || [];
-  //       const stopPointData = result.stopPointData || []; //停车点
-
-  //       setAmapRouteSeries(routeData); //行驶路线
-  //       setAmapCarSeries(carData); //车辆实时点
-  //       setAmapTruckPlanSeries(truckPlanData); //导航路线
-  //       setAmapSpeedRouteSeries(speedRouteList); //堵车路线
-  //       setAmapJamRouteSeries(jamRouteList); //堵车路线
-  //       setSevereJamRouteSeries(severeJamRouteList); //堵车路线
-  //       setAmapStopPointSeries(stopPointData); //停车点
-  //       setIsAmapVisible(true);
-  //       setIsShowMask(false);
-  //       setAMapParams({
-  //         ...AMapParams,
-  //         name: '',
-  //         coordinates: [],
-  //       });
-  //     });
-  //   }
-  // }, [dateRange, isOpenDatePanel, refreshFlag, deptNoStr]);
-
   useEffect(() => {
     myChart = echarts.init(chartRef.current);
     const mapData = isChinaMap ? china : province;
@@ -991,6 +918,11 @@ function MapCharts(props: any) {
       }
       if (params.seriesName === 'zhuchang') {
         handleBreedData(params.name, params.data.code, params.data.value);
+      }
+      if (params.seriesName === 'foodFactory') {
+        console.log(params, 'params');
+
+        handleFoodFactoryData(params.data, params.value);
       }
     });
     myChart.on('mouseover', (params) => {

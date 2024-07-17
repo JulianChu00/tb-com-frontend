@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-07-17 11:10:44
+ * @LastEditTime: 2024-07-17 14:40:38
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -29,22 +29,27 @@ export default function DataSummaryIndex(props: any) {
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
   const deptList = currentUser.depts || [];
+  const rolesList = currentUser.roles || [];
+
   const isColdChain = isFoodRole(); //是否食品角色
+  const adminRoles = ['admin'];//是否管理员
+  const isAdmin = rolesList.some((item) => adminRoles.includes(item.roleKey));
+  
   const typeList = [
     {
       label: '猪只',
       value: '猪只',
-      isShow: !isColdChain,
+      isShow: !isColdChain||isAdmin,
     },
     {
       label: '饲料',
       value: '饲料',
-      isShow: !isColdChain,
+      isShow: !isColdChain||isAdmin,
     },
     {
       label: '食品',
       value: '食品',
-      isShow: isColdChain,
+      isShow: isColdChain||isAdmin,
     },
   ];
   const [currentMonth, setCurrentMonth] = useState(moment().format('YYYY-MM')); //选择猪场

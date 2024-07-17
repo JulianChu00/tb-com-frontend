@@ -28,7 +28,6 @@ export default function CarToolTipBox(props: any) {
     temp2,
     temp3,
   } = carTooltipData;
-  console.log(carTooltipData, 'carTooltipData');
   const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const new_mileage = mileage ? Number(mileage).toFixed(2) : '暂无';
   const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';

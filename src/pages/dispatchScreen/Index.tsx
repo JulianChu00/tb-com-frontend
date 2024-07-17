@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-17 11:10:18
+ * @LastEditTime: 2024-07-17 14:32:02
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -89,6 +89,12 @@ export default function Index() {
   const onCloseBottom = () => {
     setIsShowBottom((isShowBottom) => !isShowBottom);
   };
+  // 控制所有面板
+  const onSetAllPanel=(val:boolean)=>{
+    setIsShowLeft(val)
+    setIsShowRight(val)
+    setIsShowBottom(val)
+  }
   // 退出全屏事件
   const handleExitFullscreen = () => {
     document.exitFullscreen();
@@ -119,6 +125,7 @@ export default function Index() {
     AMapParams,
     refreshFlag,
     isFullscreen,
+    onSetAllPanel
   };
   return (
     <div

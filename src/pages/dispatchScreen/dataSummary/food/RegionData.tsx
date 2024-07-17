@@ -3,7 +3,7 @@
  * @Description: 月度大区运费
  * @Autor: zsf
  * @Date: 2024-07-11 10:41:39
- * @LastEditTime: 2024-07-17 08:43:02
+ * @LastEditTime: 2024-07-17 14:46:05
  */
 import React, { useState, useEffect } from 'react';
 import styles from '../dataSummary.less';
@@ -72,7 +72,7 @@ const defaultColumns = [
     title: '大区',
     dataIndex: 'dept_name',
     key: 'dept_name',
-    width: 200,
+    width: 80,
     fixed: 'left',
     onCell: (record: any) => {
       if (record.rowSpan || record.rowSpan == 0) {

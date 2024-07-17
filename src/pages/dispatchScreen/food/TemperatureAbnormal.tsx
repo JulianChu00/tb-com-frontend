@@ -3,7 +3,7 @@
  * @Description: 设备&温度异常
  * @Autor: zsf
  * @Date: 2024-05-07 14:01:47
- * @LastEditTime: 2024-07-17 10:19:33
+ * @LastEditTime: 2024-07-17 11:24:00
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './food.less';
@@ -27,32 +27,32 @@ const columns = [
   },
   {
     title: '温度1',
-    width: '7%',
+    width: '6%',
     align: 'right',
   },
   {
     title: '温度2',
-    width: '7%',
+    width: '6%',
     align: 'center',
   },
   {
     title: '温度3',
-    width: '7%',
+    width: '6%',
     align: 'center',
   },
   {
     title: '温度4',
-    width: '7%',
+    width: '6%',
     align: 'left',
   },
   {
     title: '预警开始时间',
-    width: '10%',
+    width: '12%',
     align: 'left',
   },
   {
     title: '预警内容',
-    width: '18%',
+    width: '20%',
     align: 'left',
   },
   {
@@ -133,7 +133,7 @@ export default function TemperatureAbnormal(props: any) {
         </div>
         <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
           <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
-          {Array.isArray(dataList) && dataList.length > 8 ? (
+          {Array.isArray(dataList) && dataList.length > 11 ? (
             <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
           ) : (
             ''
@@ -174,23 +174,23 @@ function DataCont(props: any) {
             >
               {item.driverName}
             </div>
-            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis} title={item.temp1}>
+            <div style={{ width: '6%' }} className={styles1.overFlowEllipsis} title={item.temp1}>
               {item.temp1}
             </div>
-            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis} title={item.temp2}>
+            <div style={{ width: '6%' }} className={styles1.overFlowEllipsis} title={item.temp2}>
               {item.temp2}
             </div>
-            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis} title={item.temp3}>
+            <div style={{ width: '6%' }} className={styles1.overFlowEllipsis} title={item.temp3}>
               {item.temp3}
             </div>
-            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis} title={item.temp4}>
+            <div style={{ width: '6%' }} className={styles1.overFlowEllipsis} title={item.temp4}>
               {item.temp4}
             </div>
-            <div style={{ width: '10%' }} className={styles1.overFlowEllipsis} title={item.gpstime}>
-              {item.gpstime?moment(item.gpstime).format('MM/DD HH:mm:ss'):''}
+            <div style={{ width: '12%' }} className={styles1.overFlowEllipsis} title={item.gpstime}>
+              {item.gpstime ? moment(item.gpstime).format('MM/DD HH:mm:ss') : ''}
             </div>
             <div
-              style={{ width: '18%' }}
+              style={{ width: '20%' }}
               className={styles1.overFlowEllipsis}
               title={item.alarmStr}
             >

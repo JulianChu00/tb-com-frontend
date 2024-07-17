@@ -17,7 +17,12 @@ import {
 } from './common';
 import CarToolTipBox from './businessDashboard/CarToolTipBox';
 
-import { getWayBillByBreedingUnit, getWayBillByFeedFactory } from '@/services/Screen';
+import {
+  getWayBillByBreedingUnit,
+  getWayBillByFeedFactory,
+  getWayBillFoodByFactory,
+  getWayBillFoodByCustomer,
+} from '@/services/Screen';
 import moment from 'moment';
 import { connect } from 'dva';
 import _ from 'lodash';
@@ -142,8 +147,8 @@ function AmapCharts(props: any) {
   };
   // 客户渲染
   const showFoodCustomer = () => {
-    let defaultData = foodCustomer;
-    if (AMapParams.name) {
+    let defaultData = foodCustomer || [];
+    if (AMapParams.name && defaultData.length) {
       defaultData = foodCustomer.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
     }
     return defaultData;
@@ -407,6 +412,94 @@ function AmapCharts(props: any) {
       endPoint,
       endPointCoords,
     };
+  };
+  // 点击食品工厂 查询进出场数据
+  const handleFoodFactoryData = (factoryData: any) => {
+    const { factory } = factoryData;
+    getWayBillFoodByFactory({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      limitSize: 100,
+      factoryName: factory,
+    }).then((res: any) => {
+      if (res.code !== 200) return;
+      const { fromList, toList } = res.data;
+      // 过滤掉经纬度为Null或者0的数据
+      const fromLineData = getLineData(fromList);
+      const toLineData = getLineData(toList);
+      const seriesData = setLinesData(option, fromLineData, toLineData);
+      const new_option = {
+        ...option,
+        tooltip: {
+          ...option.tooltip,
+          formatter: function () {
+            let tipHtml = vehicleTooltip(res.data);
+            return tipHtml;
+          },
+        },
+        series: seriesData.map((item: any) => {
+          return {
+            ...item,
+            coordinateSystem: 'amap',
+          };
+        }),
+      };
+      option = new_option;
+      chartInstance.current?.setOption({
+        ...new_option,
+      });
+    });
+  };
+  // 点击食品客户 查询进出场数据
+  const handleFoodCustomerData = (factoryData: any) => {
+    console.log(factoryData, 'factoryData');
+    const { customer_name, customer_code, delivery_location } = factoryData;
+    getWayBillFoodByCustomer({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      customerCode: customer_code,
+      customerName: customer_name,
+      // startDate: '2024-04-01',
+      // endDate: '2024-04-30',
+      // customerCode: '6000013491',
+      // customerName: '合肥森友食品有限公司',
+      limitSize: 100,
+    }).then((res: any) => {
+      if (res.code !== 200) return;
+      const { fromList, toList } = res.data;
+      // 过滤掉经纬度为Null或者0的数据
+      const fromLineData = getLineData(fromList);
+      const new_toList = toList.map((item: any) => {
+        return {
+          ...item,
+          unloading_location: delivery_location,
+        };
+      });
+      const toLineData = getLineData(new_toList);
+      const seriesData = setLinesData(option, fromLineData, toLineData);
+
+      const new_option = {
+        ...option,
+        tooltip: {
+          ...option.tooltip,
+          formatter: function () {
+            let tipHtml = vehicleTooltip(res.data);
+            return tipHtml;
+          },
+        },
+        series: seriesData.map((item: any) => {
+          return {
+            ...item,
+            coordinateSystem: 'amap',
+          };
+        }),
+      };
+      console.log(new_option, 'new_option');
+      option = new_option;
+      chartInstance.current?.setOption({
+        ...new_option,
+      });
+    });
   };
   const initMap = () => {
     // 饲料车
@@ -716,13 +809,14 @@ function AmapCharts(props: any) {
             formatter: (params) => {
               const distance = params.data.distance || 0; //米
               const duration = params.data.duration || 0; //分钟
+              if (!duration) return '';
               // 换算成公里
               const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
-              return `距离终点${distanceInKilometers}公里，预计${duration}分钟`;
+              return ` 距离终点${distanceInKilometers}公里，预计${duration}分钟 `;
             },
             backgroundColor: '003A6A',
             borderRadius: 2,
-            padding: [4, 5],
+            // padding: [4, 5],
             offset: [0, -35],
             color: '#fff',
             fontSize: 14,
@@ -993,10 +1087,6 @@ function AmapCharts(props: any) {
                 endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
                 limitSize: 100,
                 factoryName: params.name,
-                // startDate: '2024-04-01',
-                // endDate: '2024-04-30',
-                // limitSize: 100,
-                // factoryName: '蚌埠天邦饲料科技有限公司',
               }
             : {
                 startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
@@ -1004,11 +1094,6 @@ function AmapCharts(props: any) {
                 limitSize: 100,
                 breedingUnit: params.name,
                 breedingUnitCode: params.data.code,
-                // startDate: '2024-04-01',
-                // endDate: '2024-05-30',
-                // limitSize: 100,
-                // breedingUnit: '公桥育肥场',
-                // breedingUnitCode: '2021122304',
               };
         formUrl({ ...queryParams }).then((res: any) => {
           const { fromList, toList } = res.data;
@@ -1036,6 +1121,12 @@ function AmapCharts(props: any) {
             ...new_option,
           });
         });
+      }
+      if (params.seriesName === 'foodFactory') {
+        handleFoodFactoryData(params.data, params.value);
+      }
+      if (params.seriesName === 'foodCustomer') {
+        handleFoodCustomerData(params.data);
       }
     });
 
