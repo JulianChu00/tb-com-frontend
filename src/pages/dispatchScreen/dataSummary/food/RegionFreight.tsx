@@ -3,7 +3,7 @@
  * @Description: 月度各大区吨均运费和装载率
  * @Autor: zsf
  * @Date: 2024-07-11 11:31:50
- * @LastEditTime: 2024-07-17 10:45:57
+ * @LastEditTime: 2024-07-17 14:50:36
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -68,10 +68,7 @@ export default function RegionFreight(props: any) {
       tooltip: {
         trigger: 'axis',
         axisPointer: {
-          type: 'cross',
-          crossStyle: {
-            color: '#999',
-          },
+          type: 'shadow',
         },
       },
       grid: {

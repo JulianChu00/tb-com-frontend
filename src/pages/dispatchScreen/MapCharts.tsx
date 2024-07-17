@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-15 11:20:21
+ * @LastEditTime: 2024-07-17 14:31:58
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -78,6 +78,7 @@ function MapCharts(props: any) {
     AMapParams,
     refreshFlag,
     isFullscreen,
+    onSetAllPanel
   } = props;
   const [cardData, setCardData] = useState({
     cnt: 0, //总运单
@@ -542,6 +543,7 @@ function MapCharts(props: any) {
             name: proviceData.properties.name,
           });
           setIsAmapVisible(true);
+          onSetAllPanel(false)
         }
         if (provice) {
           setIsShowMask(false); //层级放大 去掉遮罩层
@@ -552,6 +554,8 @@ function MapCharts(props: any) {
             name: provice.properties.name,
           });
           setIsAmapVisible(true);
+          onSetAllPanel(false)
+
         }
         // 点击饲料厂
         if (params.seriesName === 'siliaochang') {
@@ -665,6 +669,7 @@ function MapCharts(props: any) {
         setAmapRouteSeries(routeData.data);
         setAmapCarSeries(carData);
         setIsAmapVisible(true);
+        onSetAllPanel(false)
         setIsShowMask(false);
       });
     }
@@ -859,6 +864,7 @@ function MapCharts(props: any) {
   };
   const handleBack = () => {
     setIsAmapVisible(false);
+    onSetAllPanel(true)
     setAmapRouteSeries([]);
     setAmapCarSeries([]);
     setIsShowMask(true);
@@ -1182,6 +1188,7 @@ function MapCharts(props: any) {
       setSevereJamRouteSeries(severeJamRouteList); //堵车路线
       setAmapStopPointSeries(stopPointData); //停车点
       setIsAmapVisible(true);
+      onSetAllPanel(false)
       setIsShowMask(false);
       setAMapParams({
         ...AMapParams,
@@ -1309,7 +1316,8 @@ function MapCharts(props: any) {
         </div>
       </div>
       {/* 地图猪场 饲料厂 车辆图例  */}
-      <div
+      {/* 用于筛选异常车辆类型的，但是异常车辆存在无运单的情况，类型即为空，筛选没意义，建议去掉 */}
+      {/* <div
         className={classNames({
           [styles.carLegendWarp]: true,
           [styles.carLegendWarp1]: isShowRight,
@@ -1329,7 +1337,7 @@ function MapCharts(props: any) {
             </div>
           );
         })}
-      </div>
+      </div> */}
       <CarNodeData
         isShowBottom={isShowBottom}
         dateRange={dateRange}

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-07-17 09:47:11
+ * @LastEditTime: 2024-07-17 13:26:02
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -193,6 +193,14 @@ export const getFoodOrderProcessDetail = async (params: any) => {
 // 食品-温度&设备告警
 export const getGpsAlarmFood = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformDetail/getGpsAlarmFood`, params);
+};
+// 食品-工厂进出单据
+export const getWayBillFoodByFactory = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getWayBillFoodByFactory`, params);
+};
+// 食品-客户进出单据
+export const getWayBillFoodByCustomer = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getWayBillFoodByCustomer`, params);
 };
 
 /**************猪只业务*****************/

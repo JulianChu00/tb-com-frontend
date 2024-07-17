@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-12 10:08:43
+ * @LastEditTime: 2024-07-17 14:21:30
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -162,6 +162,8 @@ export default function CarTree(props: any) {
                 },
               ]
             : [];
+        }else{
+          message.error(remainingData.msg||'查询失败')
         }
       }
 
@@ -227,7 +229,7 @@ export default function CarTree(props: any) {
             }
           }
         } else {
-          message.error('查询车辆实时位置失败');
+          message.error(res.msg||'查询车辆实时位置失败');
         }
       }
       const { polyline, ...rest2 } = routes;
@@ -369,6 +371,8 @@ export default function CarTree(props: any) {
         jamRouteList, //拥堵
         severeJamRouteList, //严重拥堵
       });
+    }else{
+      message.error(resData.msg||'查询失败')
     }
   };
   //   切换数据类型

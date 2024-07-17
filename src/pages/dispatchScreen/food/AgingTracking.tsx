@@ -3,7 +3,7 @@
  * @Description: 时效跟踪&耗时分析
  * @Autor: zsf
  * @Date: 2024-07-12 14:49:38
- * @LastEditTime: 2024-07-17 09:59:55
+ * @LastEditTime: 2024-07-17 11:18:42
  */
 import React, { useEffect, useState } from 'react';
 import styles from './food.less';
@@ -12,6 +12,7 @@ import moment from 'moment';
 import { getFoodTimeTrackingAnalysis } from '@/services/Screen';
 import { Pagination } from 'antd';
 import { toHoursAndMinutes } from '@/utils/utils';
+import { IMAGE_PATH } from '@/utils/common';
 const columns = [
   {
     title: '装运单',
@@ -81,7 +82,7 @@ export default function AgingTracking(props: any) {
         queryData={queyrDataByDept}
       />
       <div className={styles.listCardWarp}>
-        {dataList.map((item: any, index: number) => {
+        {Array.isArray(dataList)&&dataList.length?dataList.map((item: any, index: number) => {
           return (
             <div className={styles.listCardBox} key={item.sales_order_no}>
               <div className={`${styles.border_corner} ${styles.border_corner_left_top}`}></div>
@@ -140,9 +141,10 @@ export default function AgingTracking(props: any) {
               </div>
             </div>
           );
-        })}
+        }):<NoData/>}
       </div>
-      <Pagination
+      {
+        totalData? <Pagination
         size="small"
         current={pageParams.pageNum}
         pageSize={pageParams.pageSize}
@@ -161,7 +163,17 @@ export default function AgingTracking(props: any) {
             pageSize,
           });
         }}
-      />
+      />:''
+      }
+     
+    </div>
+  );
+}
+function NoData(props: any) {
+  return (
+    <div className={styles.listCardWarp}>
+      <img src={`${IMAGE_PATH}/screen/nodata.png`} />
+      <span>暂无数据</span>
     </div>
   );
 }

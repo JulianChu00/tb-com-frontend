@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-07-11 11:24:13
- * @LastEditTime: 2024-07-17 10:51:19
+ * @LastEditTime: 2024-07-17 14:50:04
  */
 /*
  * @fileTile:
@@ -96,11 +96,8 @@ export default function RegionDetail(props: any) {
       tooltip: {
         trigger: 'axis',
         axisPointer: {
-          type: 'cross',
-          crossStyle: {
-            color: '#999',
-          },
-        },
+          type: 'shadow'
+        }
       },
       grid: {
         top: '25%',
