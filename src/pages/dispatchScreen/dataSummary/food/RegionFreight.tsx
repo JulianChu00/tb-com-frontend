@@ -3,33 +3,47 @@
  * @Description: 月度各大区吨均运费和装载率
  * @Autor: zsf
  * @Date: 2024-07-11 11:31:50
- * @LastEditTime: 2024-07-16 11:41:41
+ * @LastEditTime: 2024-07-17 10:45:57
  */
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from '../dataSummary.less';
 import * as echarts from 'echarts';
 import { getFoodMonthDeptFreightAndRadio } from '@/services/Screen';
 import moment from 'moment';
+import { message } from 'antd';
+import { Loading } from '@/components/Loading';
+import { IMAGE_PATH } from '@/utils/common';
 
 export default function RegionFreight(props: any) {
   const { deptNoStr, refreshFlag, isOpenDatePanel, currentMonth } = props;
 
   const RegionFreightRef = useRef(null);
   const chartInstance = useRef(null);
+  const [loading, setLoading] = useState(true);
+  const [dataList, setDataList] = useState([]);
   const queryFoodMonthDeptFreightAndRadio = () => {
+    setLoading(true);
     getFoodMonthDeptFreightAndRadio({
       startMonth: moment(currentMonth).format('YYYY-MM'),
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     }).then((res: any) => {
       if (res.code == 200) {
         const data = res.data || [];
+        setDataList(data);
         const xAxisData = data.map((item) => item.dept_name);
         // 配送吨均运费
         const barData = data.map((item) => item.amount_avg_ton);
         // 装载率
         const lineData = data.map((item) => item.load_radio);
-        initCharts(xAxisData, barData, lineData);
+        setLoading(false);
+        if (data.length) {
+          initCharts(xAxisData, barData, lineData);
+        }
+      } else {
+        message.error(res.msg || '月度各大区吨均运费和装载率请求失败');
+        setLoading(false);
+        initCharts([], [], []);
       }
     });
   };
@@ -105,6 +119,10 @@ export default function RegionFreight(props: any) {
       ],
       yAxis: [
         {
+          name: '配送吨均运费',
+          nameTextStyle: {
+            color: 'rgba(255,255,255,0.8)',
+          },
           type: 'value',
           axisLabel: {
             color: '#E8E8E8',
@@ -120,6 +138,11 @@ export default function RegionFreight(props: any) {
           },
         },
         {
+          name: '装载率',
+
+          nameTextStyle: {
+            color: 'rgba(255,255,255,0.8)',
+          },
           type: 'value',
           axisLabel: {
             color: '#E8E8E8',
@@ -196,7 +219,23 @@ export default function RegionFreight(props: any) {
         <div className={styles.boxIconWarp}></div>
         <div>月度各大区吨均运费和装载率</div>
       </div>
-      <div className={styles.regionFreightContent} ref={RegionFreightRef}></div>
+      {loading ? (
+        <div className={styles.regionFreightContent}>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : !dataList.length ? (
+        <NoData />
+      ) : (
+        <div className={styles.regionFreightContent} ref={RegionFreightRef}></div>
+      )}
+    </div>
+  );
+}
+function NoData(props: any) {
+  return (
+    <div className={styles.regionFreightContent}>
+      <img src={`${IMAGE_PATH}/screen/nodata.png`} />
+      <span>暂无数据</span>
     </div>
   );
 }

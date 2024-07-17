@@ -3,13 +3,13 @@
  * @Description: 月度发车
  * @Autor: zsf
  * @Date: 2024-07-16 11:30:34
- * @LastEditTime: 2024-07-16 11:32:15
+ * @LastEditTime: 2024-07-17 08:43:27
  */
 
 import React, { useState, useEffect } from 'react';
 import styles from '../dataSummary.less';
 import { getMomentDate } from '@/utils/utils';
-import { Button, DatePicker, Table } from 'antd';
+import { Button, DatePicker, message, Table } from 'antd';
 import moment from 'moment';
 import { IMAGE_PATH } from '@/utils/common';
 import { getFoodMonthTransportTotal, getFoodMonthFreightTotal } from '@/services/Screen';
@@ -61,6 +61,7 @@ export default function MonthDepart(props: any) {
         setLoading(false);
         setDataList([]);
         setColumns(columns1);
+        message.error(res.msg || '月度发车情况请求失败');
       }
     });
   };

@@ -3,7 +3,7 @@
  * @Description: 时效跟踪&耗时分析
  * @Autor: zsf
  * @Date: 2024-07-12 14:49:38
- * @LastEditTime: 2024-07-16 18:49:15
+ * @LastEditTime: 2024-07-17 09:59:55
  */
 import React, { useEffect, useState } from 'react';
 import styles from './food.less';
@@ -46,14 +46,13 @@ export default function AgingTracking(props: any) {
 
   const queryData = (page: any, deptNo?: string) => {
     getFoodTimeTrackingAnalysis({
-      // startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      // endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-      startDate: '2024-04-01',
-      endDate: '2024-04-30',
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      // startDate: '2024-04-01',
+      // endDate: '2024-04-30',
       deptNoStr: deptNo,
       ...page,
     }).then((res: any) => {
-      console.log(res, 'ssss');
       if (res.code === 200) {
         setDataList(res.rows);
         setTotalData(res.total);

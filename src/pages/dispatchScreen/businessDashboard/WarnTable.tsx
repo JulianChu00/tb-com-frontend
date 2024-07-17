@@ -162,6 +162,74 @@ export default function WarnTable(props: any) {
       width: '2%',
     },
   ];
+  const columnsFood = [
+    {
+      title: '车牌号',
+      dataIndex: 'vehicleNo',
+      key: 'vehicleNo',
+      ellipsis: true,
+      width: '9%',
+    },
+    {
+      title: '时间',
+      dataIndex: 'createTime',
+      key: 'createTime',
+      ellipsis: true,
+      width: '9%',
+    },
+    {
+      title: '温度1',
+      dataIndex: 'vehicleNo',
+      key: 'vehicleNo',
+      ellipsis: true,
+      width: '5%',
+    },
+    {
+      title: '温度2',
+      dataIndex: 'alarmType',
+      key: 'alarmType',
+      ellipsis: true,
+      width: '8%',
+    },
+    {
+      title: '温度3',
+      dataIndex: 'alarmContent',
+      key: 'alarmContent',
+      width: '37%',
+    },
+    {
+      title: '温度4',
+      dataIndex: 'address',
+      key: 'address',
+      width: '22%',
+    },
+    {
+      title: '预警内容',
+      dataIndex: 'address',
+      key: 'address',
+      width: '22%',
+    },
+    {
+      title: '车辆状态',
+      dataIndex: 'address',
+      key: 'address',
+      width: '22%',
+    },
+  
+    {
+      title: '异常地点',
+      dataIndex: 'address',
+      key: 'address',
+      width: '22%',
+    },
+    {
+      title: <MenuFoldOutlined className={styles.menuFoldOutlined} onClick={onCloseBottom} />,
+      dataIndex: 'a',
+      key: 'a',
+      align: 'right',
+      width: '2%',
+    },
+  ];
   const handleGoDetail = (url: string) => {
     window.open(url);
   };
@@ -182,6 +250,7 @@ export default function WarnTable(props: any) {
     return (
       <Table
         dataSource={dataSource}
+        // columns={isColdChain?columnsFood:columns}
         columns={columns}
         className={isShowBottom ? styles.warnTableWarp : styles.warnTableWarpHidden}
         pagination={false}

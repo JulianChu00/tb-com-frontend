@@ -21,7 +21,6 @@ import { getWayBillByBreedingUnit, getWayBillByFeedFactory } from '@/services/Sc
 import moment from 'moment';
 import { connect } from 'dva';
 import _ from 'lodash';
-import AbnormalWarnModal from './components/AbnormalWarnModal';
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
 const Name_Space = 'globalDva';
 const ZOOM_LEVEL = 9;

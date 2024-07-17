@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-07-17 08:13:05
+ * @LastEditTime: 2024-07-17 11:10:44
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -25,26 +25,28 @@ const { Option } = Select;
 
 const { RangePicker } = DatePicker;
 
-export const typeList = [
-  {
-    label: '猪只',
-    value: '猪只',
-  },
-  {
-    label: '饲料',
-    value: '饲料',
-  },
-  {
-    label: '食品',
-    value: '食品',
-  },
-];
 export default function DataSummaryIndex(props: any) {
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
   const deptList = currentUser.depts || [];
   const isColdChain = isFoodRole(); //是否食品角色
-
+  const typeList = [
+    {
+      label: '猪只',
+      value: '猪只',
+      isShow: !isColdChain,
+    },
+    {
+      label: '饲料',
+      value: '饲料',
+      isShow: !isColdChain,
+    },
+    {
+      label: '食品',
+      value: '食品',
+      isShow: isColdChain,
+    },
+  ];
   const [currentMonth, setCurrentMonth] = useState(moment().format('YYYY-MM')); //选择猪场
 
   //  总日期筛选
@@ -55,7 +57,7 @@ export default function DataSummaryIndex(props: any) {
   ]); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
   const [refreshFlag, setRefreshFlag] = useState(0); //刷新时间戳标记
-  const [activeTab, setActiveTab] = useState('猪只'); //默认选中面板
+  const [activeTab, setActiveTab] = useState(isColdChain ? '食品' : '猪只'); //默认选中面板
   const [showPigTransport, setShowPigTransport] = useState(false); //默认展示猪场运输
   const [deptNoStr, setDeptNoStr] = useState([]); //当前选择的部门
 
@@ -145,9 +147,7 @@ export default function DataSummaryIndex(props: any) {
               />
             )}
           </div>
-          <div className={styles.leftRefreshIcon} onClick={handleRefresh}>
-            <ReloadOutlined />
-          </div>
+          <ReloadOutlined className={styles.leftRefreshIcon} onClick={handleRefresh} />
         </div>
         {/* 头部右边 */}
         <div className={styles.headerRightWarp}>
@@ -155,9 +155,11 @@ export default function DataSummaryIndex(props: any) {
             return (
               <div
                 className={classNames({
-                  [styles.rightBoxItem]: true,
+                  [styles.rightBoxItem]: !isColdChain,
+                  [styles.rightBoxItemFood]: isColdChain,
                 })}
                 style={{
+                  display: item.isShow ? 'flex' : 'none',
                   backgroundImage:
                     activeTab === item.value
                       ? `url(${IMAGE_PATH}/screen/icon12_up.png)`

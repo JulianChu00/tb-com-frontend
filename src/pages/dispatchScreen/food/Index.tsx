@@ -9,7 +9,14 @@ import AgingTracking from './AgingTracking';
 import SumCard from '../feed/SumCard';
 import moment from 'moment';
 import { typeList } from '../common';
-import { getFoodRouteRanking, getTotalFreightAmount } from '@/services/Screen';
+import {
+  getFoodRouteRanking,
+  getLoadingRate,
+  getTotalFreightAmount,
+  getTotalNum,
+  getTotalTrainNum,
+  getWayBill,
+} from '@/services/Screen';
 const LIST_TYPE = {
   total: 0,
   list: [],
@@ -19,6 +26,22 @@ interface ListType {
   total: number;
   list: Array<any>;
 }
+interface DataType {
+  cnt: number;
+  cntM: number;
+  cntY: number;
+  id: number;
+  radioM: number;
+  radioY: number;
+}
+const DATA_TYPE = {
+  cnt: 0,
+  cntM: 0,
+  cntY: 0,
+  id: 0,
+  radioM: 0,
+  radioY: 0,
+};
 export default function Index(props: any) {
   const { activeTab, dateRange, setSubActiveTab, isOpenDatePanel, refreshFlag } = props;
   const [foodRouteList, setFoodRouteList] = useState([]);
@@ -26,6 +49,14 @@ export default function Index(props: any) {
   // 运费总金额
   const [freightAmountList, setFreightAmountList] = useState<ListType>({ ...LIST_TYPE });
   const [freightLoading, setFreightLoading] = useState(true);
+  // 总货量
+  const [totalWeightData, setTotalWeightData] = useState<DataType>({ ...DATA_TYPE });
+  // 总车次
+  const [totalTrainData, setTotalTrainData] = useState<DataType>({ ...DATA_TYPE });
+  // 总运单
+  const [wayBillData, setWayBillData] = useState<DataType>({ ...DATA_TYPE });
+  // 及时率getTimeLinesRate
+  const [timeLinesRateData, setTimeLinesRateData] = useState<DataType>({ ...DATA_TYPE });
 
   const getParams = () => {
     const params = {
@@ -55,6 +86,7 @@ export default function Index(props: any) {
       }
     });
     queryTotalFreightAmount();
+    queryCardData();
   };
   // 运费总金额
   const queryTotalFreightAmount = () => {
@@ -81,6 +113,57 @@ export default function Index(props: any) {
       }
     });
   };
+  const queryCardData = () => {
+    const params = getParams();
+    // 总车次
+    getTotalTrainNum(params).then((res: any) => {
+      if (res.code === 200) {
+        setTotalTrainData(res.data);
+      } else {
+        setTotalTrainData({ ...DATA_TYPE });
+      }
+    });
+    // 总货量
+    getTotalNum(params).then((res: any) => {
+      if (res.code === 200) {
+        const { id, radioM, radioY, weight, weightM, weightY } = res.data;
+        setTotalWeightData({
+          cnt: weight,
+          cntM: weightM,
+          cntY: weightY,
+          radioM,
+          radioY,
+          id,
+        });
+      } else {
+        setTotalWeightData({});
+      }
+    });
+    // 总运单
+    getWayBill(params).then((res: any) => {
+      if (res.code === 200) {
+        setWayBillData(res.data);
+      } else {
+        setWayBillData({ ...DATA_TYPE });
+      }
+    });
+    // 装载率
+    getLoadingRate(params).then((res: any) => {
+      if (res.code === 200) {
+        const { id, radio, radioM, radioY } = res.data.total;
+        setTimeLinesRateData({
+          cnt: radio,
+          cntM: 0,
+          cntY: 0,
+          radioM,
+          radioY,
+          id,
+        });
+      } else {
+        setTimeLinesRateData({ ...DATA_TYPE });
+      }
+    });
+  };
   return (
     <div className={styles.foodIndex}>
       <div className={styles.cardContainer}>
@@ -90,7 +173,7 @@ export default function Index(props: any) {
           value="ZCC"
           setSubActiveTab={setSubActiveTab}
           activeTab={activeTab}
-          cardData={{}}
+          cardData={totalTrainData}
         />
         <SumCard
           title="总运单"
@@ -98,7 +181,7 @@ export default function Index(props: any) {
           value="ZYD"
           setSubActiveTab={setSubActiveTab}
           activeTab={activeTab}
-          cardData={{}}
+          cardData={wayBillData}
         />
         <SumCard
           title="总货量(吨)"
@@ -106,7 +189,7 @@ export default function Index(props: any) {
           value="ZHL"
           setSubActiveTab={setSubActiveTab}
           activeTab={activeTab}
-          cardData={{}}
+          cardData={totalWeightData}
         />
         <SumCard
           title="满载率"
@@ -114,6 +197,7 @@ export default function Index(props: any) {
           value="JSL"
           setSubActiveTab={setSubActiveTab}
           activeTab={activeTab}
+          cardData={timeLinesRateData}
         />
       </div>
       <div className={styles.foodContent}>

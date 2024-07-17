@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-17 08:12:13
+ * @LastEditTime: 2024-07-17 11:10:18
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -164,9 +164,7 @@ export default function Index() {
               getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
             />
           </div>
-          <div className={styles.leftRefreshIcon} onClick={handleRefresh}>
-            <ReloadOutlined />
-          </div>
+          <ReloadOutlined className={styles.leftRefreshIcon} onClick={handleRefresh} />
         </div>
         {/* 头部右边 */}
         <div className={styles.headerRightWarp}>

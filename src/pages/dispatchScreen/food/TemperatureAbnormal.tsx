@@ -3,15 +3,16 @@
  * @Description: 设备&温度异常
  * @Autor: zsf
  * @Date: 2024-05-07 14:01:47
- * @LastEditTime: 2024-07-12 15:12:57
+ * @LastEditTime: 2024-07-17 10:19:33
  */
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './food.less';
 import styles1 from '@/pages/commonStyle.less';
 
 import BoxHeader from '../components/BoxHeader';
 import classNames from 'classnames';
 import { Loading } from '@/components/Loading';
+import { getGpsAlarmFood } from '@/services/Screen';
 import moment from 'moment';
 const columns = [
   {
@@ -60,12 +61,60 @@ const columns = [
     align: 'left',
   },
 ];
+let Timer;
+
 export default function TemperatureAbnormal(props: any) {
+  const { dateRange, isOpenDatePanel, refreshFlag } = props;
+
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
   const [dataList, setDataList] = useState([{ name: '1' }]);
   const [loading, setLoading] = useState(true); //数据加载
-
+  const queryData = () => {
+    setLoading(true);
+    clearInterval(Timer);
+    Timer = null;
+    getGpsAlarmFood({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+    }).then((res: any) => {
+      if (res.code === 200) {
+        setDataList(res.data);
+        setLoading(false);
+        if (res.data.length) {
+          initTimer();
+        }
+      } else {
+        setDataList([]);
+        setLoading(false);
+      }
+    });
+  };
+  useEffect(() => {
+    if (!isOpenDatePanel || refreshFlag) {
+      queryData();
+    }
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  const initTimer = () => {
+    if (dataContentDomRef.current) {
+      dataContentDomRef.current.onmouseover = () => {
+        clearInterval(Timer);
+      };
+      dataContentDomRef.current.onmouseout = () => {
+        Timer = setInterval(animation, 50);
+      };
+      Timer = setInterval(animation, 50);
+    }
+  };
+  const animation = () => {
+    if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
+      if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
+        dataContentDomRef.current.scrollTop = 0;
+      } else {
+        dataContentDomRef.current.scrollTop++;
+      }
+    }
+  };
   return (
     <div className={styles.temperatureAbnormal}>
       <BoxHeader title="设备&温度异常" />
@@ -97,7 +146,7 @@ export default function TemperatureAbnormal(props: any) {
 function DataCont(props: any) {
   const { dataList, content1Dom, loading } = props;
 
-  if (!dataList.length) {
+  if (loading) {
     return (
       <div className={styles.realTimeBillTableCont} ref={content1Dom}>
         <Loading show={loading} tip="载入中" />
@@ -107,43 +156,48 @@ function DataCont(props: any) {
 
   return (
     <div className={styles.realTimeBillTableCont} ref={content1Dom}>
-      {dataList.map((item: any, index: number) => {
+      {dataList.map((item: any) => {
         return (
           <div
-            key={index}
+            key={item.vehicle_id}
             className={classNames({
               [styles.realTimeBillTableRow]: true,
             })}
           >
-            <div style={{ width: '8%' }} title={item.title}>
-              苏A34531
+            <div style={{ width: '8%' }} title={item.vehicle_name}>
+              {item.vehicle_name}
             </div>
             <div
               style={{ width: '8%' }}
               className={`${styles.goodItem} ${styles1.overFlowEllipsis}`}
+              title={item.driverName}
             >
-              张三炸
+              {item.driverName}
             </div>
-            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis}>
-              12.2
+            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis} title={item.temp1}>
+              {item.temp1}
             </div>
-            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis}>
-              32.4
+            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis} title={item.temp2}>
+              {item.temp2}
             </div>
-            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis}>
-              32.4
+            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis} title={item.temp3}>
+              {item.temp3}
             </div>
-            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis}>
-              32.4
+            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis} title={item.temp4}>
+              {item.temp4}
             </div>
-            <div style={{ width: '10%' }} className={styles1.overFlowEllipsis}>
-              2023-02-31 12:22:2
+            <div style={{ width: '10%' }} className={styles1.overFlowEllipsis} title={item.gpstime}>
+              {item.gpstime?moment(item.gpstime).format('MM/DD HH:mm:ss'):''}
             </div>
-            <div style={{ width: '18%' }} className={styles1.overFlowEllipsis}>
-              预警内容内容内容内容内容额问问
+            <div
+              style={{ width: '18%' }}
+              className={styles1.overFlowEllipsis}
+              title={item.alarmStr}
+            >
+              {item.alarmStr}
             </div>
-            <div style={{ width: '18%' }} className={styles1.overFlowEllipsis}>
-              安徽省阜阳市收拾收拾上海市
+            <div style={{ width: '18%' }} className={styles1.overFlowEllipsis} title={item.adree}>
+              {item.adree}
             </div>
           </div>
         );

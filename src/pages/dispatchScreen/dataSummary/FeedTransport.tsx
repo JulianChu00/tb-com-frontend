@@ -3,12 +3,12 @@
  * @Description: 饲料运输情况
  * @Autor: zsf
  * @Date: 2024-06-25 10:21:52
- * @LastEditTime: 2024-07-10 14:36:11
+ * @LastEditTime: 2024-07-17 08:50:27
  */
 
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
-import { Space, DatePicker, Table, Button } from 'antd';
+import { Space, DatePicker, Table, Button, message } from 'antd';
 import { IMAGE_PATH, DATE_RANGE } from '@/utils/common';
 import classNames from 'classnames';
 import { exportData, getMomentDate } from '@/utils/utils';
@@ -47,6 +47,9 @@ export default function PigTransport(props: any) {
         setLoading(false);
       } else {
         setLoading(false);
+        setDataList([]);
+        setDataSource([]);
+        message.error(res.msg || '饲料运输情况查询失败');
       }
     });
   };
@@ -71,6 +74,7 @@ export default function PigTransport(props: any) {
       } else {
         setLoading(false);
         setSubLoading(false);
+        message.error(res.msg || '运输情况明细查询失败');
       }
     });
   };

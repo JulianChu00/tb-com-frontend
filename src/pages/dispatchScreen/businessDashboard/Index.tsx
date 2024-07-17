@@ -177,9 +177,7 @@ export default function Index() {
               getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
             />
           </div>
-          <div className={styles.leftRefreshIcon} onClick={handleRefresh}>
-            <ReloadOutlined />
-          </div>
+          <ReloadOutlined className={styles.leftRefreshIcon} onClick={handleRefresh} />
         </div>
         {/* 头部右边 */}
         <div className={styles.headerRightWarp}>
