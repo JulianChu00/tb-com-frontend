@@ -514,10 +514,34 @@
         z-index: 21;
         .px2vw(right, 50);
         .px2vw(bottom, -60);
+
         & > img {
           transform: rotate(-90deg);
           .px2vw(height, 116);
           .px2vh(width, 32);
+        }
+        .breathingText {
+          position: absolute;
+          z-index: 10;
+          display: inline-block;
+          color: #fff;
+          // background: red;
+          // border-radius: 50%;
+          animation: breathing 2s ease-in-out infinite;
+          .px2font(14);
+          .px2vw(right, -50);
+          .px2vw(top, 32);
+        }
+        @keyframes breathing {
+          0%,
+          100% {
+            transform: scale(1);
+            opacity: 1;
+          }
+          50% {
+            transform: scale(1.1);
+            opacity: 1;
+          }
         }
       }
       .contentBottomHidden {
@@ -618,9 +642,9 @@
         position: absolute;
         right: 0;
         bottom: 0;
+        left: 0;
         z-index: 20;
         border: 1px solid #007bff;
-        .px2vw(left, 350);
         .emptyWarp {
           .px2vw(width, 120);
           .px2vh(height, 200);
@@ -758,6 +782,17 @@
           & > img {
             width: 28px;
             margin-right: 5px;
+          }
+          .legendIconFactory {
+            display: flex;
+            align-items: center;
+            margin-right: 3px;
+            .legendIconImg {
+              width: 17px;
+              & > img {
+                width: 100%;
+              }
+            }
           }
           .legendIcon1 {
             display: flex;

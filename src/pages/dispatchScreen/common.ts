@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-07-04 11:21:57
+ * @LastEditTime: 2024-07-12 08:12:38
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -656,4 +656,15 @@ export const getPlateNumberObj = (icon?: string) => {
     },
   };
   return obj;
+};
+// 判断是否食品角色
+export const isFoodRole = () => {
+  const userInfo = sessionStorage.getItem('userInfo');
+  const currentUser = JSON.parse(userInfo as any);
+  const rolesList = currentUser.roles || [];
+  // 是否冷链角色
+  const coldChainRoles = ['SPLLDDJSLQ', 'SFWDGLY', 'SPLLDDJSXY'];
+  // 判断rolesList中是否有roleKey等于coldChainRoles中的元素(食品业务版本再做)
+  const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
+  return isColdChain;
 };

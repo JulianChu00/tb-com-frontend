@@ -11,12 +11,11 @@ import { IMAGE_PATH, deviceSumUrl } from '@/utils/common';
 import { queryCurrentUserMenus } from '@/services/Common';
 import { setRole } from '@/utils/session';
 import { getUserInfo } from '@/services/User';
-import { getModelFile } from '@/services/Logistics';
-import { openNewRoute } from '@/utils/utils';
 
 import { fixMenuItemIcon, filterArrForKey } from '@/utils/fixMenuItem';
 import { getAllDicts } from './services/System';
 import './global.less';
+import { getModelFile } from './services/Logistics';
 const loginPath = '/login'; // 登录页面路径
 /** 获取用户信息比较慢的时候会展示一个 loading */
 export const initialStateConfig = {

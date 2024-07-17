@@ -3,21 +3,21 @@
  * @Description: 运费总金额
  * @Autor: zsf
  * @Date: 2024-05-06 13:43:24
- * @LastEditTime: 2024-07-08 14:57:35
+ * @LastEditTime: 2024-07-16 13:07:15
  */
 import React, { useEffect, useRef } from 'react';
-import styles from './index.less';
+import styles from './grossFreight.less';
 import BoxHeader from '../components/BoxHeader';
 import * as echarts from 'echarts';
 import { formatNumber, money2Thousandth } from '@/utils/utils';
 import { Loading } from '@/components/Loading';
 import { commonTooltip } from '../common';
+import classNames from 'classnames';
 
 export default function GrossFreight(props: any) {
   const { freightAmountList, loading, activeTab } = props;
   const new_number = formatNumber(freightAmountList?.total || 0);
   const dataList = freightAmountList?.list || [];
-  console.log(freightAmountList, dataList, 'freightAmountList');
   const grossFreightRef = useRef(null);
   const chartInstance = useRef(null);
   const colorList = [
@@ -35,7 +35,7 @@ export default function GrossFreight(props: any) {
   const initCharts = () => {
     if (!dataList.length) return;
     chartInstance.current = echarts.init(grossFreightRef.current);
-
+    chartInstance.current.clear();
     const option = {
       color: colorList,
       title: {
@@ -134,37 +134,38 @@ export default function GrossFreight(props: any) {
     }
   };
   return (
-    <div className={styles.feedLeftTopContent}>
+    <div
+      className={classNames({
+        [styles.feedLeftTopContent]: true,
+        [styles.feedLeftTop]: activeTab !== 'food',
+        [styles.foodLeftTopContent]: activeTab === 'food',
+      })}
+    >
       <BoxHeader title="运费总金额(元)" />
-      {activeTab === 'food' ? (
-        <div className={styles.feedLeftTopWarpNodata}>敬请期待</div>
+
+      {loading ? (
+        <div className={styles.feedLeftTopWarp}>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : new_number ? (
+        <div className={styles.feedLeftTopWarp} ref={grossFreightRef}></div>
       ) : (
-        <>
-          {loading ? (
-            <div className={styles.feedLeftTopWarp}>
-              <Loading show={loading} tip="加载中" />
-            </div>
-          ) : new_number ? (
-            <div className={styles.feedLeftTopWarp} ref={grossFreightRef}></div>
-          ) : (
-            <div className={styles.feedLeftTopWarp}></div>
-          )}
-          {new_number ? (
-            <div className={styles.pieTitle}>
-              总金额：
-              <span className={styles.pieTitleNum}>
-                {money2Thousandth(new_number) || new_number}
-                {freightAmountList?.total > 10000 ? (
-                  <span className={styles.pieTitleUnit}>万</span>
-                ) : (
-                  ''
-                )}
-              </span>
-            </div>
-          ) : (
-            ''
-          )}
-        </>
+        <div className={styles.feedLeftTopWarp}></div>
+      )}
+      {new_number ? (
+        <div className={styles.pieTitle}>
+          总金额：
+          <span className={styles.pieTitleNum}>
+            {money2Thousandth(new_number) || new_number}
+            {freightAmountList?.total > 10000 ? (
+              <span className={styles.pieTitleUnit}>万</span>
+            ) : (
+              ''
+            )}
+          </span>
+        </div>
+      ) : (
+        ''
       )}
     </div>
   );

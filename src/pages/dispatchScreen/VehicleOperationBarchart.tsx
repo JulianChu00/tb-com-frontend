@@ -3,7 +3,7 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-07-10 10:09:27
+ * @LastEditTime: 2024-07-16 18:15:49
  */
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
@@ -261,7 +261,7 @@ export default function VehicleOperationBarchart(props: any) {
     <div className={styles.vehicleOperationBarchartWarp}>
       <BoxHeader title="车辆运行情况" onClose={onCloseLeft} />
       {loading ? (
-        <div className={styles.barChartContent}>
+        <div className={styles.barChartContent} ref={VehicleOperationBarchartRef}>
           <Loading tip="加载中" show={loading} />
         </div>
       ) : (

@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-06 11:51:29
- * @LastEditTime: 2024-07-08 15:44:47
+ * @LastEditTime: 2024-07-12 15:11:30
  */
 import React from 'react';
-import styles from './index.less';
+import styles from './sumCard.less';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import { Space, Tooltip } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';

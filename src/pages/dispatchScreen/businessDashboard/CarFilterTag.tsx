@@ -3,6 +3,7 @@ import styles from './index.less';
 import CustomIcon from '@/utils/CustomIcon';
 import classNames from 'classnames';
 import { IMAGE_PATH } from '@/utils/common';
+import { isFoodRole } from '../common';
 const carTagList = [
   {
     label: '全部',
@@ -62,16 +63,15 @@ export default function CarFilterTag(props: any) {
   const currentUser = JSON.parse(userInfo as any);
   const rolesList = currentUser.roles || [];
   // 是否冷链角色
-  const coldChainRoles = ['SPLLDDJSLQ', 'SFWDGLY', 'SPLLDDJSXY'];
   const systemAdmin = ['admin', 'zbgl'];
   // 判断rolesList中是否有roleKey等于coldChainRoles中的元素
-  const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
+  const isColdChain = isFoodRole();
   const isAdmin = rolesList.some((item) => systemAdmin.includes(item.roleKey));
   const carTagList = [
     {
       label: '全部',
       value: '1',
-      show: true,
+      show: isColdChain ? false : true,
     },
     {
       label: '猪只车',

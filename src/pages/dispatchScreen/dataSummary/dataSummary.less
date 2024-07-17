@@ -235,16 +235,40 @@
         }
       }
     }
-    // 月度发运情况
-    .MonthlyDataWarp {
-      box-sizing: border-box;
-      height: auto;
-      background: rgba(11, 45, 105, 0.6);
-      border: 1px solid #094a9f;
-      filter: blur(0px);
-      .monthlyDataContent {
+    .topMonthWarp {
+      display: flex;
+      justify-content: space-between;
+      height: 260px;
+      .headerBoxWarp {
+        position: relative;
         display: flex;
-        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        height: 40px;
+        color: #fff;
+        background: linear-gradient(
+          90deg,
+          rgba(30, 191, 255, 0.3) 0%,
+          rgba(51, 111, 192, 0.2617) 49%,
+          rgba(4, 24, 61, 0.06) 99%
+        );
+        .px2font(18);
+        .boxIconWarp {
+          .px2vw(width, 4);
+          .px2vh(height, 20);
+          margin-right: 8px;
+          background: #00aeff;
+        }
+      }
+      // 月度发运情况
+      .MonthlyDataWarp {
+        box-sizing: border-box;
+        width: calc((100% - 20px) / 2);
+        background: rgba(11, 45, 105, 0.6);
+        border: 1px solid #094a9f;
+        filter: blur(0px);
+      }
+      .monthlyDataContent {
         padding: 10px;
         .tableTitle {
           margin-bottom: 5px;
@@ -253,9 +277,31 @@
         .departureCondition {
           width: calc((100% - 20px) / 2);
         }
-        .freightSituation {
-          width: calc((100% - 20px) / 2);
+      }
+      .regionFreightWarp {
+        width: calc((100% - 20px) / 2);
+        background: rgba(11, 45, 105, 0.6);
+        border: 1px solid #094a9f;
+        .regionFreightContent {
+          height: calc(100% - 40px);
         }
+      }
+    }
+    .regionDetailWarp {
+      height: 380px;
+      margin-top: 20px;
+      background: rgba(11, 45, 105, 0.6);
+      border: 1px solid #094a9f;
+      .regionDetailContent {
+        height: calc(100% - 40px);
+      }
+    }
+    .regionDataWarp {
+      margin-top: 20px;
+      background: rgba(11, 45, 105, 0.6);
+      border: 1px solid #094a9f;
+      .tableContent {
+        padding: 10px;
       }
     }
     .foodBottomWarp {
@@ -264,27 +310,13 @@
       max-height: 820px;
       margin-top: 20px;
       overflow: hidden;
-      .regionDataWarp {
-        width: calc((100% - 20px) / 2);
-        background: rgba(11, 45, 105, 0.6);
-        border: 1px solid #094a9f;
-        .tableContent {
-          padding: 10px;
-        }
-      }
+
       .rightWarp {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         width: calc((100% - 20px) / 2);
-        .regionDetailWarp {
-          .px2vh(height, 400);
-          background: rgba(11, 45, 105, 0.6);
-          border: 1px solid #094a9f;
-          .regionDetailContent {
-            height: calc(100% - @boxHeaderHeight);
-          }
-        }
+
         .mrT {
           margin-top: 20px;
         }
@@ -505,6 +537,9 @@
             .tableTrActive {
               background: #0044ff;
             }
+          }
+          .leftFeedTableBody::-webkit-scrollbar {
+            display: none;
           }
 
           .middleBox {
@@ -1246,9 +1281,9 @@
   :global(.ant-table-thead > tr > th) {
     color: #fff;
     background: rgba(7, 39, 95, 0.9);
+    background: linear-gradient(180deg, rgba(0, 98, 181, 0.3) 0%, rgba(0, 98, 181, 0.76) 100%);
     border-right: 1px solid #007bff !important;
     border-bottom: 1px solid #007bff;
-    background: linear-gradient(180deg, rgba(0, 98, 181, 0.3) 0%, rgba(0, 98, 181, 0.76) 100%);
   }
 
   :global(.ant-table-tbody > tr > td) {
@@ -1395,4 +1430,17 @@
     font-size: 12px;
     border-radius: 4px;
   }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  // ::-webkit-scrollbar-thumb {
+  //   background: #0052d9;
+  //   border-radius: 3px;
+  //   -webkit-box-shadow: inset 0 0 5px #0052d9;
+  // }
+  // ::-webkit-scrollbar-track {
+  //   background: #003c82;
+  //   border-radius: 3px;
+  //   -webkit-box-shadow: inset 0 0 5px #003c82;
+  // }
 }

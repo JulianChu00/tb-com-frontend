@@ -3,66 +3,151 @@
  * @Description: 设备&温度异常
  * @Autor: zsf
  * @Date: 2024-05-07 14:01:47
- * @LastEditTime: 2024-06-03 14:31:50
+ * @LastEditTime: 2024-07-12 15:12:57
  */
-import React from 'react';
-import styles from '../feed/index.less';
-import BoxHeader from '../components/BoxHeader';
-import { Col, Progress, Row,  } from 'antd';
-import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
-import ClassificationBarChart from '../components/ClassificationBarChart';
+import React, { useRef, useState } from 'react';
+import styles from './food.less';
+import styles1 from '@/pages/commonStyle.less';
 
-export default function TemperatureAbnormal(props:any) {
-  const {transDeathRateList,activeTab}=props;
+import BoxHeader from '../components/BoxHeader';
+import classNames from 'classnames';
+import { Loading } from '@/components/Loading';
+import moment from 'moment';
+const columns = [
+  {
+    title: '车牌号',
+    width: '8%',
+    align: 'left',
+  },
+  {
+    title: '司机',
+    width: '8%',
+    align: 'left',
+  },
+  {
+    title: '温度1',
+    width: '7%',
+    align: 'right',
+  },
+  {
+    title: '温度2',
+    width: '7%',
+    align: 'center',
+  },
+  {
+    title: '温度3',
+    width: '7%',
+    align: 'center',
+  },
+  {
+    title: '温度4',
+    width: '7%',
+    align: 'left',
+  },
+  {
+    title: '预警开始时间',
+    width: '10%',
+    align: 'left',
+  },
+  {
+    title: '预警内容',
+    width: '18%',
+    align: 'left',
+  },
+  {
+    title: '位置',
+    width: '18%',
+    align: 'left',
+  },
+];
+export default function TemperatureAbnormal(props: any) {
+  const dataContentDomRef = useRef(null);
+  const content1Dom = useRef(null);
+  const [dataList, setDataList] = useState([{ name: '1' }]);
+  const [loading, setLoading] = useState(true); //数据加载
+
   return (
-    <div className={styles.feedLeftTopContent}>
+    <div className={styles.temperatureAbnormal}>
       <BoxHeader title="设备&温度异常" />
-      {
-        activeTab==='food'?<div className={styles.feedLeftTopWarpNodata}>敬请期待</div>:
-        <>
-          <div className={styles.transportationCostTitle}>
-        <Row className={styles.rateLostHaulageProgress}>
-          <Col span={4} className={styles.rateLostHaulageLabel}>
-            总异常率
-          </Col>
-          <Col span={15}>
-            <Progress
-              percent={0}
-              showInfo={false}
-              strokeWidth={6}
-              strokeColor="#07EEFF"
-              trailColor="rgba(255,255,255,0.1)"
-            />
-          </Col>
-          <Col span={5} className={styles.rateLostHaulageValue}>
-            0
-          </Col>
-        </Row>
-        <div className={styles.cardBottom}>
-          <div>
-            <span className={styles.bottomLabel}>环比 </span>
-            <span className={styles.numberNormal}>0</span>
-            <span className={styles.numberUp}>
-              0
-              <ArrowUpOutlined />
-            </span>
-          </div>
-          <div>
-            <span className={styles.bottomLabel}>同比 </span>
-            <span className={styles.numberNormal}>0</span>
-            <span className={styles.numberDown}>
-              0
-              <ArrowDownOutlined />
-            </span>
-          </div>
+      <div className={styles.realTimeBillContent}>
+        <div className={styles.realTimeBillTableHeader}>
+          {columns.map((item, index) => (
+            <div
+              key={index}
+              style={{
+                width: item.width,
+              }}
+            >
+              {item.title}
+            </div>
+          ))}
+        </div>
+        <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
+          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+          {Array.isArray(dataList) && dataList.length > 8 ? (
+            <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+          ) : (
+            ''
+          )}
         </div>
       </div>
-      <div className={styles.transportationCostContent}>
-        <ClassificationBarChart  dataList={transDeathRateList?.list || []} type='temp'/>
+    </div>
+  );
+}
+function DataCont(props: any) {
+  const { dataList, content1Dom, loading } = props;
+
+  if (!dataList.length) {
+    return (
+      <div className={styles.realTimeBillTableCont} ref={content1Dom}>
+        <Loading show={loading} tip="载入中" />
       </div>
-        </>
-      }
-    
+    );
+  }
+
+  return (
+    <div className={styles.realTimeBillTableCont} ref={content1Dom}>
+      {dataList.map((item: any, index: number) => {
+        return (
+          <div
+            key={index}
+            className={classNames({
+              [styles.realTimeBillTableRow]: true,
+            })}
+          >
+            <div style={{ width: '8%' }} title={item.title}>
+              苏A34531
+            </div>
+            <div
+              style={{ width: '8%' }}
+              className={`${styles.goodItem} ${styles1.overFlowEllipsis}`}
+            >
+              张三炸
+            </div>
+            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis}>
+              12.2
+            </div>
+            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis}>
+              32.4
+            </div>
+            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis}>
+              32.4
+            </div>
+            <div style={{ width: '7%' }} className={styles1.overFlowEllipsis}>
+              32.4
+            </div>
+            <div style={{ width: '10%' }} className={styles1.overFlowEllipsis}>
+              2023-02-31 12:22:2
+            </div>
+            <div style={{ width: '18%' }} className={styles1.overFlowEllipsis}>
+              预警内容内容内容内容内容额问问
+            </div>
+            <div style={{ width: '18%' }} className={styles1.overFlowEllipsis}>
+              安徽省阜阳市收拾收拾上海市
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

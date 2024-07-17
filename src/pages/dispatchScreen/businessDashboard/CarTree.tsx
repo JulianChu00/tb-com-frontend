@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-11 16:16:29
+ * @LastEditTime: 2024-07-12 10:08:43
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -241,8 +241,9 @@ export default function CarTree(props: any) {
       }
       //  调试数据
       // const speedData1 = [[0, 31]]; //缓行
-      // const speedData2 = [[50, 101]]; //拥堵
+      // const speedData2 = [[1372, 1375]]; //拥堵
       // const speedData4 = [[120, 201]]; //严重拥堵
+
       const speedData1 = speed
         .filter((it) => [1].includes(it.level)) //缓行
         .map((it) => it.polyline_idx);
@@ -258,10 +259,15 @@ export default function CarTree(props: any) {
       let speedRoute1 = getSpeedData(speedData1, new_polyline);
       // 拥堵路段
       const speedRouteList = speedRoute1.map((route, index) => {
+        // 找出speed中polyline_idx与route相同的索引
+        const polylineIndex = speedData1[index];
+        const routeIndex = speed.findIndex(
+          (it) => JSON.stringify(it.polyline_idx) === JSON.stringify(polylineIndex),
+        );
         return {
           name: `缓行路段${index + 1}`,
-          speed: speed[index].speed,
-          distance: speed[index].distance,
+          speed: routeIndex > -1 ? speed[routeIndex].speed : 0,
+          distance: routeIndex > -1 ? speed[routeIndex].distance : 0,
           data: route.map((it) => {
             return {
               coords: it, //[[经度，纬度],[经度，纬度]]
@@ -275,10 +281,15 @@ export default function CarTree(props: any) {
       let speedRoute2 = getSpeedData(speedData2, new_polyline);
       // 拥堵路段
       const jamRouteList = speedRoute2.map((route, index) => {
+        // 找出speed中polyline_idx与route相同的索引
+        const polylineIndex = speedData2[index];
+        const routeIndex = speed.findIndex(
+          (it) => JSON.stringify(it.polyline_idx) === JSON.stringify(polylineIndex),
+        );
         return {
           name: `拥堵路段${index + 1}`,
-          speed: speed[index].speed,
-          distance: speed[index].distance,
+          speed: routeIndex > -1 ? speed[routeIndex].speed : 0,
+          distance: routeIndex > -1 ? speed[routeIndex].distance : 0,
           data: route.map((it) => {
             return {
               coords: it, //[[经度，纬度],[经度，纬度]]
@@ -293,10 +304,15 @@ export default function CarTree(props: any) {
       let speedRoute4 = getSpeedData(speedData4, new_polyline);
       // 拥堵路段
       const severeJamRouteList = speedRoute4.map((route, index) => {
+        // 找出speed中polyline_idx与route相同的索引
+        const polylineIndex = speedData4[index];
+        const routeIndex = speed.findIndex(
+          (it) => JSON.stringify(it.polyline_idx) === JSON.stringify(polylineIndex),
+        );
         return {
           name: `严重拥堵路段${index + 1}`,
-          speed: speed[index].speed,
-          distance: speed[index].distance,
+          speed: routeIndex > -1 ? speed[routeIndex].speed : 0,
+          distance: routeIndex > -1 ? speed[routeIndex].distance : 0,
           data: route.map((it) => {
             return {
               coords: it, //[[经度，纬度],[经度，纬度]]

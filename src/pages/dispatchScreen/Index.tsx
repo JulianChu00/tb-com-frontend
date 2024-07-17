@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-09 14:56:28
+ * @LastEditTime: 2024-07-17 08:12:13
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -23,8 +23,8 @@ import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
+import FoodIndex from './food/Index';
 import { mapParams, typeList } from './common';
-import CarTree from './indexPig/CarTree';
 
 const { RangePicker } = DatePicker;
 
@@ -197,8 +197,19 @@ export default function Index() {
           {isFullscreen ? '' : <FullscreenOutlined />}
         </div>
       </div>
-      {['feed', 'pig', 'food'].includes(activeTab) ? (
+      {['feed', 'pig'].includes(activeTab) ? (
         <FeedIndex
+          activeTab={activeTab}
+          setSubActiveTab={setSubActiveTab}
+          dateRange={dateRange}
+          isOpenDatePanel={isOpenDatePanel}
+          refreshFlag={refreshFlag}
+        />
+      ) : (
+        ''
+      )}
+      {['food'].includes(activeTab) ? (
+        <FoodIndex
           activeTab={activeTab}
           setSubActiveTab={setSubActiveTab}
           dateRange={dateRange}
