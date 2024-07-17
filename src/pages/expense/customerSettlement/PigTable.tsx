@@ -461,9 +461,10 @@ function PigTable(props: any, ref: any) {
         settleNo,
         settleTime: settleNo ? [] : [moment().startOf('month'), moment()],
       });
-      refreshData();
       replaceRouteUrl();
     }
+    refreshData();
+
     return () => {};
   }, [from, stateCodeList, settleNo]);
   useEffect(() => {
