@@ -3,7 +3,7 @@
  * @Description: 月度各大区吨均运费和装载率
  * @Autor: zsf
  * @Date: 2024-07-11 11:31:50
- * @LastEditTime: 2024-07-15 16:56:39
+ * @LastEditTime: 2024-07-16 11:41:41
  */
 
 import React, { useEffect, useRef } from 'react';
@@ -59,6 +59,10 @@ export default function RegionFreight(props: any) {
             color: '#999',
           },
         },
+      },
+      grid: {
+        top: '20%',
+        bottom: '20%',
       },
       legend: {
         data: ['配送吨均运费', '装载率'],
@@ -187,12 +191,12 @@ export default function RegionFreight(props: any) {
     option && chartInstance.current.setOption(option);
   };
   return (
-    <div className={`${styles.regionDetailWarp} ${styles.mrT}`}>
+    <div className={`${styles.regionFreightWarp} ${styles.mrT}`}>
       <div className={styles.headerBoxWarp}>
         <div className={styles.boxIconWarp}></div>
         <div>月度各大区吨均运费和装载率</div>
       </div>
-      <div className={styles.regionDetailContent} ref={RegionFreightRef}></div>
+      <div className={styles.regionFreightContent} ref={RegionFreightRef}></div>
     </div>
   );
 }

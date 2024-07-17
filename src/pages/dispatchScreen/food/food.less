@@ -54,6 +54,7 @@
   .documentHandlingContent {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     height: calc(100% - @boxHeaderHeight);
     padding: 20px 0;
     overflow-x: auto;
@@ -61,16 +62,32 @@
     white-space: nowrap;
     .px2vw(padding-left, 20);
     .px2vw(padding-right, 20);
-    & > div {
-      flex: 0 0 auto;
-      width: 170px;
-      height: 100%;
-      margin-right: 10px;
-      padding: 8px 15px;
+    .balanceCard {
+      background: linear-gradient(
+        180deg,
+        rgba(236, 210, 72, 0.05) 0%,
+        rgba(236, 210, 72, 0.2) 100%
+      );
+      border: 1px solid rgba(236, 210, 72, 0.4);
+      .cardTop {
+        display: flex;
+        justify-content: space-between;
+        .cardNum {
+          color: #ecd248;
+          font-family: Impact;
+          font-variation-settings: 'opsz' auto;
+
+          .px2font(22);
+        }
+        .cardIcon {
+          .px2font(16);
+          color: #ecd248;
+        }
+      }
+    }
+    .normalCard {
       background: linear-gradient(180deg, rgba(0, 98, 181, 0) 0%, rgba(0, 98, 181, 0.76) 100%);
       border: 1px solid #0062b5;
-      border-radius: 4px;
-      cursor: pointer;
       .cardTop {
         display: flex;
         justify-content: space-between;
@@ -86,6 +103,15 @@
           color: #00ddff;
         }
       }
+    }
+    & > div {
+      flex: 0 0 auto;
+      width: calc((100% - 100px) / 10);
+      height: 100%;
+      padding: 8px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+
       .cardTitle {
         color: #ffffff;
         font-family: PingFang SC;
@@ -108,6 +134,7 @@
       display: flex;
       width: 100%;
       height: 125px;
+      margin-bottom: 10px;
       background: rgba(0, 99, 205, 0.2);
       border: 1px solid #006eb2;
       /*四个角框*/
@@ -244,53 +271,6 @@
       }
     }
   }
-  .paginationWarp {
-    text-align: right;
-    :global(.ant-pagination) {
-      margin: 5px 0 0 0;
-      color: #fff;
-    }
-    :global(.action) {
-      color: #00c8ff;
-    }
-    :global(.ant-pagination.mini
-        .ant-pagination-prev
-        .ant-pagination-item-link, .ant-pagination.mini
-        .ant-pagination-next
-        .ant-pagination-item-link) {
-      color: #00c8ff;
-      border-color: #00c8ff !important;
-    }
-    :global(.ant-pagination-prev .ant-pagination-item-link, .ant-pagination-next
-        .ant-pagination-item-link) {
-      color: #00c8ff;
-      border-color: #00c8ff !important;
-    }
-    :global(.ant-pagination-item-ellipsis) {
-      color: #00c8ff;
-    }
-    :global(.ant-pagination-item a) {
-      color: #00c8ff;
-      border-color: #00c8ff;
-    }
-    :global(.ant-pagination.mini .ant-pagination-item) {
-      margin-left: 5px;
-      color: #00c8ff;
-      border-color: #00c8ff;
-    }
-    :global(.ant-pagination-item-active) {
-      color: #fff !important;
-      background: #00a6ff;
-    }
-    :global(.ant-pagination-item-active a) {
-      color: #fff !important;
-      background: #00a6ff;
-      border-color: #00a6ff;
-    }
-    :global(.ant-pagination.mini .ant-pagination-prev, .ant-pagination.mini .ant-pagination-next) {
-      margin: 0 5px;
-    }
-  }
 }
 // 温度异常
 .temperatureAbnormal {
@@ -415,6 +395,50 @@
       & > img {
         width: 100%;
       }
+    }
+    :global(.ant-pagination) {
+      margin: 5px 0 0 0;
+      color: #fff;
+    }
+    :global(.anticon) {
+      color: #00c8ff;
+    }
+    :global(.ant-pagination.mini
+        .ant-pagination-prev
+        .ant-pagination-item-link, .ant-pagination.mini
+        .ant-pagination-next
+        .ant-pagination-item-link) {
+      color: #00c8ff;
+      border-color: #00c8ff !important;
+    }
+    :global(.ant-pagination-prev .ant-pagination-item-link, .ant-pagination-next
+        .ant-pagination-item-link) {
+      color: #00c8ff;
+      border-color: #00c8ff !important;
+    }
+    :global(.ant-pagination-item-ellipsis) {
+      color: #00c8ff;
+    }
+    :global(.ant-pagination-item a) {
+      color: #00c8ff;
+      border-color: #00c8ff;
+    }
+    :global(.ant-pagination.mini .ant-pagination-item) {
+      margin-left: 5px;
+      color: #00c8ff;
+      border-color: #00c8ff;
+    }
+    :global(.ant-pagination-item-active) {
+      color: #fff !important;
+      background: #00a6ff;
+    }
+    :global(.ant-pagination-item-active a) {
+      color: #fff !important;
+      background: #00a6ff;
+      border-color: #00a6ff;
+    }
+    :global(.ant-pagination.mini .ant-pagination-prev, .ant-pagination.mini .ant-pagination-next) {
+      margin: 0 5px;
     }
     :global(.specialTd) {
       padding: 8px 0 !important;
@@ -582,5 +606,61 @@
       font-size: 12px;
       border-radius: 4px;
     }
+  }
+    
+  .normalTableWarp::-webkit-scrollbar{
+    display: none;
+  }
+}
+// 表格分页
+.paginationWarp {
+  padding: 5px 10px;
+  text-align: right;
+  :global(.ant-pagination) {
+    margin: 5px 0 0 0;
+    color: #fff;
+  }
+  :global(.ant-select:not(.ant-select-customize-input) .ant-select-selector) {
+    color: #4da9ff;
+    background: rgba(46, 161, 255, 0.16);
+    border: 1px solid #4da9ff;
+  }
+  :global(.anticon) {
+    color: #00c8ff;
+  }
+  :global(.ant-pagination.mini .ant-pagination-prev .ant-pagination-item-link, .ant-pagination.mini
+      .ant-pagination-next
+      .ant-pagination-item-link) {
+    color: #00c8ff;
+    border-color: #00c8ff !important;
+  }
+  :global(.ant-pagination-prev .ant-pagination-item-link, .ant-pagination-next
+      .ant-pagination-item-link) {
+    color: #00c8ff;
+    border-color: #00c8ff !important;
+  }
+  :global(.ant-pagination-item-ellipsis) {
+    color: #00c8ff;
+  }
+  :global(.ant-pagination-item a) {
+    color: #00c8ff;
+    border-color: #00c8ff;
+  }
+  :global(.ant-pagination.mini .ant-pagination-item) {
+    margin-left: 5px;
+    color: #00c8ff;
+    border-color: #00c8ff;
+  }
+  :global(.ant-pagination-item-active) {
+    color: #fff !important;
+    background: #00a6ff;
+  }
+  :global(.ant-pagination-item-active a) {
+    color: #fff !important;
+    background: #00a6ff;
+    border-color: #00a6ff;
+  }
+  :global(.ant-pagination.mini .ant-pagination-prev, .ant-pagination.mini .ant-pagination-next) {
+    margin: 0 5px;
   }
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import _ from 'lodash';
 import styles from './food.less';
 import GrossFreight from '../feed/GrossFreight';
 import RouteRightRate from './RouteRightRate';
@@ -8,11 +9,23 @@ import AgingTracking from './AgingTracking';
 import SumCard from '../feed/SumCard';
 import moment from 'moment';
 import { typeList } from '../common';
-import { getFoodRouteRanking } from '@/services/Screen';
+import { getFoodRouteRanking, getTotalFreightAmount } from '@/services/Screen';
+const LIST_TYPE = {
+  total: 0,
+  list: [],
+};
+
+interface ListType {
+  total: number;
+  list: Array<any>;
+}
 export default function Index(props: any) {
   const { activeTab, dateRange, setSubActiveTab, isOpenDatePanel, refreshFlag } = props;
   const [foodRouteList, setFoodRouteList] = useState([]);
   const [foodRouteLoading, setFoodRouteLoading] = useState(true);
+  // 运费总金额
+  const [freightAmountList, setFreightAmountList] = useState<ListType>({ ...LIST_TYPE });
+  const [freightLoading, setFreightLoading] = useState(true);
 
   const getParams = () => {
     const params = {
@@ -26,10 +39,9 @@ export default function Index(props: any) {
     if (!isOpenDatePanel || refreshFlag) {
       queryFoodRouteRanking();
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag, activeTab]);
+  }, [dateRange, isOpenDatePanel, refreshFlag]);
 
   // 常跑路线
-
   const queryFoodRouteRanking = () => {
     const params = getParams();
     setFoodRouteLoading(true);
@@ -40,6 +52,32 @@ export default function Index(props: any) {
       } else {
         setFoodRouteList([]);
         setFoodRouteLoading(false);
+      }
+    });
+    queryTotalFreightAmount();
+  };
+  // 运费总金额
+  const queryTotalFreightAmount = () => {
+    const params = getParams();
+    setFreightLoading(true);
+
+    getTotalFreightAmount(params).then((res: any) => {
+      if (res.code === 200) {
+        const list = _.get(res, 'data.list', []);
+        const new_data = list.map((item) => {
+          return {
+            value: item.amount ? Number(item.amount.toFixed(2)) : 0,
+            name: item.dept_name,
+          };
+        });
+        setFreightAmountList({
+          total: res.data.total,
+          list: new_data,
+        });
+        setFreightLoading(false);
+      } else {
+        setFreightAmountList({ ...LIST_TYPE });
+        setFreightLoading(false);
       }
     });
   };
@@ -81,21 +119,30 @@ export default function Index(props: any) {
       <div className={styles.foodContent}>
         <GrossFreight
           activeTab={activeTab}
-          freightAmountList={{
-            list: [],
-            total: 0,
-          }}
-          // loading={freightLoading}
+          freightAmountList={freightAmountList}
+          loading={freightLoading}
         />
         <RouteRightRate
           activeTab={activeTab}
           foodRouteList={foodRouteList}
           loading={foodRouteLoading}
         />
-        <TemperatureAbnormal />
+        <TemperatureAbnormal
+          dateRange={dateRange}
+          isOpenDatePanel={isOpenDatePanel}
+          refreshFlag={refreshFlag}
+        />
       </div>
-      <DocumentHandling />
-      <AgingTracking />
+      <DocumentHandling
+        dateRange={dateRange}
+        isOpenDatePanel={isOpenDatePanel}
+        refreshFlag={refreshFlag}
+      />
+      <AgingTracking
+        dateRange={dateRange}
+        isOpenDatePanel={isOpenDatePanel}
+        refreshFlag={refreshFlag}
+      />
     </div>
   );
 }

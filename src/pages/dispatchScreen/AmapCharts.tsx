@@ -47,6 +47,8 @@ function AmapCharts(props: any) {
     severeJamRouteList,
     stopPointData,
     handleClickAbnormalCar,
+    foodFactory,
+    foodCustomer,
   } = props;
   const [carToolXY, setCarToolXY] = useState({
     left: 0,
@@ -139,6 +141,14 @@ function AmapCharts(props: any) {
     }
     return defaultData;
   };
+  // 客户渲染
+  const showFoodCustomer = () => {
+    let defaultData = foodCustomer;
+    if (AMapParams.name) {
+      defaultData = foodCustomer.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
+    }
+    return defaultData;
+  };
   // 标记省份区域
   const showProviceData = () => {
     let proviceData = [];
@@ -160,7 +170,7 @@ function AmapCharts(props: any) {
   const setFormatterToolTip = (params) => {
     const { componentSubType, seriesName } = params;
     let tipHtml = '';
-    if (['siliaochang', 'plateNumber'].includes(seriesName)) {
+    if (['siliaochang', 'plateNumber', 'foodFactory', 'foodCustomer'].includes(seriesName)) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
     }
     if (['zhuchang'].includes(seriesName)) {
@@ -543,6 +553,44 @@ function AmapCharts(props: any) {
           data: showFeedFactroy(),
         },
         {
+          name: 'foodFactory',
+          type: 'scatter', //饲料厂
+          coordinateSystem: 'amap',
+          symbol: `image://${IMAGE_PATH}/screen/foodFactory.png`, // 自定义散点样式
+          symbolSize: [30, 30], // 散点大小
+          hoverAnimation: true,
+          zlevel: 2,
+          itemStyle: {
+            color: '#FFCD00',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255,205, 0,0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: foodFactory,
+        },
+        {
+          name: 'foodCustomer',
+          type: 'scatter', //客户
+          coordinateSystem: 'amap',
+          symbol: `image://${IMAGE_PATH}/screen/customer.png`, // 自定义散点样式
+          symbolSize: [15, 15], // 散点大小
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#FFCD00',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255,205, 0,0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: showFoodCustomer(),
+        },
+        {
           name: 'cheliang',
           type: 'scatter', //异常车辆
           coordinateSystem: 'amap',
@@ -654,7 +702,8 @@ function AmapCharts(props: any) {
           type: 'scatter', //猪场
           coordinateSystem: 'amap',
           symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
-          symbolSize: [30, 30], // 散点大小
+          // symbol: `image://${IMAGE_PATH}/screen/aaa.gif`, // 自定义散点样式
+          symbolSize: [40, 40], // 散点大小
           hoverAnimation: true,
           zlevel: 100,
           itemStyle: {
@@ -675,7 +724,7 @@ function AmapCharts(props: any) {
             backgroundColor: '003A6A',
             borderRadius: 2,
             padding: [4, 5],
-            offset: [0, -28],
+            offset: [0, -35],
             color: '#fff',
             fontSize: 14,
           },

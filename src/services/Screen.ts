@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-07-15 16:48:32
+ * @LastEditTime: 2024-07-16 18:15:18
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -150,6 +150,10 @@ export const getFoodRouteRanking = async (params: any) => {
 export const getFoodCustomerReceiptRanking = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformDetail/getFoodCustomerReceiptRanking`, params);
 };
+// 食品-单据处理情况
+export const getFoodOrderProcess = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFoodOrderProcess`, params);
+};
 // 食品-月度发运数据-发车情况
 export const getFoodMonthTransportTotal = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformPig/getFoodMonthTransportTotal`, params);
@@ -166,6 +170,27 @@ export const getFoodMonthDeptTransportDetail = async (params: any) => {
 export const getFoodMonthDeptFreightAndRadio = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformPig/getFoodMonthDeptFreightAndRadio`, params);
 };
+// 食品-月度各大区运费数据
+export const getFoodMonthDeptFreight = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFoodMonthDeptFreight`, params);
+};
+// 食品-工厂点位
+export const getFoodFactoryLocation = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getFoodFactoryLocation`, params);
+};
+// 食品-客户点位
+export const getFoodCustomerLocation = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getFoodCustomerLocation`, params);
+};
+// 食品-时效跟踪
+export const getFoodTimeTrackingAnalysis = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFoodTimeTrackingAnalysis`, params);
+};
+// 食品-单据处理详情
+export const getFoodOrderProcessDetail = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFoodOrderProcessDetail`, params);
+};
+
 /**************猪只业务*****************/
 export const getGpsAlarm = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformPig/getGpsAlarm`, params);

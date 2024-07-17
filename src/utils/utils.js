@@ -795,6 +795,7 @@ export const openNewRoute = (pathname) => {
 }
 // 分钟转换显示
 export function toHoursAndMinutes(totalMinutes) {
+  if(!totalMinutes||totalMinutes==='0') return ''
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   return `${hours}小时${minutes > 0 ? ` ${minutes}分钟` : ''}`;

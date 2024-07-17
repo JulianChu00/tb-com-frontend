@@ -3,7 +3,7 @@
  * @Description: 吨均运输成本
  * @Autor: zsf
  * @Date: 2024-05-06 15:25:28
- * @LastEditTime: 2024-07-10 19:30:45
+ * @LastEditTime: 2024-07-16 15:06:01
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
@@ -29,9 +29,8 @@ export default function TransportationCost(props: any) {
   const chartInstance = useRef(null);
 
   const initCharts = () => {
-    if (!dataList.length) return;
     chartInstance.current = echarts.init(transportationCostRef.current);
-
+    chartInstance.current.clear();
     const option = {
       grid: {
         top: '5%',
@@ -131,9 +130,10 @@ export default function TransportationCost(props: any) {
             },
           },
           label: {
-            normal: {
-              show: false,
-            },
+            show: true,
+            position: 'top',
+            fontSize: 16,
+            color: '#fff',
           },
         },
       ],

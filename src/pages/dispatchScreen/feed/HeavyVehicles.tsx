@@ -20,6 +20,7 @@ export default function HeavyVehicles(props: any) {
   const chartInstance = useRef(null);
   const initCharts = () => {
     chartInstance.current = echarts.init(heavyVehiclesRef.current);
+    chartInstance.current.clear();
     // const chartDom = document.getElementById('heavyVehicles');
     // const myChart = echarts.init(chartDom);
     const option = {
