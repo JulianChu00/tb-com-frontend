@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-06-07 15:51:50
- * @LastEditTime: 2024-07-01 15:58:06
+ * @LastEditTime: 2024-07-17 11:09:45
  */
 /*
  * @fileTile: 
@@ -74,11 +74,9 @@
       .px2vh(top, 35);
       .px2vw(left, 20);
       .currentDate {
-        .nickName{
+        .nickName {
           .px2font(16);
-
         }
-      
       }
       .leftWarpDate {
         .px2vw(margin-left, 20);
@@ -100,12 +98,11 @@
         }
       }
       .leftRefreshIcon {
-        .px2vw(width, 24);
-        .px2vw(height, 24);
-        color: #2babf9;
-        text-align: center;
-        border: 1px solid #2babf9;
+        display: inline-block;
         border-radius: 50%;
+        border: 1px solid #2babf9;
+        color: #2babf9;
+        padding: 3px;
         cursor: pointer;
       }
     }
@@ -284,6 +281,7 @@
         .px2vw(bottom, -60);
         & > img {
           transform: rotate(-90deg);
+          cursor: pointer;
           .px2vw(height, 116);
           .px2vh(width, 32);
         }

@@ -3,11 +3,11 @@
  * @Description: 月度大区运费
  * @Autor: zsf
  * @Date: 2024-07-11 10:41:39
- * @LastEditTime: 2024-07-17 08:28:40
+ * @LastEditTime: 2024-07-17 08:43:02
  */
 import React, { useState, useEffect } from 'react';
 import styles from '../dataSummary.less';
-import { Table } from 'antd';
+import { message, Table } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { getFoodMonthDeptFreight } from '@/services/Screen';
 import moment from 'moment';
@@ -220,11 +220,9 @@ export default function RegionData(props: any) {
     setLoading(true);
     getFoodMonthDeptFreight({
       startMonth: moment(currentMonth).format('YYYY-MM'),
-      // startMonth: '2024-05',
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     }).then((res: any) => {
       if (res.code === 200) {
-        console.log(res, 'dsds');
         if (res.data && res.data.data.length) {
           const cols = res.data.cols || [];
           const data = res.data.data || [];
@@ -257,6 +255,7 @@ export default function RegionData(props: any) {
         setDataList([]);
         setLoading(false);
         setColumns(defaultColumns);
+        message.error(res.msg || '月度各大区运费数据请求失败');
       }
     });
   };

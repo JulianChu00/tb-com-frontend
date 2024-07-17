@@ -23,7 +23,12 @@ export default function CarToolTipBox(props: any) {
     stopTime,
     standardMileage,
     mileage,
+    carTypeDesc,
+    temp1,
+    temp2,
+    temp3,
   } = carTooltipData;
+  console.log(carTooltipData, 'carTooltipData');
   const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const new_mileage = mileage ? Number(mileage).toFixed(2) : '暂无';
   const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
@@ -122,8 +127,31 @@ export default function CarToolTipBox(props: any) {
           <div>
             <i></i>
             <span>类型：</span>
-            <span className={styles.listValue}>{orderTypeDesc}</span>
+            <span className={styles.listValue}>
+              {orderTypeDesc === '食品' ? carTypeDesc : orderTypeDesc}
+            </span>
           </div>
+          {orderTypeDesc === '食品' ? (
+            <>
+              <div>
+                <i></i>
+                <span>温度1：</span>
+                <span className={styles.listValue}>{temp1}</span>
+              </div>
+              <div>
+                <i></i>
+                <span>温度2：</span>
+                <span className={styles.listValue}>{temp2}</span>
+              </div>
+              <div>
+                <i></i>
+                <span>温度3：</span>
+                <span className={styles.listValue}>{temp3}</span>
+              </div>
+            </>
+          ) : (
+            ''
+          )}
           <div>
             <i></i>
             <span>导航里程(km)：</span>

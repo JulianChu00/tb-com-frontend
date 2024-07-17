@@ -7,7 +7,7 @@
  */
 import React, { useState, useEffect } from 'react';
 import styles from '../dataSummary.less';
-import { Table } from 'antd';
+import { message, Table } from 'antd';
 import moment from 'moment';
 import { IMAGE_PATH } from '@/utils/common';
 import { getFoodMonthFreightTotal } from '@/services/Screen';
@@ -31,6 +31,7 @@ export default function MonthlyData(props: any) {
         setFreightLoading(false);
       } else {
         setFreightLoading(false);
+        message.error(res.msg || '月度运费情况请求失败');
       }
     });
   };

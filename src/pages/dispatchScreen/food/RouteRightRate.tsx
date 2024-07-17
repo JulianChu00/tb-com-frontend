@@ -3,7 +3,7 @@
  * @Description: 常跑路线排名
  * @Autor: zsf
  * @Date: 2024-05-07 13:54:26
- * @LastEditTime: 2024-07-12 13:05:08
+ * @LastEditTime: 2024-07-17 09:54:08
  */
 import React, { useEffect, useRef } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -15,7 +15,7 @@ import classNames from 'classnames';
 let Timer;
 
 export default function RouteRightRate(props: any) {
-  const { foodRouteList, loading ,activeTab} = props;
+  const { foodRouteList, loading, activeTab } = props;
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
   useEffect(() => {
@@ -26,13 +26,15 @@ export default function RouteRightRate(props: any) {
     };
   }, [foodRouteList]);
   const initTimer = () => {
-    dataContentDomRef.current.onmouseover = () => {
-      clearInterval(Timer);
-    };
-    dataContentDomRef.current.onmouseout = () => {
+    if (dataContentDomRef.current) {
+      dataContentDomRef.current.onmouseover = () => {
+        clearInterval(Timer);
+      };
+      dataContentDomRef.current.onmouseout = () => {
+        Timer = setInterval(animation, 50);
+      };
       Timer = setInterval(animation, 50);
-    };
-    Timer = setInterval(animation, 50);
+    }
   };
   const animation = () => {
     if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
@@ -44,13 +46,13 @@ export default function RouteRightRate(props: any) {
     }
   };
   return (
-    <div className={
-      classNames({
-        [styles.feedLeftTopContent]:true,
-        [styles.feedLeftTop]:activeTab !== 'food',
-        [styles.foodLeftTopContent]:activeTab === 'food',
-      })
-    }>
+    <div
+      className={classNames({
+        [styles.feedLeftTopContent]: true,
+        [styles.feedLeftTop]: activeTab !== 'food',
+        [styles.foodLeftTopContent]: activeTab === 'food',
+      })}
+    >
       <BoxHeader title="常跑路线排名" />
       {loading ? (
         <div className={styles.routeTableBody} ref={dataContentDomRef}>

@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-10 10:16:24
+ * @LastEditTime: 2024-07-17 09:27:27
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -100,17 +100,19 @@ export default function RealTimeWaybill(props: any) {
   };
 
   const initTimer = () => {
-    dataContentDomRef.current.onmouseover = () => {
-      clearInterval(Timer);
-      Timer = null;
-    };
-    dataContentDomRef.current.onmouseout = () => {
-      if (isClearTimer) {
-        return;
-      }
+    if (dataContentDomRef && dataContentDomRef.current) {
+      dataContentDomRef.current.onmouseover = () => {
+        clearInterval(Timer);
+        Timer = null;
+      };
+      dataContentDomRef.current.onmouseout = () => {
+        if (isClearTimer) {
+          return;
+        }
+        Timer = setInterval(animation, 50);
+      };
       Timer = setInterval(animation, 50);
-    };
-    Timer = setInterval(animation, 50);
+    }
   };
   useEffect(() => {
     if (!isOpenDatePanel || refreshFlag) {
@@ -169,18 +171,19 @@ export default function RealTimeWaybill(props: any) {
             setCurrentData={setCurrentData}
             currentData={currentData}
           />
-          {
-            Array.isArray(dataList)&&dataList.length>7?  <DataCont
-            onClickRow={onClickRow}
-            dataList={dataList}
-            content1Dom={content1Dom}
-            loading={loading}
-            isAmapVisible={isAmapVisible}
-            setCurrentData={setCurrentData}
-            currentData={currentData}
-          />:''
-          }
-        
+          {Array.isArray(dataList) && dataList.length > 7 ? (
+            <DataCont
+              onClickRow={onClickRow}
+              dataList={dataList}
+              content1Dom={content1Dom}
+              loading={loading}
+              isAmapVisible={isAmapVisible}
+              setCurrentData={setCurrentData}
+              currentData={currentData}
+            />
+          ) : (
+            ''
+          )}
         </div>
       </div>
     </div>

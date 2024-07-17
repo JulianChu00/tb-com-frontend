@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-07-11 11:24:13
- * @LastEditTime: 2024-07-15 16:40:51
+ * @LastEditTime: 2024-07-17 10:51:19
  */
 /*
  * @fileTile:
@@ -12,11 +12,14 @@
  * @Date: 2024-07-11 11:24:13
  * @LastEditTime: 2024-07-11 14:03:14
  */
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import styles from '../dataSummary.less';
 import * as echarts from 'echarts';
 import { getFoodMonthDeptTransportDetail } from '@/services/Screen';
 import moment from 'moment';
+import { message } from 'antd';
+import { IMAGE_PATH } from '@/utils/common';
+import { Loading } from '@/components/Loading';
 
 const colorList = ['#00FFBF', '#0095FF', '#FFA514', '#CA6DFF', '#003BFF'];
 
@@ -25,13 +28,19 @@ export default function RegionDetail(props: any) {
 
   const RegionDetailRef = useRef(null);
   const chartInstance = useRef(null);
+  const [loading, setLoading] = useState(true);
+  const [dataList, setDataList] = useState([]);
   const queryFoodMonthDeptTransportDetail = () => {
+    setLoading(true);
+
     getFoodMonthDeptTransportDetail({
       startMonth: moment(currentMonth).format('YYYY-MM'),
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     }).then((res: any) => {
       if (res.code == 200) {
         const data = res.data || [];
+        setDataList(data);
+
         // 车型数据
         const legendData = data.map((item) => item.car_type_desc) || [];
         // 取出大区集合
@@ -54,7 +63,16 @@ export default function RegionDetail(props: any) {
             data: Array.isArray(item.detail) ? item.detail.map((item) => item.cnt) : [],
           };
         });
-        initCharts(legendData, regionData, dataList);
+        setLoading(false);
+
+        if (data.length) {
+          initCharts(legendData, regionData, dataList);
+        }
+      } else {
+        message.error(res.msg || '月度各大区发运数据明细');
+        setLoading(false);
+
+        initCharts([], [], []);
       }
     });
   };
@@ -154,7 +172,23 @@ export default function RegionDetail(props: any) {
         <div className={styles.boxIconWarp}></div>
         <div>月度各大区发运数据明细</div>
       </div>
-      <div className={styles.regionDetailContent} ref={RegionDetailRef}></div>
+      {loading ? (
+        <div className={styles.regionDetailContent}>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : !dataList.length ? (
+        <NoData />
+      ) : (
+        <div className={styles.regionDetailContent} ref={RegionDetailRef}></div>
+      )}
+    </div>
+  );
+}
+function NoData(props: any) {
+  return (
+    <div className={styles.regionDetailContent}>
+      <img src={`${IMAGE_PATH}/screen/nodata.png`} />
+      <span>暂无数据</span>
     </div>
   );
 }

@@ -130,12 +130,11 @@
         }
       }
       .leftRefreshIcon {
-        .px2vw(width, 24);
-        .px2vw(height, 24);
-        color: #2babf9;
-        text-align: center;
-        border: 1px solid #2babf9;
+        display: inline-block;
         border-radius: 50%;
+        border: 1px solid #2babf9;
+        color: #2babf9;
+        padding: 3px;
         cursor: pointer;
       }
     }
@@ -517,6 +516,7 @@
 
         & > img {
           transform: rotate(-90deg);
+          cursor: pointer;
           .px2vw(height, 116);
           .px2vh(width, 32);
         }

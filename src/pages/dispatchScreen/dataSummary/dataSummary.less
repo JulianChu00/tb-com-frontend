@@ -124,10 +124,9 @@
         }
       }
       .leftRefreshIcon {
-        .px2vw(width, 24);
-        .px2vw(height, 24);
+        display: inline-block;
+        padding: 3px;
         color: #2babf9;
-        text-align: center;
         border: 1px solid #2babf9;
         border-radius: 50%;
         cursor: pointer;
@@ -153,6 +152,19 @@
         background-size: 100% 100%;
         cursor: pointer;
         .px2vw(width, 140);
+        .px2vh(height, 42);
+      }
+      .rightBoxItemFood {
+        .px2font(22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: 100% 100%;
+        cursor: pointer;
+        .px2vw(width, 290);
         .px2vh(height, 42);
       }
     }
@@ -283,7 +295,18 @@
         background: rgba(11, 45, 105, 0.6);
         border: 1px solid #094a9f;
         .regionFreightContent {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
           height: calc(100% - 40px);
+          color: #4ab5ff;
+          font-size: 16px;
+          font-family: PingFang SC;
+          & > img {
+            width: 100px;
+          }
         }
       }
     }
@@ -293,7 +316,18 @@
       background: rgba(11, 45, 105, 0.6);
       border: 1px solid #094a9f;
       .regionDetailContent {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
         height: calc(100% - 40px);
+        color: #4ab5ff;
+        font-size: 16px;
+        font-family: PingFang SC;
+        & > img {
+          width: 100px;
+        }
       }
     }
     .regionDataWarp {
