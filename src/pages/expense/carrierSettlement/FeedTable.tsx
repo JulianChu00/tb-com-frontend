@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-07-10 15:13:50
+ * @LastEditTime: 2024-07-17 16:28:19
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -368,9 +368,10 @@ function FeedTable(props: any, ref: any) {
         settleNo,
         settleTime: settleNo ? [] : [moment().startOf('month'), moment()],
       });
-      refreshData();
       replaceRouteUrl();
     }
+    refreshData();
+
     return () => {};
   }, [from, stateCodeList, settleNo]);
   useEffect(() => {
