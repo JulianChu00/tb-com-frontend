@@ -3,7 +3,7 @@
  * @Description: 月度大区运费
  * @Autor: zsf
  * @Date: 2024-07-11 10:41:39
- * @LastEditTime: 2024-07-16 10:41:20
+ * @LastEditTime: 2024-07-17 08:28:40
  */
 import React, { useState, useEffect } from 'react';
 import styles from '../dataSummary.less';
@@ -219,8 +219,8 @@ export default function RegionData(props: any) {
   const queryFoodMonthDeptFreight = () => {
     setLoading(true);
     getFoodMonthDeptFreight({
-      // startMonth: moment(currentMonth).format('YYYY-MM'),
-      startMonth: '2024-05',
+      startMonth: moment(currentMonth).format('YYYY-MM'),
+      // startMonth: '2024-05',
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     }).then((res: any) => {
       if (res.code === 200) {
