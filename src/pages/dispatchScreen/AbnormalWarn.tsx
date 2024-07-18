@@ -33,22 +33,16 @@ const warnLegendData = [
 ];
 function AbnormalWarn(props: any) {
   const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常告警弹窗
-  const { dateRange, isOpenDatePanel, dispatch, refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, dispatch, refreshFlag ,deptNoStr} = props;
   const [loading, setLoading] = useState(true); //
   const [abnormalData, setAbnormalData] = useState({}); //
-  const [initDataList, setInitDataList] = useState([]); //数据原始列表
-  const [dataNumber, setDataNumber] = useState({
-    abnormalParking: 0,
-    abnormalTemp: 0,
-    abnormalTimeliness: 0,
-    deviceOffline: 0,
-    routeOffset: 0,
-  });
+
   const queryData = () => {
     setLoading(true);
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     getGpsAbnormalAlarm(params).then((res: any) => {
       if (res.code === 200) {
@@ -95,11 +89,20 @@ function AbnormalWarn(props: any) {
       },
     });
   };
+
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
+    // 日期有变化时，重新获取数据
+    if (!isOpenDatePanel) {
       queryData();
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [isOpenDatePanel, deptNoStr]);
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData();
+    }
+  }, [refreshFlag]);
+
   // 展示告警弹窗
   const handleShowDetail = () => {
     setAbnormalModalVisible(true);
@@ -110,6 +113,7 @@ function AbnormalWarn(props: any) {
         <AbnormalWarnModal
           setAbnormalModalVisible={setAbnormalModalVisible}
           abnormalData={abnormalData}
+          deptNoStr={deptNoStr}
         />
       ) : (
         ''

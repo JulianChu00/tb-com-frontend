@@ -50,9 +50,6 @@ const columns = [
   },
 ];
 
-let Timer;
-let isClearTimer = false;
-let backMap: any = null;
 type TextAlign = 'left' | 'right' | 'center';
 export default function RealTimeWaybill(props: any) {
   const { dateRange, isOpenDatePanel, refreshFlag, deptNoStr } = props;
@@ -62,17 +59,22 @@ export default function RealTimeWaybill(props: any) {
   const content1Dom = useRef(null);
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true); //数据加载
+  const timerRef = useRef(null);
+
   // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
     const { sys_oper_source } = allDicts;
     setSysOperSource(sys_oper_source);
   };
+  const clearTime = () => {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  };
   const queryData = () => {
     setLoading(true);
     setDataList([]);
-    clearInterval(Timer);
-    Timer = null;
+
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD 00:00:00'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD 23:59:59'),
@@ -86,6 +88,10 @@ export default function RealTimeWaybill(props: any) {
 
         setLoading(false);
         if (res.data.length) {
+          if (timerRef.current) {
+            clearTime();
+          }
+
           initTimer();
         }
       } else {
@@ -98,16 +104,14 @@ export default function RealTimeWaybill(props: any) {
 
   const initTimer = () => {
     dataContentDomRef.current.onmouseover = () => {
-      clearInterval(Timer);
-      Timer = null;
+      if (timerRef.current) {
+        clearTime();
+      }
     };
     dataContentDomRef.current.onmouseout = () => {
-      if (isClearTimer) {
-        return;
-      }
-      Timer = setInterval(animation, 50);
+      timerRef.current = setInterval(animation, 50);
     };
-    Timer = setInterval(animation, 50);
+    timerRef.current = setInterval(animation, 50);
   };
   useEffect(() => {
     // 日期有变化时，重新获取数据
@@ -124,11 +128,16 @@ export default function RealTimeWaybill(props: any) {
 
   useEffect(() => {
     getListByDict();
+    return () => {
+      clearTime();
+    };
   }, []);
 
   const animation = () => {
     if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
-      if ((dataContentDomRef.current as HTMLElement).scrollTop >= content1Dom?.current?.offsetHeight) {
+      if (
+        (dataContentDomRef.current as HTMLElement).scrollTop >= content1Dom?.current?.offsetHeight
+      ) {
         dataContentDomRef.current.scrollTop = 0;
       } else {
         dataContentDomRef.current.scrollTop++;
@@ -146,7 +155,7 @@ export default function RealTimeWaybill(props: any) {
               key={index}
               style={{
                 width: item.width,
-                textAlign: item.align as TextAlign, 
+                textAlign: item.align as TextAlign,
                 paddingRight: item.title === '数据来源' ? 5 : 0,
               }}
             >
@@ -198,7 +207,9 @@ function DataCont(props: any) {
               [styles.realTimeBillTableRow]: true,
             })}
           >
-            <div style={{ width: '20%' }} title={item.title}>{item.title}</div>
+            <div style={{ width: '20%' }} title={item.title}>
+              {item.title}
+            </div>
             <div
               style={{ width: '15%' }}
               className={`${styles.goodItem} ${styles1.overFlowEllipsis}`}
@@ -213,7 +224,7 @@ function DataCont(props: any) {
               {current?.dictLabel}
             </div>
             <div
-              style={{ width: '15%',textAlign:'center' }}
+              style={{ width: '15%', textAlign: 'center' }}
               className={styles1.overFlowEllipsis}
               title={item.roleName}
             >

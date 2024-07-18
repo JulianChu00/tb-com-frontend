@@ -3,7 +3,7 @@
  * @Description:各节点车辆数据
  * @Autor: zsf
  * @Date: 2024-04-23 11:11:59
- * @LastEditTime: 2024-06-04 11:02:44
+ * @LastEditTime: 2024-07-18 13:08:04
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -55,7 +55,7 @@ const nodeList = [
 ];
 
 export default function CarNodeData(props: any) {
-  const { refreshFlag,dateRange, isOpenDatePanel,onCloseBottom,isShowBottom } = props;
+  const { refreshFlag, dateRange, isOpenDatePanel, onCloseBottom, isShowBottom, deptNoStr } = props;
   const [carNodeData, setCarNodeData] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -65,6 +65,7 @@ export default function CarNodeData(props: any) {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     getTransportNodeStatistics(params).then((res: any) => {
       if (res.code === 200) {
@@ -83,32 +84,44 @@ export default function CarNodeData(props: any) {
       }
     });
   };
+
   useEffect(() => {
-    if (!isOpenDatePanel||refreshFlag) {
+    // 日期有变化时，重新获取数据
+    if (!isOpenDatePanel) {
       queryData();
     }
-  }, [dateRange, isOpenDatePanel,refreshFlag]);
+  }, [isOpenDatePanel, deptNoStr]);
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData();
+    }
+  }, [refreshFlag]);
 
   const rowsArrList = _.chunk(carNodeData, columnsNum);
   return (
-    <div className={isShowBottom?styles.contentBottom:styles.contentBottomHidden}>
+    <div className={isShowBottom ? styles.contentBottom : styles.contentBottomHidden}>
       <BoxHeader title="物流可视化（各节点车辆数据）" onClose={onCloseBottom} />
-      {
-        loading?  <div className={styles.bottomRowWarp}>
-        <Loading tip="加载中" show={loading} />
-      </div>:''
-      }
-    
+      {loading ? (
+        <div className={styles.bottomRowWarp}>
+          <Loading tip="加载中" show={loading} />
+        </div>
+      ) : (
+        ''
+      )}
+
       {rowsArrList.map((item: any, index: number) => {
         const newItem = index % 2 === 0 ? item : _.reverse(item);
         return (
-          <div className={ `${styles.bottomRowWarp} ${index===0?styles.bottomRowWarpPd1:styles.bottomRowWarpPd2}`} key={index}>
+          <div
+            className={`${styles.bottomRowWarp} ${
+              index === 0 ? styles.bottomRowWarpPd1 : styles.bottomRowWarpPd2
+            }`}
+            key={index}
+          >
             {newItem.map((it: any, i: number) => {
               return (
-                <Space
-                  key={i}
-                  className={styles.bottomColItem}
-                >
+                <Space key={i} className={styles.bottomColItem}>
                   <div className={styles.bottomColItemImg}>
                     <img src={`${IMAGE_PATH}/screen/${it.icon}`} />
                   </div>

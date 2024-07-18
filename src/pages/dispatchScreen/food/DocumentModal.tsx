@@ -3,7 +3,7 @@
  * @Description: 单据处理情况明细弹窗
  * @Autor: zsf
  * @Date: 2024-07-15 11:07:39
- * @LastEditTime: 2024-07-17 14:11:45
+ * @LastEditTime: 2024-07-18 10:56:35
  */
 import React, { useEffect, useState } from 'react';
 import { Input, Table, message, Modal, Pagination } from 'antd';
@@ -40,8 +40,8 @@ export default function DocumentModal(props: any) {
 
     {
       title: '日期',
-      dataIndex: '',
-      key: '',
+      dataIndex: 'delivery_date',
+      key: 'delivery_date',
       width: '10%',
     },
     {
@@ -66,13 +66,13 @@ export default function DocumentModal(props: any) {
       title: '余额是否充足',
       dataIndex: 'aa',
       key: 'aa',
-      width: '10%',
+      width: '8%',
     },
     {
       title: '车牌号',
       dataIndex: 'plate_number',
       key: 'plate_number',
-      width: '5%',
+      width: '7%',
     },
     {
       title: '出厂时间',

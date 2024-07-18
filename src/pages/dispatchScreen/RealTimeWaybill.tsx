@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-17 09:27:27
+ * @LastEditTime: 2024-07-18 13:58:43
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -62,7 +62,7 @@ let Timer;
 let isClearTimer = false;
 let backMap: any = null;
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible, refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible, refreshFlag ,deptNoStr} = props;
   const unsubscribe = useUnsubscribe();
 
   const dataContentDomRef = useRef(null);
@@ -71,17 +71,23 @@ export default function RealTimeWaybill(props: any) {
   const [loading, setLoading] = useState(true); //数据加载
   const [currentData, setCurrentData] = useState(''); //当前选中
   const [bizType, setBizType] = useState('');
+  const timerRef = useRef(null);
+  const clearTime = () => {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  };
   const queryData = (type?: string) => {
     setBizType(type);
     setLoading(true);
     setDataList([]);
-    clearInterval(Timer);
-    Timer = null;
+
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       limitSize: 20,
       bizType: type || bizType || '',
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+
     };
     getRealTimeWayBill(params).then((res: any) => {
       if (res.code === 200) {
@@ -89,6 +95,10 @@ export default function RealTimeWaybill(props: any) {
         setDataList(res.data.slice(0, 20));
         setLoading(false);
         if (res.data.length) {
+          if (timerRef.current) {
+            clearTime();
+          }
+
           initTimer();
         }
       } else {
@@ -102,23 +112,34 @@ export default function RealTimeWaybill(props: any) {
   const initTimer = () => {
     if (dataContentDomRef && dataContentDomRef.current) {
       dataContentDomRef.current.onmouseover = () => {
-        clearInterval(Timer);
-        Timer = null;
+        clearTime();
+
       };
       dataContentDomRef.current.onmouseout = () => {
         if (isClearTimer) {
           return;
         }
-        Timer = setInterval(animation, 50);
+        timerRef.current = setInterval(animation, 50);
+
       };
-      Timer = setInterval(animation, 50);
+      timerRef.current = setInterval(animation, 50);
+
     }
   };
+
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
+    // 日期有变化时，重新获取数据
+    if (!isOpenDatePanel) {
+        queryData('');
+    }
+  }, [isOpenDatePanel, deptNoStr]);
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
       queryData('');
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [refreshFlag]);
+
   useEffect(() => {
     unsubscribe(backMap);
     backMap = useSubscribe('backMap', function (msg: any, result: any) {
@@ -126,13 +147,12 @@ export default function RealTimeWaybill(props: any) {
       // 返回地图并且是点过实时运单数据后返回的 才重新开启定时器（直接从地图进去amap的返回 不需要开启）
       if (isBack && fromType === 'realtime') {
         isClearTimer = false;
-        Timer = setInterval(animation, 50);
+        timerRef.current = setInterval(animation, 50);
         setCurrentData('');
       }
     });
     return () => {
-      clearInterval(Timer);
-      Timer = null;
+      clearTime();
     };
   }, []);
   const animation = () => {
@@ -355,7 +375,8 @@ function DataCont(props: any) {
               className={styles1.overFlowEllipsis}
               title={item.createTime}
             >
-              {item.createTime ? moment(item.createTime).format('HH:mm') : '-'}
+              {/* 食品显示月日 */}
+              {item.createTime ?item.orderTypeDesc==='食品'?moment(item.createTime).format('MM/DD') : moment(item.createTime).format('HH:mm') : '-'}
             </div>
           </div>
         );

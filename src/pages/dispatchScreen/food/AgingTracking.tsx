@@ -3,7 +3,7 @@
  * @Description: 时效跟踪&耗时分析
  * @Autor: zsf
  * @Date: 2024-07-12 14:49:38
- * @LastEditTime: 2024-07-17 11:18:42
+ * @LastEditTime: 2024-07-18 11:02:17
  */
 import React, { useEffect, useState } from 'react';
 import styles from './food.less';
@@ -13,6 +13,7 @@ import { getFoodTimeTrackingAnalysis } from '@/services/Screen';
 import { Pagination } from 'antd';
 import { toHoursAndMinutes } from '@/utils/utils';
 import { IMAGE_PATH } from '@/utils/common';
+import { Loading } from '@/components/Loading';
 const columns = [
   {
     title: '装运单',
@@ -38,6 +39,7 @@ const columns = [
 export default function AgingTracking(props: any) {
   const { dateRange, isOpenDatePanel, refreshFlag } = props;
   const [dataList, setDataList] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [currentDept, setCurrentDept] = useState(''); //当前选中的大区
   const [pageParams, setPageParams] = useState({
     pageNum: 1,
@@ -46,6 +48,7 @@ export default function AgingTracking(props: any) {
   const [totalData, setTotalData] = useState(0);
 
   const queryData = (page: any, deptNo?: string) => {
+    setLoading(true)
     getFoodTimeTrackingAnalysis({
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
@@ -57,9 +60,12 @@ export default function AgingTracking(props: any) {
       if (res.code === 200) {
         setDataList(res.rows);
         setTotalData(res.total);
+        setLoading(false)
       } else {
         setDataList([]);
         setTotalData(0);
+        setLoading(false)
+
       }
     });
   };
@@ -81,7 +87,11 @@ export default function AgingTracking(props: any) {
         setCurrentDept={setCurrentDept}
         queryData={queyrDataByDept}
       />
-      <div className={styles.listCardWarp}>
+      {
+        loading?<div className={styles.listCardWarp}>
+          <Loading show={loading} tip='加载中'/>
+        </div>:
+        <div className={styles.listCardWarp}>
         {Array.isArray(dataList)&&dataList.length?dataList.map((item: any, index: number) => {
           return (
             <div className={styles.listCardBox} key={item.sales_order_no}>
@@ -143,6 +153,8 @@ export default function AgingTracking(props: any) {
           );
         }):<NoData/>}
       </div>
+      }
+      
       {
         totalData? <Pagination
         size="small"
