@@ -3,7 +3,7 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-07-16 18:15:49
+ * @LastEditTime: 2024-07-18 11:11:18
  */
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
@@ -15,7 +15,7 @@ import moment from 'moment';
 import { Loading } from '@/components/Loading';
 
 export default function VehicleOperationBarchart(props: any) {
-  const { dateRange, isOpenDatePanel, onCloseLeft, refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, onCloseLeft, refreshFlag, deptNoStr } = props;
   const [loading, setLoading] = useState(true); //
   const VehicleOperationBarchartRef = useRef(null);
   const chartInstance = useRef(null);
@@ -29,6 +29,7 @@ export default function VehicleOperationBarchart(props: any) {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     getVehicleTransportStatistics(params).then((res: any) => {
       if (res.code === 200) {
@@ -72,20 +73,19 @@ export default function VehicleOperationBarchart(props: any) {
             name: item.name,
             type: 'bar',
             barWidth: 20,
-            data:arr.map((item)=>{
+            data: arr.map((item) => {
               return {
-                name:item,
-                value:new_data.find((it)=>it.orderTypeDesc===item)?.cnt||0,
-                radioM:new_data.find((it)=>it.orderTypeDesc===item)?.radioM||0,
-                radioY:new_data.find((it)=>it.orderTypeDesc===item)?.radioY||0,
-                label:{
-                  show:new_data.find((it)=>it.orderTypeDesc===item)?.cnt?true:false,
-                  position:'top',
-                  color:'#fff'
+                name: item,
+                value: new_data.find((it) => it.orderTypeDesc === item)?.cnt || 0,
+                radioM: new_data.find((it) => it.orderTypeDesc === item)?.radioM || 0,
+                radioY: new_data.find((it) => it.orderTypeDesc === item)?.radioY || 0,
+                label: {
+                  show: new_data.find((it) => it.orderTypeDesc === item)?.cnt ? true : false,
+                  position: 'top',
+                  color: '#fff',
                 },
-
-              }
-            })
+              };
+            }),
             // data: new_data.map((it) => {
             //   return {
             //     ...it,
@@ -237,13 +237,17 @@ export default function VehicleOperationBarchart(props: any) {
     option && chartInstance.current.setOption(option);
   };
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
+    // 日期有变化时，重新获取数据
+    if (!isOpenDatePanel) {
       queryData();
     }
-    // window.addEventListener('resize', resizeChart);
-    // // 清理函数，移除事件监听
-    // return () => window.removeEventListener('resize', resizeChart);
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [isOpenDatePanel, deptNoStr]);
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData();
+    }
+  }, [refreshFlag]);
 
   useEffect(() => {
     window.addEventListener('resize', resizeChart);

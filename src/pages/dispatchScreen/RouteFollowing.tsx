@@ -3,7 +3,7 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-07-10 10:12:10
+ * @LastEditTime: 2024-07-18 13:53:59
  */
 import React, { useEffect, useRef, useState } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -17,32 +17,36 @@ import moment from 'moment';
 let Timer;
 
 export default function RouteFollowing(props: any) {
-  const { dateRange, isOpenDatePanel, refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, refreshFlag, deptNoStr } = props;
   const [dataList, setDataList] = useState([]);
   const [sortType, setSortType] = useState('vehicleCount'); //排序类型
   const [loading, setLoading] = useState(true); //数据加载
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
   const [bizType, setBizType] = useState('');
+  const timerRef = useRef(null);
 
   const queryData = (type?: string) => {
-    setBizType(type)
+    setBizType(type);
     setLoading(true);
     setDataList([]);
-    clearInterval(Timer);
-    Timer = null;
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       sortType,
       bizType: type || bizType,
       limitSize: 20,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     getRouteClassesStatistics(params).then((res: any) => {
       if (res.code === 200) {
         setDataList(res.data.slice(0, 20));
         setLoading(false);
         if (res.data.length) {
+          if (timerRef.current) {
+            clearTime();
+          }
+
           initTimer();
         }
       } else {
@@ -53,25 +57,35 @@ export default function RouteFollowing(props: any) {
     });
   };
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
+    // 日期有变化时，重新获取数据
+    if (!isOpenDatePanel) {
       queryData('');
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [isOpenDatePanel, deptNoStr]);
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData('');
+    }
+  }, [refreshFlag]);
+
   useEffect(() => {
     return () => {
-      clearInterval(Timer);
-      Timer = null;
+      clearTime();
     };
   }, []);
+  const clearTime = () => {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  };
   const initTimer = () => {
     dataContentDomRef.current.onmouseover = () => {
-      clearInterval(Timer);
-      Timer = null;
+      clearTime();
     };
     dataContentDomRef.current.onmouseout = () => {
-      Timer = setInterval(animation, 50);
+      timerRef.current = setInterval(animation, 50);
     };
-    Timer = setInterval(animation, 50);
+    timerRef.current = setInterval(animation, 50);
   };
 
   const animation = () => {
@@ -83,6 +97,7 @@ export default function RouteFollowing(props: any) {
       }
     }
   };
+
   return (
     <div className={styles.routeFollow}>
       <BoxHeader
@@ -93,10 +108,11 @@ export default function RouteFollowing(props: any) {
       />
       <div className={styles.routeTableBody} ref={dataContentDomRef}>
         <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
-        {
-          Array.isArray(dataList) &&dataList.length>4?<DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />:''
-        }
-        
+        {Array.isArray(dataList) && dataList.length > 4 ? (
+          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+        ) : (
+          ''
+        )}
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-17 14:21:30
+ * @LastEditTime: 2024-07-18 14:49:23
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -140,7 +140,23 @@ export default function CarTree(props: any) {
       const location = rest.location ? JSON.parse(rest.location) : null;
       let carData: any = [];
       if (location) {
-        // 剩余里程
+        // 有点位 没有剩余时间和距离字段
+        carData = location
+          ? [
+              {
+                name: '车辆',
+                value: location ? [Number(location.lng), Number(location.lat)] : [],
+                ...rest,
+                distance: 0,
+                duration: 0,
+                plateNumber: item.plate_number,
+                startPoint: item.loading_place || '',
+                endPoint: item.unloading_place || '',
+              },
+            ]
+          : [];
+
+        // 剩余里程  从这个接口获取 成功后更新车辆点位数据
         let remainingData = await getDrivingRoutePlanning({
           startPointLocation: `${location.lat},${location.lng}`,
           endPoint: item.unloading_place,
@@ -162,8 +178,8 @@ export default function CarTree(props: any) {
                 },
               ]
             : [];
-        }else{
-          message.error(remainingData.msg||'查询失败')
+        } else {
+          message.error(remainingData.msg || '查询失败');
         }
       }
 
@@ -229,7 +245,7 @@ export default function CarTree(props: any) {
             }
           }
         } else {
-          message.error(res.msg||'查询车辆实时位置失败');
+          message.error(res.msg || '查询车辆实时位置失败');
         }
       }
       const { polyline, ...rest2 } = routes;
@@ -242,7 +258,10 @@ export default function CarTree(props: any) {
         new_polyline[i] = Number(new_polyline[i - 2]) + Number(new_polyline[i]) / kr;
       }
       //  调试数据
-      // const speedData1 = [[0, 31]]; //缓行
+      // const speedData1 = [
+      //   [0, 31],
+      //   [100, 301],
+      // ]; //缓行
       // const speedData2 = [[1372, 1375]]; //拥堵
       // const speedData4 = [[120, 201]]; //严重拥堵
 
@@ -371,8 +390,8 @@ export default function CarTree(props: any) {
         jamRouteList, //拥堵
         severeJamRouteList, //严重拥堵
       });
-    }else{
-      message.error(resData.msg||'查询失败')
+    } else {
+      message.error(resData.msg || '查询失败');
     }
   };
   //   切换数据类型

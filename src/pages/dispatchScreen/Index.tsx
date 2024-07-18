@@ -3,11 +3,11 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-17 14:32:02
+ * @LastEditTime: 2024-07-18 11:13:30
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
-import { DatePicker, Space, message } from 'antd';
+import { DatePicker, Select, Space, message } from 'antd';
 import moment from 'moment';
 import classNames from 'classnames';
 import '@/global.less';
@@ -26,11 +26,14 @@ import FeedIndex from './feed/Index';
 import FoodIndex from './food/Index';
 import { mapParams, typeList } from './common';
 
+const { Option } = Select;
 const { RangePicker } = DatePicker;
 
 export default function Index() {
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
+  const deptList = currentUser.depts || [];
+  
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
@@ -46,6 +49,8 @@ export default function Index() {
   const [AMapParams, setAMapParams] = useState({
     ...mapParams,
   }); //amap所需参数 zoom   center
+  const [deptNoStr, setDeptNoStr] = useState([]); //当前选择的部门
+
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
     // momentjs获取昨天
@@ -69,6 +74,10 @@ export default function Index() {
   // 日期面板关闭后(希望关闭后才触发接口查询)
   const handleOpenChange = (open: boolean) => {
     setIsOpenDatePanel(open);
+  };
+  
+  const handleChange = (value: any) => {
+    setDeptNoStr(value);
   };
   // 全屏事件
   const handleFullscreen = (e: any) => {
@@ -125,7 +134,8 @@ export default function Index() {
     AMapParams,
     refreshFlag,
     isFullscreen,
-    onSetAllPanel
+    onSetAllPanel,
+    deptNoStr
   };
   return (
     <div
@@ -156,9 +166,29 @@ export default function Index() {
         ></div>
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
-          <Space className={styles.currentDate}>
-            <span>{currentUser.roles[0].roleName}</span>
-          </Space>
+        <div className={styles.carrierSelect} id="carrierSelect">
+            <Select
+              style={{ width: '100%' }}
+              allowClear={true}
+              value={deptNoStr}
+              onChange={handleChange}
+              mode="multiple"
+              maxTagCount={1}
+              maxTagTextLength={4}
+              placeholder="切换组织"
+              getPopupContainer={() => document.getElementById('carrierSelect')} //不然全屏模式下打不开
+            >
+              {Array.isArray(deptList)
+                ? deptList.map((item: any) => {
+                    return (
+                      <Option key={item.deptId} value={item.deptId}>
+                        {item.deptName}
+                      </Option>
+                    );
+                  })
+                : ''}
+            </Select>
+          </div>
           <div className={styles.leftWarpDate} id="rangePicker">
             <RangePicker
               value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
@@ -237,14 +267,16 @@ export default function Index() {
               isOpenDatePanel={isOpenDatePanel}
               onCloseLeft={onCloseLeft}
               refreshFlag={refreshFlag}
+              deptNoStr={deptNoStr}
             />
             {/* 左二 */}
-            <DeviceOnline dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+            <DeviceOnline deptNoStr={deptNoStr} />
             {/* 左三 */}
             <AbnormalWarn
               refreshFlag={refreshFlag}
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
+              deptNoStr={deptNoStr}
             />
           </div>
 
@@ -265,18 +297,21 @@ export default function Index() {
               onCloseRight={onCloseRight}
               isAmapVisible={isAmapVisible}
               refreshFlag={refreshFlag}
+              deptNoStr={deptNoStr}
             />
             {/* 右二 */}
             <RouteFollowing
               refreshFlag={refreshFlag}
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
+              deptNoStr={deptNoStr}
             />
             {/* 右三 */}
             <CarrierCapacity
               refreshFlag={refreshFlag}
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
+              deptNoStr={deptNoStr}
             />
           </div>
 

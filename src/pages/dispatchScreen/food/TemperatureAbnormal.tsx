@@ -3,7 +3,7 @@
  * @Description: 设备&温度异常
  * @Autor: zsf
  * @Date: 2024-05-07 14:01:47
- * @LastEditTime: 2024-07-17 11:24:00
+ * @LastEditTime: 2024-07-18 14:01:53
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './food.less';
@@ -70,10 +70,19 @@ export default function TemperatureAbnormal(props: any) {
   const content1Dom = useRef(null);
   const [dataList, setDataList] = useState([{ name: '1' }]);
   const [loading, setLoading] = useState(true); //数据加载
+  const timerRef = useRef(null);
+  const clearTime = () => {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  };
+  useEffect(() => {
+    return () => {
+      clearTime();
+    };
+  }, []);
   const queryData = () => {
     setLoading(true);
-    clearInterval(Timer);
-    Timer = null;
+
     getGpsAlarmFood({
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
@@ -82,6 +91,9 @@ export default function TemperatureAbnormal(props: any) {
         setDataList(res.data);
         setLoading(false);
         if (res.data.length) {
+          if (timerRef.current) {
+            clearTime();
+          }
           initTimer();
         }
       } else {
@@ -98,12 +110,12 @@ export default function TemperatureAbnormal(props: any) {
   const initTimer = () => {
     if (dataContentDomRef.current) {
       dataContentDomRef.current.onmouseover = () => {
-        clearInterval(Timer);
+        clearTime();
       };
       dataContentDomRef.current.onmouseout = () => {
-        Timer = setInterval(animation, 50);
+        timerRef.current = setInterval(animation, 50);
       };
-      Timer = setInterval(animation, 50);
+      timerRef.current = setInterval(animation, 50);
     }
   };
   const animation = () => {

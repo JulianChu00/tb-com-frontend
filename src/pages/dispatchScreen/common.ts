@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-07-12 08:12:38
+ * @LastEditTime: 2024-07-18 09:17:38
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -13,7 +13,9 @@ import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
 import moment from 'moment';
 import { formatNumber, money2Thousandth } from '@/utils/utils';
-import { check } from 'prettier';
+
+// 设置点击事件节流时间
+export const throttleTime=1000
 // 车辆过滤类型
 export const mapLegendMap = [
   {

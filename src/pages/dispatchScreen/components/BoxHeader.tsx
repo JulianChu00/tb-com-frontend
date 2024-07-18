@@ -33,13 +33,7 @@ export default function BoxHeader(props: any) {
     // '路线/班次跟踪': (
     //   <RouteAction queryData={queryData} setSortType={setSortType} sortType={sortType} />
     // ),
-    承运商运力情况: (
-      <CarrierAction
-        currentDept={currentDept}
-        setCurrentDept={setCurrentDept}
-        queryData={queryData}
-      />
-    ),
+  
     单据处理情况: (
       <CarrierAction
         currentDept={currentDept}

@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-06-07 15:51:50
- * @LastEditTime: 2024-07-17 14:34:23
+ * @LastEditTime: 2024-07-18 11:08:45
  */
 /*
  * @fileTile: 
@@ -73,6 +73,52 @@
       color: #fff;
       .px2vh(top, 35);
       .px2vw(left, 20);
+      .carrierSelect {
+        .px2vw(width, 190);
+        .px2vw(height, 32);
+
+        :global(.ant-select-single:not(.ant-select-customize-input) .ant-select-selector) {
+          .px2vh(height, 32);
+          color: #6cccff;
+
+          background: rgba(0, 60, 130, 0.8);
+          border: 1px solid #0052d9;
+        }
+        :global(.ant-select-selection-placeholder) {
+          color: #428dc3;
+        }
+        :global(.ant-select:not(.ant-select-customize-input) .ant-select-selector) {
+          color: #6cccff;
+
+          background: rgba(0, 60, 130, 0.8);
+          border: 1px solid #0052d9;
+        }
+        :global(.ant-select-multiple .ant-select-selection-item) {
+          color: #6cccff;
+          background: rgba(0, 60, 130, 0.8);
+        }
+        :global(.ant-select-multiple .ant-select-selection-item-remove) {
+          color: #6cccff;
+        }
+        :global(.ant-select-arrow) {
+          color: #6cccff;
+        }
+        :global(.ant-select-clear) {
+          color: #6cccff;
+          background: rgba(0, 60, 130, 0.8);
+        }
+        :global(.ant-select-clear:hover) {
+          color: #6cccff;
+        }
+        :global(.ant-select-single:not(.ant-select-customize-input)
+            .ant-select-selector
+            .ant-select-selection-search-input) {
+          height: 32px;
+        }
+        :global(.ant-select-single .ant-select-selector .ant-select-selection-item) {
+          line-height: 30px;
+        }
+      }
       .currentDate {
         .nickName {
           .px2font(16);
@@ -99,10 +145,10 @@
       }
       .leftRefreshIcon {
         display: inline-block;
-        border-radius: 50%;
-        border: 1px solid #2babf9;
-        color: #2babf9;
         padding: 3px;
+        color: #2babf9;
+        border: 1px solid #2babf9;
+        border-radius: 50%;
         cursor: pointer;
       }
     }
@@ -277,9 +323,9 @@
       .contentBottomIcon {
         position: absolute;
         bottom: 0;
+        z-index: 15;
         .px2vw(right, 528);
         .px2vw(bottom, -60);
-        z-index: 15;
         & > img {
           transform: rotate(-90deg);
           cursor: pointer;
@@ -452,7 +498,29 @@
         .legendRow {
           display: flex;
           align-items: center;
-          line-height: 45px;
+          line-height: 35px;
+          .legendIconFactory {
+            display: flex;
+            align-items: center;
+            margin-right: 5px;
+            .legendIconImg {
+              width: 20px;
+              & > img {
+                width: 100%;
+              }
+            }
+          }
+          .legendIconCustomer {
+            display: flex;
+            align-items: center;
+            margin-right: 8px;
+            .legendIconImg {
+              width: 17px;
+              & > img {
+                width: 100%;
+              }
+            }
+          }
           & > img {
             width: 28px;
             margin-right: 5px;
@@ -466,6 +534,8 @@
             margin-right: 5px;
             background-color: rgba(0, 255, 191, 0.3);
             border-radius: 50%;
+            cursor: pointer;
+
             & > div {
               width: 12px;
               height: 12px;

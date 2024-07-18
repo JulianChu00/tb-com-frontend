@@ -18,22 +18,32 @@ export default function RouteRightRate(props: any) {
   const { foodRouteList, loading, activeTab } = props;
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
+  const timerRef = useRef(null);
+  const clearTime = () => {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  };
   useEffect(() => {
     if (!foodRouteList.length) return;
+    if (timerRef.current) {
+      clearTime();
+    }
     initTimer();
+  }, [foodRouteList]);
+  useEffect(() => {
     return () => {
       clearInterval(Timer);
     };
-  }, [foodRouteList]);
+  }, []);
   const initTimer = () => {
     if (dataContentDomRef.current) {
       dataContentDomRef.current.onmouseover = () => {
-        clearInterval(Timer);
+        clearTime();
       };
       dataContentDomRef.current.onmouseout = () => {
-        Timer = setInterval(animation, 50);
+        timerRef.current = setInterval(animation, 50);
       };
-      Timer = setInterval(animation, 50);
+      timerRef.current = setInterval(animation, 50);
     }
   };
   const animation = () => {

@@ -3,7 +3,7 @@
  * @Description: 月度大区运费
  * @Autor: zsf
  * @Date: 2024-07-11 10:41:39
- * @LastEditTime: 2024-07-17 14:46:05
+ * @LastEditTime: 2024-07-18 14:16:53
  */
 import React, { useState, useEffect } from 'react';
 import styles from '../dataSummary.less';
@@ -320,7 +320,7 @@ export default function RegionData(props: any) {
           loading={loading}
           locale={locale}
           bordered
-          scroll={{ y: 500, x: 1000 }}
+          scroll={{x: 1000 }}
         />
       </div>
     </div>

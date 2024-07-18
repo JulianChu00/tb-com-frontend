@@ -19,7 +19,7 @@ import { getGpsAbnormalAlarmDetail } from '@/services/Screen';
 import { Loading } from '@/components/Loading';
 
 export default function AbnormalWarnModal(props: any) {
-  const { setAbnormalModalVisible, abnormalData, alarmList, from } = props;
+  const { setAbnormalModalVisible, abnormalData, alarmList, from,deptNoStr } = props;
   const carouselRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentTab, setCurrentTab] = useState('');
@@ -38,6 +38,8 @@ export default function AbnormalWarnModal(props: any) {
     getGpsAbnormalAlarmDetail({
       realTimeStart: abnormalData.realTimeStart,
       realTimeEnd: abnormalData.realTimeEnd,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+
       // realTimeStart: '2024-05-10 11:00:00',
       // realTimeEnd: '2024-05-13 11:30:00',
     }).then((res: any) => {
