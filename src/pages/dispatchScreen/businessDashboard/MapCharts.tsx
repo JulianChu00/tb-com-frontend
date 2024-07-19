@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-17 13:20:43
+ * @LastEditTime: 2024-07-19 15:02:11
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -92,6 +92,8 @@ function MapCharts(props: any) {
     onCloseLeft,
     setShowTop,
   } = props;
+  const latestDateRange = useRef(dateRange);
+
   const [currentAddress, setCurrentAddress] = useState('');
   const [isChinaMap, setIsChinaMap] = useState(false);
 
@@ -237,7 +239,11 @@ function MapCharts(props: any) {
   };
   // 查询饲料厂地址
   const queryFeedFactory = () => {
-    getFeedFactoryList({}).then((res: any) => {
+    getFeedFactoryList({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+    }).then((res: any) => {
       if (res.code === 200) {
         const new_feedFactory = res.data.filter((it) => it.location);
         const feedFactory = new_feedFactory.map((item) => {
@@ -255,7 +261,11 @@ function MapCharts(props: any) {
   };
   // 猪场点位渲染
   const queryBreedingUnitLocation = () => {
-    getBreedingUnitLocation({}).then((res: any) => {
+    getBreedingUnitLocation({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+    }).then((res: any) => {
       if (res.code === 200) {
         const pigFactory = res.data.map((item: any) => {
           return {
@@ -329,35 +339,69 @@ function MapCharts(props: any) {
   };
   // 饲料厂标记点
   const setFeedFactoryPoint = (dataList: any, type?: string) => {
+    // 有单据进出的点
+    const dataListOfBill = dataList.filter((item) => item.orderCount);
+    // 无单据的饲料厂
+    const newDataList = dataList.filter((item) => !item.orderCount);
+
     const series = option.series;
     // 是否存在siliaochang
     const siliaochangIndex = series.findIndex((item: any) => item.name === 'siliaochang');
+    const feedOfBillIndex = series.findIndex((item: any) => item.name === 'feedOfBill');
+
     if (siliaochangIndex > -1) {
-      option.series[siliaochangIndex].data = dataList;
+      option.series[siliaochangIndex].data = newDataList;
+      option.series[feedOfBillIndex].data = dataListOfBill;
+
       if (type && type === 'search' && Array.isArray(dataList) && dataList.length) {
         const factoryName = dataList[0].factoryName;
         const factoryValue = dataList[0].value;
         handleFeedData(factoryName, factoryValue);
       }
     } else {
-      option.series.push({
-        name: 'siliaochang',
-        type: 'scatter', //饲料厂
-        coordinateSystem: 'geo',
-        symbolSize: 6,
-        hoverAnimation: true,
-        zlevel: 3,
-        itemStyle: {
-          color: '#FFCD00',
-          opacity: 1, // 设置透明度为1（不透明）
-          borderColor: 'rgba(255,205, 0,0.3)',
-          borderWidth: 4,
+      option.series.push(
+        {
+          name: 'siliaochang',
+          type: 'scatter', //饲料厂
+          coordinateSystem: 'geo',
+          symbolSize: 6,
+          hoverAnimation: true,
+          zlevel: 3,
+          itemStyle: {
+            color: '#FFCD00',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255,205, 0,0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: newDataList,
         },
-        label: {
-          show: false,
+        {
+          name: 'feedOfBill', //有单据的饲料厂
+          type: 'effectScatter',
+          coordinateSystem: 'geo',
+          data: dataListOfBill,
+          symbolSize: 10,
+          showEffectOn: 'render',
+          rippleEffect: {
+            brushType: 'stroke',
+          },
+          hoverAnimation: true,
+          label: {
+            show: false,
+          },
+          itemStyle: {
+            normal: {
+              color: '#FFCD00',
+              shadowBlur: 10,
+              shadowColor: 'rgba(255,205, 0,0.3)',
+            },
+          },
+          zlevel: 3,
         },
-        data: dataList,
-      });
+      );
     }
     myChart.setOption(option);
     myChart.resize();
@@ -365,9 +409,8 @@ function MapCharts(props: any) {
   // 点击饲料厂 查询进出场数据
   const handleFeedData = (name: string, value: any) => {
     getWayBillByFeedFactory({
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-
+      startDate: moment(latestDateRange.current[0]).format('YYYY-MM-DD'),
+      endDate: moment(latestDateRange.current[1]).format('YYYY-MM-DD'),
       limitSize: 100,
       factoryName: name,
     }).then((res: any) => {
@@ -386,13 +429,13 @@ function MapCharts(props: any) {
             return tipHtml;
           },
         },
-        geo: [
-          {
-            ...option.geo,
-            zoom: 9,
-            center: value,
-          },
-        ],
+        // geo: [
+        //   {
+        //     ...option.geo,
+        //     zoom: 9,
+        //     center: value,
+        //   },
+        // ],
 
         series: seriesData,
       };
@@ -407,9 +450,8 @@ function MapCharts(props: any) {
   // 点击猪场 查询数据
   const handleBreedData = (name: string, code: string | number, value: any) => {
     getWayBillByBreedingUnit({
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-
+      startDate: moment(latestDateRange.current[0]).format('YYYY-MM-DD'),
+      endDate: moment(latestDateRange.current[1]).format('YYYY-MM-DD'),
       limitSize: 100,
       breedingUnit: name,
       breedingUnitCode: code,
@@ -481,11 +523,17 @@ function MapCharts(props: any) {
   };
   // 猪场标记点
   const setPigFactoryPoint = (dataList: any, type?: string) => {
-    const series = option.series;
-    // 是否存在siliaochang
-    const zhuchangIndex = series.findIndex((item: any) => item.name === 'zhuchang');
+    // 有单据进出的点
+    const dataListOfBill = dataList.filter((item) => item.count);
+    // 无单据的饲料厂
+    const newDataList = dataList.filter((item) => !item.count);
+    const zhuchangIndex = option.series.findIndex((item: any) => item.name === 'zhuchang');
+    const pigOfBillIndex = option.series.findIndex((item: any) => item.name === 'pigOfBill');
+    // 是否存在猪场
     if (zhuchangIndex > -1) {
-      option.series[zhuchangIndex].data = dataList;
+      option.series[zhuchangIndex].data = newDataList;
+      option.series[pigOfBillIndex].data = dataListOfBill;
+
       if (type && type === 'search' && Array.isArray(dataList) && dataList.length) {
         const name = dataList[0].name;
         const code = dataList[0].code;
@@ -493,24 +541,49 @@ function MapCharts(props: any) {
         handleBreedData(name, code, value);
       }
     } else {
-      option.series.push({
-        name: 'zhuchang',
-        type: 'scatter', //猪场
-        coordinateSystem: 'geo',
-        symbolSize: 6,
-        hoverAnimation: true,
-        zlevel: 1,
-        itemStyle: {
-          color: '#00ffbf',
-          opacity: 1, // 设置透明度为1（不透明）
-          borderColor: 'rgba(0 ,255 ,191,0.3)',
-          borderWidth: 4,
+      option.series.push(
+        {
+          name: 'zhuchang',
+          type: 'scatter', //猪场
+          coordinateSystem: 'geo',
+          symbolSize: 6,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#00ffbf',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(0 ,255 ,191,0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: newDataList,
         },
-        label: {
-          show: false,
+        {
+          name: 'pigOfBill', //有单据的猪场
+          type: 'effectScatter',
+          coordinateSystem: 'geo',
+          data: dataListOfBill,
+          symbolSize: 10,
+          showEffectOn: 'render',
+          rippleEffect: {
+            brushType: 'stroke',
+          },
+          hoverAnimation: true,
+          label: {
+            show: false,
+          },
+          itemStyle: {
+            normal: {
+              color: '#00ffbf',
+              shadowBlur: 10,
+              shadowColor: 'rgba(0 ,255 ,191,0.3)',
+            },
+          },
+          zlevel: 3,
         },
-        data: dataList,
-      });
+      );
     }
 
     myChart.setOption(option);
@@ -869,7 +942,19 @@ function MapCharts(props: any) {
     const mapData = isChinaMap ? china : province;
     echarts.registerMap('china', mapData);
     initOption();
-    myChart.setOption(option); //绘图
+    myChart.on('mouseover', (params) => {
+      const new_option = {
+        ...option,
+        tooltip: {
+          ...option.tooltip,
+          formatter: setFormatterToolTip(params),
+        },
+      };
+      option = new_option;
+      myChart?.setOption({
+        ...new_option,
+      });
+    });
     myChart.on('click', (params) => {
       const { name } = params;
       const { features } = china;
@@ -913,32 +998,17 @@ function MapCharts(props: any) {
         return;
       }
       // 点击饲料厂
-      if (params.seriesName === 'siliaochang') {
+      if (['siliaochang', 'feedOfBill'].includes(params.seriesName)) {
+
         handleFeedData(params.name, params.data.value);
       }
-      if (params.seriesName === 'zhuchang') {
+      if (['pigOfBill', 'zhuchang'].includes(params.seriesName)) {
         handleBreedData(params.name, params.data.code, params.data.value);
       }
       if (params.seriesName === 'foodFactory') {
-        console.log(params, 'params');
-
         handleFoodFactoryData(params.data, params.value);
       }
     });
-    myChart.on('mouseover', (params) => {
-      const new_option = {
-        ...option,
-        tooltip: {
-          ...option.tooltip,
-          formatter: setFormatterToolTip(params),
-        },
-      };
-      option = new_option;
-      myChart?.setOption({
-        ...new_option,
-      });
-    });
-
     unsubscribe(searchCarRoute);
     searchCarRoute = useSubscribe('searchCarRoute', function (msg: any, result: any) {
       const routeData = result.routeData || [];
@@ -964,13 +1034,17 @@ function MapCharts(props: any) {
         coordinates: [],
       });
     });
+    return () => {
+      myChart.dispose(); // 清理chart实例
+    };
   }, []);
   useEffect(() => {
     // 日期有变化时，重新获取数据
     if (!isOpenDatePanel) {
       queryData();
+      latestDateRange.current = dateRange;
     }
-  }, [isOpenDatePanel, deptNoStr]);
+  }, [isOpenDatePanel, deptNoStr, dateRange]);
   useEffect(() => {
     // 点刷新按钮时，重新获取数据
     if (refreshFlag) {
@@ -990,11 +1064,7 @@ function MapCharts(props: any) {
       ...new_option,
     }); //绘图
   }, [isFullscreen]);
-  useEffect(() => {
-    return () => {
-      myChart.dispose(); // 清理chart实例
-    };
-  }, []);
+
   useEffect(() => {
     myChart.on('geoRoam', function (params) {
       var zoomLevel = myChart.getOption().geo[0].zoom;
@@ -1039,6 +1109,7 @@ function MapCharts(props: any) {
     if (
       [
         'siliaochang',
+        'feedOfBill',
         'cheliang',
         'plateNumberPig',
         'plateNumberFeed',
@@ -1050,7 +1121,7 @@ function MapCharts(props: any) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
     }
 
-    if (['zhuchang'].includes(seriesName)) {
+    if (['zhuchang', 'pigOfBill'].includes(seriesName)) {
       tipHtml = feedTooltip(params);
     }
     if (seriesName === '车辆轨迹') {

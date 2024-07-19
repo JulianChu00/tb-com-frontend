@@ -3,7 +3,7 @@
  * @Description: 设备&温度异常
  * @Autor: zsf
  * @Date: 2024-05-07 14:01:47
- * @LastEditTime: 2024-07-18 14:01:53
+ * @LastEditTime: 2024-07-18 15:22:52
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './food.less';
@@ -64,7 +64,7 @@ const columns = [
 let Timer;
 
 export default function TemperatureAbnormal(props: any) {
-  const { dateRange, isOpenDatePanel, refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, refreshFlag ,deptNoStr} = props;
 
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
@@ -86,6 +86,8 @@ export default function TemperatureAbnormal(props: any) {
     getGpsAlarmFood({
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+
     }).then((res: any) => {
       if (res.code === 200) {
         setDataList(res.data);
@@ -102,11 +104,20 @@ export default function TemperatureAbnormal(props: any) {
       }
     });
   };
+
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
-      queryData();
+    if (!isOpenDatePanel) {
+      queryData()
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [isOpenDatePanel, deptNoStr]);
+
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData()
+    }
+  }, [refreshFlag]);
+
   const initTimer = () => {
     if (dataContentDomRef.current) {
       dataContentDomRef.current.onmouseover = () => {

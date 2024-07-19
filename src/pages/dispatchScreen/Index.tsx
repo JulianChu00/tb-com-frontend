@@ -239,6 +239,7 @@ export default function Index() {
           dateRange={dateRange}
           isOpenDatePanel={isOpenDatePanel}
           refreshFlag={refreshFlag}
+          deptNoStr={deptNoStr}
         />
       ) : (
         ''
@@ -250,6 +251,7 @@ export default function Index() {
           dateRange={dateRange}
           isOpenDatePanel={isOpenDatePanel}
           refreshFlag={refreshFlag}
+          deptNoStr={deptNoStr}
         />
       ) : (
         ''

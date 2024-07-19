@@ -37,7 +37,7 @@ const columns = [
   },
 ];
 export default function AgingTracking(props: any) {
-  const { dateRange, isOpenDatePanel, refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, refreshFlag, deptNoStr } = props;
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentDept, setCurrentDept] = useState(''); //当前选中的大区
@@ -47,33 +47,36 @@ export default function AgingTracking(props: any) {
   });
   const [totalData, setTotalData] = useState(0);
 
-  const queryData = (page: any, deptNo?: string) => {
-    setLoading(true)
+  const queryData = (page: any) => {
+    setLoading(true);
     getFoodTimeTrackingAnalysis({
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-      // startDate: '2024-04-01',
-      // endDate: '2024-04-30',
-      deptNoStr: deptNo,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
       ...page,
     }).then((res: any) => {
       if (res.code === 200) {
         setDataList(res.rows);
         setTotalData(res.total);
-        setLoading(false)
+        setLoading(false);
       } else {
         setDataList([]);
         setTotalData(0);
-        setLoading(false)
-
+        setLoading(false);
       }
     });
   };
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
+    if (!isOpenDatePanel) {
       queryData(pageParams);
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [dateRange, isOpenDatePanel, deptNoStr]);
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData(pageParams);
+    }
+  }, [refreshFlag]);
   // 切换大区查询
   const queyrDataByDept = (deptNo: string) => {
     queryData(pageParams, deptNo);
@@ -87,97 +90,109 @@ export default function AgingTracking(props: any) {
         setCurrentDept={setCurrentDept}
         queryData={queyrDataByDept}
       />
-      {
-        loading?<div className={styles.listCardWarp}>
-          <Loading show={loading} tip='加载中'/>
-        </div>:
+      {loading ? (
         <div className={styles.listCardWarp}>
-        {Array.isArray(dataList)&&dataList.length?dataList.map((item: any, index: number) => {
-          return (
-            <div className={styles.listCardBox} key={item.sales_order_no}>
-              <div className={`${styles.border_corner} ${styles.border_corner_left_top}`}></div>
-              <div className={`${styles.border_corner} ${styles.border_corner_right_top}`}></div>
-              <div className={`${styles.border_corner} ${styles.border_corner_left_bottom}`}></div>
-              <div className={`${styles.border_corner} ${styles.border_corner_right_bottom}`}></div>
-              <div className={styles.leftOrderContent}>
-                <div className={styles.leftHeader}>SAP销售单号：{item.sales_order_no}</div>
-                <div className={styles.leftRowTH}>
-                  {columns.map((item) => {
-                    return (
-                      <div style={{ width: item.width }} key={item.title}>
-                        {item.title}
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className={styles.leftRowTr}>
-                  <div style={{ width: '22%' }}>{item.delivery_no}</div>
-                  <div style={{ width: '11%' }}>{item.plate_number}</div>
-                  <div style={{ width: '17%' }}>{item.car_type_desc}</div>
-                  <div style={{ width: '20%' }}>{item.customer_name}</div>
-                  <div style={{ width: '30%' }}>{item.signing_address}</div>
-                </div>
-              </div>
-              <div className={styles.rightOrderContent}>
-                {Array.isArray(item.nodeList) && item.nodeList.length > 0
-                  ? item.nodeList.map((node: any, nodeIndex: number) => {
-                      return (
-                        <div key={node.nodeName} className={styles.nodeCard}>
-                          <div className={styles.nodeConetent}>
-                            <div className={styles.nodeCircle}></div>
-                            <div className={styles.nodeName}>{node.nodeName}</div>
-                            <div className={styles.nodeTime}>
-                              {node.nodeTime ? moment(node.nodeTime).format('YYYY-MM-DD') : ''}
-                              <br />
-                              {node.nodeTime ? moment(node.nodeTime).format('HH-mm-ss') : ''}
-                            </div>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : (
+        <div className={styles.listCardWarp}>
+          {Array.isArray(dataList) && dataList.length ? (
+            dataList.map((item: any, index: number) => {
+              return (
+                <div className={styles.listCardBox} key={item.sales_order_no}>
+                  <div className={`${styles.border_corner} ${styles.border_corner_left_top}`}></div>
+                  <div
+                    className={`${styles.border_corner} ${styles.border_corner_right_top}`}
+                  ></div>
+                  <div
+                    className={`${styles.border_corner} ${styles.border_corner_left_bottom}`}
+                  ></div>
+                  <div
+                    className={`${styles.border_corner} ${styles.border_corner_right_bottom}`}
+                  ></div>
+                  <div className={styles.leftOrderContent}>
+                    <div className={styles.leftHeader}>SAP销售单号：{item.sales_order_no}</div>
+                    <div className={styles.leftRowTH}>
+                      {columns.map((item) => {
+                        return (
+                          <div style={{ width: item.width }} key={item.title}>
+                            {item.title}
                           </div>
-                          {/*  最后一个数据不需要箭头指向线*/}
-                          {nodeIndex === item.nodeList.length - 1 ? (
-                            ''
-                          ) : (
-                            <div className={styles.intervalLine}>
-                              <div className={styles.intervalNum}>
-                                {toHoursAndMinutes(node.costTime)}
+                        );
+                      })}
+                    </div>
+                    <div className={styles.leftRowTr}>
+                      <div style={{ width: '22%' }}>{item.delivery_no}</div>
+                      <div style={{ width: '11%' }}>{item.plate_number}</div>
+                      <div style={{ width: '17%' }}>{item.car_type_desc}</div>
+                      <div style={{ width: '20%' }}>{item.customer_name}</div>
+                      <div style={{ width: '30%' }}>{item.signing_address}</div>
+                    </div>
+                  </div>
+                  <div className={styles.rightOrderContent}>
+                    {Array.isArray(item.nodeList) && item.nodeList.length > 0
+                      ? item.nodeList.map((node: any, nodeIndex: number) => {
+                          return (
+                            <div key={node.nodeName} className={styles.nodeCard}>
+                              <div className={styles.nodeConetent}>
+                                <div className={styles.nodeCircle}></div>
+                                <div className={styles.nodeName}>{node.nodeName}</div>
+                                <div className={styles.nodeTime}>
+                                  {node.nodeTime ? moment(node.nodeTime).format('YYYY-MM-DD') : ''}
+                                  <br />
+                                  {node.nodeTime ? moment(node.nodeTime).format('HH-mm-ss') : ''}
+                                </div>
                               </div>
-                              <div className={styles.intervalNumLine}></div>
-                              <div className={styles.intervalArrow}></div>
+                              {/*  最后一个数据不需要箭头指向线*/}
+                              {nodeIndex === item.nodeList.length - 1 ? (
+                                ''
+                              ) : (
+                                <div className={styles.intervalLine}>
+                                  <div className={styles.intervalNum}>
+                                    {toHoursAndMinutes(node.costTime)}
+                                  </div>
+                                  <div className={styles.intervalNumLine}></div>
+                                  <div className={styles.intervalArrow}></div>
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
-                      );
-                    })
-                  : ''}
-              </div>
-            </div>
-          );
-        }):<NoData/>}
-      </div>
-      }
-      
-      {
-        totalData? <Pagination
-        size="small"
-        current={pageParams.pageNum}
-        pageSize={pageParams.pageSize}
-        total={totalData}
-        className={styles.paginationWarp}
-        showTotal={(total) => {
-          return <span style={{ color: '#fff' }}>总计{total}条</span>;
-        }}
-        onChange={(page, pageSize) => {
-          setPageParams({
-            pageNum: page,
-            pageSize,
-          });
-          queryData({
-            pageNum: page,
-            pageSize,
-          });
-        }}
-      />:''
-      }
-     
+                          );
+                        })
+                      : ''}
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <NoData />
+          )}
+        </div>
+      )}
+
+      {totalData ? (
+        <Pagination
+          size="small"
+          current={pageParams.pageNum}
+          pageSize={pageParams.pageSize}
+          total={totalData}
+          className={styles.paginationWarp}
+          showTotal={(total) => {
+            return <span style={{ color: '#fff' }}>总计{total}条</span>;
+          }}
+          onChange={(page, pageSize) => {
+            setPageParams({
+              pageNum: page,
+              pageSize,
+            });
+            queryData({
+              pageNum: page,
+              pageSize,
+            });
+          }}
+        />
+      ) : (
+        ''
+      )}
     </div>
   );
 }

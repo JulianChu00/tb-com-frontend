@@ -263,7 +263,7 @@ export default function WarnTable(props: any) {
   }
   return (
     <div className={styles.contentBottomIcon}>
-      {dataSource.length ? <Badge count={total} className={styles.breathingText} /> : ''}
+      {dataSource.length ? <Badge count={total} className={styles.breathingText} overflowCount={999999999}/> : ''}
       <img src={`${IMAGE_PATH}/screen/fanye02.png`} onClick={onCloseBottom} />
     </div>
   );

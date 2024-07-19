@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-18 13:58:43
+ * @LastEditTime: 2024-07-18 16:47:58
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -62,7 +62,7 @@ let Timer;
 let isClearTimer = false;
 let backMap: any = null;
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible, refreshFlag ,deptNoStr} = props;
+  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible, refreshFlag, deptNoStr } = props;
   const unsubscribe = useUnsubscribe();
 
   const dataContentDomRef = useRef(null);
@@ -87,7 +87,6 @@ export default function RealTimeWaybill(props: any) {
       limitSize: 20,
       bizType: type || bizType || '',
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
-
     };
     getRealTimeWayBill(params).then((res: any) => {
       if (res.code === 200) {
@@ -113,24 +112,21 @@ export default function RealTimeWaybill(props: any) {
     if (dataContentDomRef && dataContentDomRef.current) {
       dataContentDomRef.current.onmouseover = () => {
         clearTime();
-
       };
       dataContentDomRef.current.onmouseout = () => {
         if (isClearTimer) {
           return;
         }
         timerRef.current = setInterval(animation, 50);
-
       };
       timerRef.current = setInterval(animation, 50);
-
     }
   };
 
   useEffect(() => {
     // 日期有变化时，重新获取数据
     if (!isOpenDatePanel) {
-        queryData('');
+      queryData('');
     }
   }, [isOpenDatePanel, deptNoStr]);
   useEffect(() => {
@@ -224,15 +220,23 @@ function DataCont(props: any) {
 
   const handleChangeMap = async (item: any) => {
     setCurrentData(item.transportOrderNo);
-    // 查询车辆实时位置
-    if (!item.startPoint || !item.endPoint) {
+    const { start_point_location, end_point_location, startPoint, endPoint } = item;
+    // 优先看start_point_location 有就查 没有就用startPoint
+    // 四个字段都为空 不能查
+    // 起点里面都为空 或者终点都为空 不能查
+    if ((!start_point_location && !startPoint) || (!end_point_location && !endPoint)) {
       message.error('起止地点不能为空');
       return;
     }
+    message.warning('查询中，请稍后')
+    const startLocation=start_point_location?JSON.parse(start_point_location):null
+    const endLocation=end_point_location?JSON.parse(end_point_location):null
     let resData = await getWayBillMileageWeigh({
       transportOrderNo: item.transportOrderNo,
-      startPoint: item.startPoint,
-      endPoint: item.endPoint,
+      startPoint: startPoint,
+      endPoint:endPoint,
+      startPointLocation: startLocation?`${startLocation.lat},${startLocation.lng}`:'',
+      endPointLocation: endLocation?`${endLocation.lat},${endLocation.lng}`:'',
       plateNumber: item.plateNumber,
     });
     if (resData?.code === 200) {
@@ -260,6 +264,8 @@ function DataCont(props: any) {
           parkMins: 10,
           startPoint: item.startPoint,
           endPoint: item.endPoint,
+          startPointLocation: startLocation?`${startLocation.lat},${startLocation.lng}`:'',
+          endPointLocation: endLocation?`${endLocation.lat},${endLocation.lng}`:'',
           // 当前时间往前十分钟
           startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
           endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
@@ -311,6 +317,8 @@ function DataCont(props: any) {
             startPoint: item.startPoint,
             endPoint: item.endPoint,
             orderTypeDesc: item.orderTypeDesc,
+            loadingFarm:item.loading_farm,
+            unloadingFarm:item.unloading_farm
           };
         }),
       };
@@ -376,7 +384,11 @@ function DataCont(props: any) {
               title={item.createTime}
             >
               {/* 食品显示月日 */}
-              {item.createTime ?item.orderTypeDesc==='食品'?moment(item.createTime).format('MM/DD') : moment(item.createTime).format('HH:mm') : '-'}
+              {item.createTime
+                ? item.orderTypeDesc === '食品'
+                  ? moment(item.createTime).format('MM/DD')
+                  : moment(item.createTime).format('HH:mm')
+                : '-'}
             </div>
           </div>
         );

@@ -3,7 +3,7 @@
  * @Description: 单据处理情况
  * @Autor: zsf
  * @Date: 2024-07-12 13:54:39
- * @LastEditTime: 2024-07-16 19:06:33
+ * @LastEditTime: 2024-07-18 15:20:22
  */
 import React, { useEffect, useState } from 'react';
 import styles from './food.less';
@@ -13,16 +13,15 @@ import DocumentModal from './DocumentModal';
 import { getFoodOrderProcess } from '@/services/Screen';
 import moment from 'moment';
 export default function DocumentHandling(props: any) {
-  const { dateRange, isOpenDatePanel, refreshFlag } = props;
-  const [currentDept, setCurrentDept] = useState(''); //当前选中的大区
+  const { dateRange, isOpenDatePanel, refreshFlag, deptNoStr } = props;
   const [documentVisible, setDocumentVisible] = useState(false); //当前选中的大区
   const [documentData, setDocumentData] = useState<any[]>([]); //卡片数据
   const [currentCard, setCurrentCard] = useState('');
-  const queryData = (dept?: any) => {
+  const queryData = () => {
     getFoodOrderProcess({
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-      deptNoStr: dept,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     }).then((res: any) => {
       if (res.code === 200) {
         const {
@@ -84,11 +83,20 @@ export default function DocumentHandling(props: any) {
       }
     });
   };
+
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
+    if (!isOpenDatePanel) {
       queryData();
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [isOpenDatePanel, deptNoStr]);
+
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData();
+    }
+  }, [refreshFlag]);
+
   const handleDetail = (item: any) => {
     setDocumentVisible(true);
     setCurrentCard(item.label);
@@ -101,16 +109,12 @@ export default function DocumentHandling(props: any) {
           setDocumentVisible={setDocumentVisible}
           currentCard={currentCard}
           dateRange={dateRange}
+          deptNoStr={deptNoStr}
         />
       ) : (
         ''
       )}
-      <BoxHeader
-        title="单据处理情况"
-        currentDept={currentDept}
-        setCurrentDept={setCurrentDept}
-        queryData={queryData}
-      />
+      <BoxHeader title="单据处理情况" />
       <div className={styles.documentHandlingContent}>
         {documentData.map((item, index) => {
           return (

@@ -18,7 +18,7 @@ const DEFAULT_PAGE = {
   pageSize: 10,
 };
 export default function DocumentModal(props: any) {
-  const { documentVisible, setDocumentVisible, dateRange, currentCard } = props;
+  const { documentVisible, setDocumentVisible, deptNoStr, dateRange, currentCard } = props;
   const [dataSource, setDataSource] = useState([]);
   const [loading, setLoading] = useState(false);
   const [totalNum, setTotalNum] = useState(0);
@@ -104,13 +104,13 @@ export default function DocumentModal(props: any) {
       key: 'action',
       width: '5%',
       render: (text: string, record: any, index: number) => {
-        const { delivery_no,transport_order_no } = record;
+        const { delivery_no, transport_order_no } = record;
         return (
           <div className={styles.actionWarp}>
             {delivery_no ? (
               <span
                 onClick={() => {
-                  handleGoTransDetail(delivery_no,transport_order_no);
+                  handleGoTransDetail(delivery_no, transport_order_no);
                 }}
               >
                 详情
@@ -123,7 +123,7 @@ export default function DocumentModal(props: any) {
       },
     },
   ];
-  const handleGoTransDetail = (deliveryNo: string,transportOrderNo:string) => {
+  const handleGoTransDetail = (deliveryNo: string, transportOrderNo: string) => {
     openNewRoute(
       `/#/logistics/coldTransportOrder/detail?deliveryNo=${deliveryNo}&transportOrderNo=${transportOrderNo}`,
     );
@@ -137,6 +137,8 @@ export default function DocumentModal(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       type: currentCard,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+
       ...page,
     }).then((res: any) => {
       console.log(res, 'dsdsds');
