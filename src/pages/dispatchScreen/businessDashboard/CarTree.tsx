@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-18 14:49:23
+ * @LastEditTime: 2024-07-19 15:10:31
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -116,17 +116,57 @@ export default function CarTree(props: any) {
     });
     return data;
   };
+  // 组织缓行、拥堵、严重拥堵数据
+  const getSpeedRouteData = (speedData: any, initSpeed: any, item: any, new_polyline: any) => {
+    let speedRoute = getSpeedData(speedData, new_polyline);
+    const newSpeenData = speedRoute.map((route, index) => {
+      // 找出speed中polyline_idx与route相同的索引
+      const polylineIndex = speedData[index];
+      const routeIndex = initSpeed.findIndex(
+        (it) => JSON.stringify(it.polyline_idx) === JSON.stringify(polylineIndex),
+      );
+      return {
+        speed: routeIndex > -1 ? initSpeed[routeIndex].speed : 0,
+        distance: routeIndex > -1 ? initSpeed[routeIndex].distance : 0,
+        data: route.map((it) => {
+          return {
+            coords: it, //[[经度，纬度],[经度，纬度]]
+            plateNumber: item.plate_number,
+            startPoint: item.loading_place,
+            endPoint: item.unloading_place,
+          };
+        }),
+      };
+    });
+    const maxValue = newSpeenData.reduce(
+      (max, current) => Math.max(max, current.distance),
+      -Infinity,
+    );
+    // 找出距离最长的那一段
+    const updatedArr = newSpeenData.map((item) => ({
+      ...item,
+      isMax: item.distance === maxValue,
+    }));
+    return updatedArr;
+  };
   const handleChangeMap = async (item: any) => {
-    // 查询车辆实时位置
-    if (!item.loading_place || !item.unloading_place) {
+    const { start_point_location, end_point_location, loading_place, unloading_place } = item;
+    // 优先看start_point_location 有就查 没有就用startPoint
+    // 四个字段都为空 不能查
+    // 起点里面都为空 或者终点都为空 不能查
+    if ((!start_point_location && !loading_place) || (!end_point_location && !unloading_place)) {
       message.error('起止地点不能为空');
       return;
     }
+    const startLocation = start_point_location ? JSON.parse(start_point_location) : null;
+    const endLocation = end_point_location ? JSON.parse(end_point_location) : null;
 
     let resData = await getWayBillMileageWeigh({
       transportOrderNo: item.transport_order_no,
       startPoint: item.loading_place,
       endPoint: item.unloading_place,
+      startPointLocation: startLocation ? `${startLocation.lat},${startLocation.lng}` : '',
+      endPointLocation: endLocation ? `${endLocation.lat},${endLocation.lng}` : '',
       plateNumber: item.plate_number,
       getSpeed: 1,
       // transportOrderNo: 'TBSLS2024053100000260YSD0198',
@@ -147,6 +187,7 @@ export default function CarTree(props: any) {
                 name: '车辆',
                 value: location ? [Number(location.lng), Number(location.lat)] : [],
                 ...rest,
+                naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
                 distance: 0,
                 duration: 0,
                 plateNumber: item.plate_number,
@@ -170,6 +211,8 @@ export default function CarTree(props: any) {
                   name: '车辆',
                   value: location ? [Number(location.lng), Number(location.lat)] : [],
                   ...rest,
+                  naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
+
                   distance,
                   duration,
                   plateNumber: item.plate_number,
@@ -206,6 +249,8 @@ export default function CarTree(props: any) {
           parkMins: 10,
           startPoint: item.loading_place,
           endPoint: item.unloading_place,
+          startPointLocation: startLocation ? `${startLocation.lat},${startLocation.lng}` : '',
+          endPointLocation: endLocation ? `${endLocation.lat},${endLocation.lng}` : '',
           // 当前时间往前十分钟
           startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
           endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
@@ -234,6 +279,8 @@ export default function CarTree(props: any) {
                           ]
                         : [],
                       ...rest,
+                      naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
+
                       distance,
                       duration,
                       plateNumber: item.plate_number,
@@ -260,6 +307,7 @@ export default function CarTree(props: any) {
       //  调试数据
       // const speedData1 = [
       //   [0, 31],
+      // [29,50]
       //   [100, 301],
       // ]; //缓行
       // const speedData2 = [[1372, 1375]]; //拥堵
@@ -278,72 +326,89 @@ export default function CarTree(props: any) {
         .map((it) => it.polyline_idx);
 
       let speedRoute1 = getSpeedData(speedData1, new_polyline);
-      // 拥堵路段
-      const speedRouteList = speedRoute1.map((route, index) => {
-        // 找出speed中polyline_idx与route相同的索引
-        const polylineIndex = speedData1[index];
-        const routeIndex = speed.findIndex(
-          (it) => JSON.stringify(it.polyline_idx) === JSON.stringify(polylineIndex),
-        );
-        return {
-          name: `缓行路段${index + 1}`,
-          speed: routeIndex > -1 ? speed[routeIndex].speed : 0,
-          distance: routeIndex > -1 ? speed[routeIndex].distance : 0,
-          data: route.map((it) => {
-            return {
-              coords: it, //[[经度，纬度],[经度，纬度]]
-              plateNumber: item.plate_number,
-              startPoint: item.loading_place,
-              endPoint: item.unloading_place,
-            };
-          }),
-        };
-      });
+      // 缓行路段
+      const speedRouteList = getSpeedRouteData(speedData1, speed, item, new_polyline);
+      // const speedRouteList = speedRoute1.map((route, index) => {
+      //   // 找出speed中polyline_idx与route相同的索引
+      //   const polylineIndex = speedData1[index];
+      //   const routeIndex = speed.findIndex(
+      //     (it) => JSON.stringify(it.polyline_idx) === JSON.stringify(polylineIndex),
+      //   );
+      //   return {
+      //     name: `缓行路段${index + 1}`,
+      //     speed: routeIndex > -1 ? speed[routeIndex].speed : 0,
+      //     distance: routeIndex > -1 ? speed[routeIndex].distance : 0,
+      //     length:
+      //       Array.isArray(polylineIndex) && polylineIndex.length
+      //         ? polylineIndex[1] - polylineIndex[0]
+      //         : 0,
+      //     data: route.map((it) => {
+      //       return {
+      //         coords: it, //[[经度，纬度],[经度，纬度]]
+      //         plateNumber: item.plate_number,
+      //         startPoint: item.loading_place,
+      //         endPoint: item.unloading_place,
+      //       };
+      //     }),
+      //   };
+      // });
       let speedRoute2 = getSpeedData(speedData2, new_polyline);
       // 拥堵路段
-      const jamRouteList = speedRoute2.map((route, index) => {
-        // 找出speed中polyline_idx与route相同的索引
-        const polylineIndex = speedData2[index];
-        const routeIndex = speed.findIndex(
-          (it) => JSON.stringify(it.polyline_idx) === JSON.stringify(polylineIndex),
-        );
-        return {
-          name: `拥堵路段${index + 1}`,
-          speed: routeIndex > -1 ? speed[routeIndex].speed : 0,
-          distance: routeIndex > -1 ? speed[routeIndex].distance : 0,
-          data: route.map((it) => {
-            return {
-              coords: it, //[[经度，纬度],[经度，纬度]]
-              plateNumber: item.plate_number,
-              startPoint: item.loading_place,
-              endPoint: item.unloading_place,
-            };
-          }),
-        };
-      });
+      const jamRouteList = getSpeedRouteData(speedData2, speed, item, new_polyline);
+      // const jamRouteList = speedRoute2.map((route, index) => {
+      //   // 找出speed中polyline_idx与route相同的索引
+      //   const polylineIndex = speedData2[index];
+
+      //   const routeIndex = speed.findIndex(
+      //     (it) => JSON.stringify(it.polyline_idx) === JSON.stringify(polylineIndex),
+      //   );
+      //   return {
+      //     name: `拥堵路段${index + 1}`,
+      //     speed: routeIndex > -1 ? speed[routeIndex].speed : 0,
+      //     distance: routeIndex > -1 ? speed[routeIndex].distance : 0,
+      //     length:
+      //       Array.isArray(polylineIndex) && polylineIndex.length
+      //         ? polylineIndex[1] - polylineIndex[0]
+      //         : 0,
+      //     data: route.map((it) => {
+      //       return {
+      //         coords: it, //[[经度，纬度],[经度，纬度]]
+      //         plateNumber: item.plate_number,
+      //         startPoint: item.loading_place,
+      //         endPoint: item.unloading_place,
+      //       };
+      //     }),
+      //   };
+      // });
 
       let speedRoute4 = getSpeedData(speedData4, new_polyline);
       // 拥堵路段
-      const severeJamRouteList = speedRoute4.map((route, index) => {
-        // 找出speed中polyline_idx与route相同的索引
-        const polylineIndex = speedData4[index];
-        const routeIndex = speed.findIndex(
-          (it) => JSON.stringify(it.polyline_idx) === JSON.stringify(polylineIndex),
-        );
-        return {
-          name: `严重拥堵路段${index + 1}`,
-          speed: routeIndex > -1 ? speed[routeIndex].speed : 0,
-          distance: routeIndex > -1 ? speed[routeIndex].distance : 0,
-          data: route.map((it) => {
-            return {
-              coords: it, //[[经度，纬度],[经度，纬度]]
-              plateNumber: item.plate_number,
-              startPoint: item.loading_place,
-              endPoint: item.unloading_place,
-            };
-          }),
-        };
-      });
+      const severeJamRouteList = getSpeedRouteData(speedData4, speed, item, new_polyline);
+      // const severeJamRouteList = speedRoute4.map((route, index) => {
+      //   // 找出speed中polyline_idx与route相同的索引
+      //   const polylineIndex = speedData4[index];
+
+      //   const routeIndex = speed.findIndex(
+      //     (it) => JSON.stringify(it.polyline_idx) === JSON.stringify(polylineIndex),
+      //   );
+      //   return {
+      //     name: `严重拥堵路段${index + 1}`,
+      //     speed: routeIndex > -1 ? speed[routeIndex].speed : 0,
+      //     distance: routeIndex > -1 ? speed[routeIndex].distance : 0,
+      //     length:
+      //       Array.isArray(polylineIndex) && polylineIndex.length
+      //         ? polylineIndex[1] - polylineIndex[0]
+      //         : 0,
+      //     data: route.map((it) => {
+      //       return {
+      //         coords: it, //[[经度，纬度],[经度，纬度]]
+      //         plateNumber: item.plate_number,
+      //         startPoint: item.loading_place,
+      //         endPoint: item.unloading_place,
+      //       };
+      //     }),
+      //   };
+      // });
 
       let pl = [];
 
@@ -364,6 +429,9 @@ export default function CarTree(props: any) {
           plateNumber: item.plate_number,
           startPoint: item.loading_place,
           endPoint: item.unloading_place,
+          loadingFarm: item.loading_farm,
+          unloadingFarm: item.unloading_farm,
+          naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
         };
       });
       let routeDataArr = [];
@@ -378,6 +446,9 @@ export default function CarTree(props: any) {
           plateNumber: item.plate_number,
           startPoint: item.loading_place,
           endPoint: item.unloading_place,
+          loadingFarm: item.loading_farm,
+          unloadingFarm: item.unloading_farm,
+          naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
         };
       });
 

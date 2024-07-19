@@ -3,7 +3,7 @@
  * @Description: 大区汇总
  * @Autor: zsf
  * @Date: 2024-05-07 08:56:04
- * @LastEditTime: 2024-07-10 14:29:54
+ * @LastEditTime: 2024-07-18 15:17:35
  */
 import React, { useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -110,7 +110,6 @@ const defaultMap = {
 };
 export default function RegionSum(props: any) {
   const { activeTab, dataList } = props;
-  const [currentDept, setCurrentDept] = useState(''); //当前选中的大区
   const [dataListFeed, setDataListFeed] = useState([]); //显示列表-饲料
   const [dataListPig, setDataListPig] = useState([]); //显示列表-生猪
   const [dataListFood, setDataListFood] = useState([]); //显示列表-食品
@@ -140,33 +139,10 @@ export default function RegionSum(props: any) {
     pig: dataListPig,
     food: dataListFood,
   };
-  const queryData = (deptName: string) => {
-    const dataListMap = {
-      feed: setDataListFeed,
-      pig: setDataListPig,
-      food: setDataListFood,
-    };
-
-    if (dataList && dataList.length) {
-      const data = dataList.filter((item) => item.name === deptName);
-      const newData = defaultMap[activeTab].map((item) => {
-        const current = data.find((it) => it.cardName === item.label);
-        return {
-          ...item,
-          value: current?.value || 0,
-        };
-      });
-      dataListMap[activeTab](newData);
-    }
-  };
   return (
     <div className={styles.feedRight}>
       <BoxHeader
-        // title={`大区汇总(${currentDate}更新)`}
         title={`大区汇总`}
-        currentDept={currentDept}
-        setCurrentDept={setCurrentDept}
-        queryData={queryData}
       />
       <div className={styles.rightWarp}>
         {dataListMap[activeTab].map((item: any) => {

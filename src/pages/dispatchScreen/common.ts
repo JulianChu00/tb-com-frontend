@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-07-18 09:17:38
+ * @LastEditTime: 2024-07-18 16:46:17
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -12,10 +12,10 @@ import china from './China.json';
 import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
 import moment from 'moment';
-import { formatNumber, money2Thousandth } from '@/utils/utils';
+import { formatNumber, money2Thousandth, openNewRoute } from '@/utils/utils';
 
 // 设置点击事件节流时间
-export const throttleTime=1000
+export const throttleTime = 1000;
 // 车辆过滤类型
 export const mapLegendMap = [
   {
@@ -273,7 +273,8 @@ export function vehicleTooltip(params: any) {
 // 鼠标经过地图上的轨迹tooltip
 export function trackTooltip(params: any) {
   const { data } = params;
-  const { naviagtionMileage, settleMileage, weight, deliveryDate } = data;
+  const { naviagtionMileage, settleMileage, weight, deliveryDate, goodsList, transportOrderNo } =
+    data;
   const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
   const startPoint = _.get(params, 'data.startPoint', '');
   const endPoint = _.get(params, 'data.endPoint', ' ');
@@ -282,6 +283,17 @@ export function trackTooltip(params: any) {
   const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
+
+  const tooltipPreview = () => {
+    if (orderTypeDesc === '食品') {
+      openNewRoute(`/#/logistics/coldTransportOrder/list?salesOrderNo=${transportOrderNo}`);
+    } else {
+      openNewRoute(
+        `/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportOrderNo}&from=transportOrder`,
+      );
+    }
+  };
+  window.tooltipPreview = tooltipPreview;
 
   const pointData = [endPoint];
   let pointHtmlString = pointData
@@ -292,6 +304,19 @@ export function trackTooltip(params: any) {
   </div>`;
     })
     .join('');
+  const viewString = `<div style="color:#4AB5FF;font-size:14px;cursor: pointer;" onclick="tooltipPreview()">
+    查看详情：>
+    </div>`;
+
+  let goodsString =
+    Array.isArray(goodsList) && goodsList.length > 0
+      ? goodsList
+          .map((it) => {
+            return `<span>【${it.goodsType}】/${it.weight}kg</span>`;
+          })
+          .join('')
+      : '';
+
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/chel.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
   tipHtml =
@@ -334,16 +359,11 @@ export function trackTooltip(params: any) {
     new_settleMileage +
     '</span>' +
     '</div>' +
-    '<div style="color:#fff;font-size:14px;">' +
+    '<div style="color:#fff;font-size:14px;white-space: break-spaces;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '货物/重量：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
-    orderTypeDesc +
-    '/' +
-    new_weight +
-    '吨' +
-    '</span>' +
+    goodsString +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
@@ -353,6 +373,7 @@ export function trackTooltip(params: any) {
     new_deliveryDate +
     '</span>' +
     '</div>' +
+    viewString +
     '</div>' +
     '</div>' +
     '</div>';

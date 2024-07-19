@@ -43,7 +43,7 @@ const DATA_TYPE = {
   radioY: 0,
 };
 export default function Index(props: any) {
-  const { activeTab, dateRange, setSubActiveTab, isOpenDatePanel, refreshFlag } = props;
+  const { activeTab, dateRange, setSubActiveTab, isOpenDatePanel, refreshFlag, deptNoStr } = props;
   const [foodRouteList, setFoodRouteList] = useState([]);
   const [foodRouteLoading, setFoodRouteLoading] = useState(true);
   // 运费总金额
@@ -63,14 +63,22 @@ export default function Index(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       bizType: typeList.find((item) => item.value === activeTab)?.label,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     return params;
   };
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
+    if (!isOpenDatePanel) {
       queryFoodRouteRanking();
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [isOpenDatePanel, deptNoStr]);
+
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryFoodRouteRanking();
+    }
+  }, [refreshFlag]);
 
   // 常跑路线
   const queryFoodRouteRanking = () => {
@@ -215,17 +223,20 @@ export default function Index(props: any) {
           dateRange={dateRange}
           isOpenDatePanel={isOpenDatePanel}
           refreshFlag={refreshFlag}
+          deptNoStr={deptNoStr}
         />
       </div>
       <DocumentHandling
         dateRange={dateRange}
         isOpenDatePanel={isOpenDatePanel}
         refreshFlag={refreshFlag}
+        deptNoStr={deptNoStr}
       />
       <AgingTracking
         dateRange={dateRange}
         isOpenDatePanel={isOpenDatePanel}
         refreshFlag={refreshFlag}
+        deptNoStr={deptNoStr}
       />
     </div>
   );
