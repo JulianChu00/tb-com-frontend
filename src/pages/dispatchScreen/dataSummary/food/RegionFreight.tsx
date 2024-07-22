@@ -116,7 +116,7 @@ export default function RegionFreight(props: any) {
       ],
       yAxis: [
         {
-          name: '配送吨均运费',
+          name: '(配送吨均运费)',
           nameTextStyle: {
             color: 'rgba(255,255,255,0.8)',
           },
@@ -135,8 +135,7 @@ export default function RegionFreight(props: any) {
           },
         },
         {
-          name: '装载率',
-
+          name: '(装载率)',
           nameTextStyle: {
             color: 'rgba(255,255,255,0.8)',
           },

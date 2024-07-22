@@ -209,9 +209,10 @@ function AmapCharts(props: any) {
   };
   // 猪场渲染
   const showPigFactroy = () => {
-    let defaultData = pigFactory;
+    const filterData = pigFactory.filter((item) => !item.count);
+    let defaultData = filterData;
     if (AMapParams.name) {
-      defaultData = pigFactory.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
+      defaultData = filterData.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
     }
     return defaultData;
   };
@@ -223,6 +224,7 @@ function AmapCharts(props: any) {
     if (AMapParams.name) {
       defaultData = filterData.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
     }
+
     return defaultData;
   };
   // 客户渲染
@@ -584,6 +586,10 @@ function AmapCharts(props: any) {
     });
   };
   const initMap = () => {
+    if (!chartInstance.current) {
+      chartInstance.current = echarts.init(amapChartRef.current);
+    }
+
     // 饲料车
     const feedCarList = carList.filter((item) => item.order_type === '饲料');
     // 猪只车
@@ -665,7 +671,6 @@ function AmapCharts(props: any) {
             };
           })
         : [];
-    chartInstance.current = echarts.init(amapChartRef.current);
     option = {
       backgroundColor: 'transparent',
       tooltip: {
@@ -680,7 +685,6 @@ function AmapCharts(props: any) {
           color: '#fff',
         },
         className: 'tooltipWarp',
-
         formatter: function (params) {
           setFormatterToolTip(params);
         },
@@ -695,24 +699,6 @@ function AmapCharts(props: any) {
       },
       animation: true,
       series: [
-        // {
-        //   name: 'zhuchang',
-        //   type: 'scatter', //猪场
-        //   coordinateSystem: 'amap',
-        //   symbolSize: 6,
-        //   hoverAnimation: true,
-        //   zlevel: 1,
-        //   itemStyle: {
-        //     color: '#00ffbf',
-        //     opacity: 1, // 设置透明度为1（不透明）
-        //     borderColor: 'rgba(0 ,255 ,191,0.3)',
-        //     borderWidth: 4,
-        //   },
-        //   label: {
-        //     show: false,
-        //   },
-        //   data: showPigFactroy(),
-        // },
         {
           name: 'siliaochang',
           type: 'scatter', //饲料厂

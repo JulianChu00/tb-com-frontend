@@ -86,7 +86,10 @@ export default function Index(props: any) {
     setFoodRouteLoading(true);
     getFoodRouteRanking(params).then((res: any) => {
       if (res.code === 200) {
-        setFoodRouteList(res.data);
+      
+        // 截取前20条
+        const new_list = _.slice(res.data, 0, 20);
+        setFoodRouteList(new_list);
         setFoodRouteLoading(false);
       } else {
         setFoodRouteList([]);

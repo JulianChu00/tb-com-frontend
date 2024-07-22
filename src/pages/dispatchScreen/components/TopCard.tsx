@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-25 18:21:53
- * @LastEditTime: 2024-07-12 11:14:56
+ * @LastEditTime: 2024-07-22 11:09:59
  */
 import React from 'react';
 import styles from './topCard.less';
@@ -28,9 +28,12 @@ export default function TopCard(props: any) {
         },
         styles.contentTopCard,
       )}
+      id='topCard'
     >
       {toolTip ? (
-        <Tooltip title={toolTip}>
+        <Tooltip title={toolTip} 
+        getPopupContainer={() => document.getElementById('topCard')} //不然全屏模式下打不开
+        >
           <CustomIcon type="icon-a-lujing2" className={styles.remarkIcon} />
         </Tooltip>
       ) : (

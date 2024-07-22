@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-18 11:13:30
+ * @LastEditTime: 2024-07-22 10:45:26
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -225,12 +225,15 @@ export default function Index() {
             );
           })}
         </div>
-        <div
+        {
+          activeTab==='food'?'': <div
           className={styles.fullScreenIcon}
           onClick={isFullscreen ? handleExitFullscreen : handleFullscreen}
         >
           {isFullscreen ? '' : <FullscreenOutlined />}
         </div>
+        }
+       
       </div>
       {['feed', 'pig'].includes(activeTab) ? (
         <FeedIndex

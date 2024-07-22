@@ -3,7 +3,7 @@
  * @Description:车辆运行情况
  * @Autor: zsf
  * @Date: 2024-04-19 10:46:08
- * @LastEditTime: 2024-07-18 11:11:18
+ * @LastEditTime: 2024-07-22 10:56:36
  */
 import React, { useEffect, useRef, useState } from 'react';
 import * as echarts from 'echarts';
@@ -107,6 +107,7 @@ export default function VehicleOperationBarchart(props: any) {
     });
   };
   const initCharts = (yAxisData: any, dataList: any) => {
+    if (!VehicleOperationBarchartRef.current) return;
     chartInstance.current = echarts.init(VehicleOperationBarchartRef.current);
 
     const option = {
