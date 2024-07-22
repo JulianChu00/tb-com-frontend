@@ -27,6 +27,8 @@ export default function CarToolTipBox(props: any) {
     temp1,
     temp2,
     temp3,
+    goodsList
+
   } = carTooltipData;
   const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const new_mileage = mileage ? Number(mileage).toFixed(2) : '暂无';
@@ -177,8 +179,16 @@ export default function CarToolTipBox(props: any) {
 
           <div>
             <i></i>
-            <span>货物总重(吨)：</span>
-            <span className={styles.listValue}>{new_weight}</span>
+            <span>货物/重量：</span>
+            <span className={styles.listValue}>
+              {
+                 Array.isArray(goodsList) && goodsList.length > 0
+                 ? goodsList
+                     .map((it) => {
+                       return <span>【{it.goodsType}】/{it.weight}kg</span>;
+                     }):''
+              }
+            </span>
           </div>
           <div>
             <i></i>

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:32:28
- * @LastEditTime: 2024-06-18 10:10:52
+ * @LastEditTime: 2024-07-22 13:52:16
  */
 
 import { useEffect, useState, useRef } from 'react';
@@ -798,7 +798,7 @@ export function toHoursAndMinutes(totalMinutes) {
   if(!totalMinutes||totalMinutes==='0') return ''
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  return `${hours}小时${minutes > 0 ? ` ${minutes}分钟` : ''}`;
+  return `${hours}小时${minutes > 0 ? `${minutes}分钟` : ''}`;
 }
 /**
  * @description:当前用户角色是否包含特定角色
