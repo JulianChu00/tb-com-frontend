@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-22 15:39:31
+ * @LastEditTime: 2024-07-22 16:26:24
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -405,6 +405,14 @@ function MapCharts(props: any) {
   };
   const setAbnormalCarPoint = (dataList: any) => {
     const { features } = province;
+    const propertiesName = features.map((it) => it.properties.name);
+    // 用一维数组过滤dataList
+    const newDataList = isChinaMap
+      ? dataList
+      : dataList.filter((item) => {
+          const province = item.province;
+          return propertiesName.includes(province);
+        });
     const carSeriesIndex = option.series.findIndex((it) => it.name === 'cheliang');
     let new_option = [];
     if (carSeriesIndex > -1) {
@@ -414,34 +422,7 @@ function MapCharts(props: any) {
           if (item.name === 'cheliang') {
             return {
               ...item,
-              data: dataList.map((item) => {
-                // 当isChinaMap为false时候需要判断item中的pro是不是在province
-                // let isLabel = true;
-                // if (!isChinaMap) {
-                //   const shengfen = item.shengfen;
-                //   const shengfenIndex = features.findIndex(
-                //     (it: any) => it.properties.name === shengfen,
-                //   );
-                //   isLabel = shengfenIndex > -1 ? true : false;
-                // }
-                return {
-                  ...item,
-                  label: {
-                    // show: isChinaMap ? true : isLabel,
-                    show:true,
-                    color: '#fff',
-                    fontSize: 14,
-                    borderWidth: 0,
-                    backgroundColor: 'rgba(0, 25, 52, 0.8)',
-                    borderRadius: 2,
-                    padding: [4, 5],
-                    offset: [45, 0],
-                    formatter: (params: any) => {
-                      return params.name;
-                    },
-                  },
-                };
-              }),
+              data: newDataList,
             };
           } else {
             return item;
@@ -460,31 +441,26 @@ function MapCharts(props: any) {
             symbolSize: 6,
             hoverAnimation: true,
             zlevel: 51, //高于plateNumberCircle
+            label: {
+              show: true,
+              color: '#fff',
+              fontSize: 14,
+              borderWidth: 0,
+              backgroundColor: 'rgba(0, 25, 52, 0.8)',
+              borderRadius: 2,
+              padding: [4, 5],
+              offset: [45, 0],
+              formatter: (params: any) => {
+                return params.name;
+              },
+            },
             itemStyle: {
               color: '#FF6B6B',
               opacity: 1, // 设置透明度为1（不透明）
               borderColor: 'rgba(255, 107, 107, 0.3)',
               borderWidth: 4,
             },
-
-            data: dataList.map((item) => {
-              return {
-                ...item,
-                label: {
-                  show: true,
-                  color: '#fff',
-                  fontSize: 14,
-                  borderWidth: 0,
-                  backgroundColor: 'rgba(0, 25, 52, 0.8)',
-                  borderRadius: 2,
-                  padding: [4, 5],
-                  offset: [45, 0],
-                  formatter: (params: any) => {
-                    return params.name;
-                  },
-                },
-              };
-            }),
+            data: newDataList,
           },
         ],
       };

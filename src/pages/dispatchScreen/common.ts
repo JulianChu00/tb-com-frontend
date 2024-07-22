@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-07-18 16:46:17
+ * @LastEditTime: 2024-07-22 15:45:03
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -273,14 +273,14 @@ export function vehicleTooltip(params: any) {
 // 鼠标经过地图上的轨迹tooltip
 export function trackTooltip(params: any) {
   const { data } = params;
-  const { naviagtionMileage, settleMileage, weight, deliveryDate, goodsList, transportOrderNo } =
+  const { naviagtionMileage, gpsFullMileage, weight, deliveryDate, goodsList, transportOrderNo } =
     data;
   const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
   const startPoint = _.get(params, 'data.startPoint', '');
   const endPoint = _.get(params, 'data.endPoint', ' ');
   const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
-  const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
+  const new_settleMileage = gpsFullMileage ? Number(gpsFullMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
 
@@ -382,13 +382,13 @@ export function trackTooltip(params: any) {
 // 鼠标经过地图上的车辆
 export function carTooltip(params: any) {
   const { data } = params;
-  const { naviagtionMileage, settleMileage, weight, deliveryDate } = data;
+  const { naviagtionMileage, gpsFullMileage, weight, deliveryDate } = data;
   const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
   const startPoint = _.get(params, 'data.startPoint', '');
   const endPoint = _.get(params, 'data.endPoint', ' ');
   const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
-  const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
+  const new_settleMileage = gpsFullMileage ? Number(gpsFullMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
 
