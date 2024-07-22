@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-07-03 14:23:01
+ * @LastEditTime: 2024-07-17 13:26:02
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -67,7 +67,8 @@ export const getGpsAbnormalAlarmDetail = async (params: any) => {
 };
 // 数据监控平台接口--饲料厂点位
 export const getFeedFactoryList = async (params: any) => {
-  return await apiGet(`/logistics/feedFactory/allList`, params);
+  // return await apiGet(`/logistics/feedFactory/allList`, params);
+  return await apiGet(`/logistics/bigPlatform/allListAndCount`, params);
 };
 // 数据监控平台接口--饲料厂经过时车辆信息
 export const getWayBillByFeedFactory = async (params: any) => {
@@ -150,6 +151,59 @@ export const getFoodRouteRanking = async (params: any) => {
 export const getFoodCustomerReceiptRanking = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformDetail/getFoodCustomerReceiptRanking`, params);
 };
+// 食品-单据处理情况
+export const getFoodOrderProcess = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFoodOrderProcess`, params);
+};
+// 食品-月度发运数据-发车情况
+export const getFoodMonthTransportTotal = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFoodMonthTransportTotal`, params);
+};
+// 食品-月度发运数据-运费情况
+export const getFoodMonthFreightTotal = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFoodMonthFreightTotal`, params);
+};
+// 食品-月度各大区发运数据明细
+export const getFoodMonthDeptTransportDetail = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFoodMonthDeptTransportDetail`, params);
+};
+// 食品-月度各大区吨位运费和装载率
+export const getFoodMonthDeptFreightAndRadio = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFoodMonthDeptFreightAndRadio`, params);
+};
+// 食品-月度各大区运费数据
+export const getFoodMonthDeptFreight = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformPig/getFoodMonthDeptFreight`, params);
+};
+// 食品-工厂点位
+export const getFoodFactoryLocation = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getFoodFactoryLocation`, params);
+};
+// 食品-客户点位
+export const getFoodCustomerLocation = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getFoodCustomerLocation`, params);
+};
+// 食品-时效跟踪
+export const getFoodTimeTrackingAnalysis = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFoodTimeTrackingAnalysis`, params);
+};
+// 食品-单据处理详情
+export const getFoodOrderProcessDetail = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFoodOrderProcessDetail`, params);
+};
+// 食品-温度&设备告警
+export const getGpsAlarmFood = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getGpsAlarmFood`, params);
+};
+// 食品-工厂进出单据
+export const getWayBillFoodByFactory = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getWayBillFoodByFactory`, params);
+};
+// 食品-客户进出单据
+export const getWayBillFoodByCustomer = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatform/getWayBillFoodByCustomer`, params);
+};
+
 /**************猪只业务*****************/
 export const getGpsAlarm = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformPig/getGpsAlarm`, params);

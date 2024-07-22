@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-05 10:35:37
+ * @LastEditTime: 2024-07-12 10:37:58
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -30,7 +30,7 @@ export default function Index() {
   const [isShowMask, setIsShowMask] = useState(true); //是否展示遮罩层
   const [isShowLeft, setIsShowLeft] = useState(true); //是否显示左边
   const [isShowRight, setIsShowRight] = useState(true); //是否显示右边
-  const [isShowBottom, setIsShowBottom] = useState(true); //是否显示下边
+  const [isShowBottom, setIsShowBottom] = useState(false); //是否显示下边
   const [isAmapVisible, setIsAmapVisible] = useState(false); //是否展示amap
   const [refreshFlag, setRefreshFlag] = useState(0); //刷新时间戳标记
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择大区
@@ -42,7 +42,7 @@ export default function Index() {
   const [AMapParams, setAMapParams] = useState({
     ...mapParams,
   }); //amap所需参数 zoom   center
-  const isManager = true; //是否大区经理  角色判断首页展示
+  const isManager = true; //是否大区经理(跟数据大屏角色区分开)  角色判断首页展示
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
     // momentjs获取昨天
@@ -177,9 +177,7 @@ export default function Index() {
               getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
             />
           </div>
-          <div className={styles.leftRefreshIcon} onClick={handleRefresh}>
-            <ReloadOutlined />
-          </div>
+          <ReloadOutlined className={styles.leftRefreshIcon} onClick={handleRefresh} />
         </div>
         {/* 头部右边 */}
         <div className={styles.headerRightWarp}>

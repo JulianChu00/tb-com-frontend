@@ -8,8 +8,6 @@ export default function CarToolTipBox(props: any) {
   const { carToolXY, setCarToolXY, carTooltipData } = props;
   const {
     naviagtionMileage,
-    settleMileage,
-    weight,
     deliveryDate,
     plateNumber,
     startPoint,
@@ -23,13 +21,16 @@ export default function CarToolTipBox(props: any) {
     stopTime,
     standardMileage,
     mileage,
+    carTypeDesc,
+    temp1,
+    temp2,
+    temp3,
+    goodsList,
+    gpsFullMileage,
   } = carTooltipData;
   const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
-  const new_mileage = mileage ? Number(mileage).toFixed(2) : '暂无';
-  const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
-  const new_weight = weight ? weight.toFixed(2) : '暂无';
+  const new_settleMileage = gpsFullMileage ? Number(gpsFullMileage).toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY-MM-DD HH:mm') : '';
-
   const endPointList = [endPoint];
   //   生成一个长度为5的数组
   const onMouseLeave = () => {
@@ -122,8 +123,31 @@ export default function CarToolTipBox(props: any) {
           <div>
             <i></i>
             <span>类型：</span>
-            <span className={styles.listValue}>{orderTypeDesc}</span>
+            <span className={styles.listValue}>
+              {orderTypeDesc === '食品' ? carTypeDesc : orderTypeDesc}
+            </span>
           </div>
+          {orderTypeDesc === '食品' ? (
+            <>
+              <div>
+                <i></i>
+                <span>温度1：</span>
+                <span className={styles.listValue}>{temp1}</span>
+              </div>
+              <div>
+                <i></i>
+                <span>温度2：</span>
+                <span className={styles.listValue}>{temp2}</span>
+              </div>
+              <div>
+                <i></i>
+                <span>温度3：</span>
+                <span className={styles.listValue}>{temp3}</span>
+              </div>
+            </>
+          ) : (
+            ''
+          )}
           <div>
             <i></i>
             <span>导航里程(km)：</span>
@@ -133,9 +157,7 @@ export default function CarToolTipBox(props: any) {
             <i></i>
             <span>行驶里程(km)：</span>
             {/* 饲料取值new_mileage */}
-            <span className={styles.listValue}>
-              {orderTypeDesc === '饲料' ? new_mileage : new_settleMileage}
-            </span>
+            <span className={styles.listValue}>{new_settleMileage}</span>
           </div>
           {/* 饲料单据 */}
           {orderTypeDesc === '饲料' ? (
@@ -150,8 +172,18 @@ export default function CarToolTipBox(props: any) {
 
           <div>
             <i></i>
-            <span>货物总重(吨)：</span>
-            <span className={styles.listValue}>{new_weight}</span>
+            <span>货物/重量：</span>
+            <span className={styles.listValue}>
+              {Array.isArray(goodsList) && goodsList.length > 0
+                ? goodsList.map((it) => {
+                    return (
+                      <span>
+                        【{it.goodsType}】/{it.weight}kg
+                      </span>
+                    );
+                  })
+                : ''}
+            </span>
           </div>
           <div>
             <i></i>

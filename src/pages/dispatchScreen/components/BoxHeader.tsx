@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-07-10 10:10:56
+ * @LastEditTime: 2024-07-18 15:20:38
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -33,21 +33,8 @@ export default function BoxHeader(props: any) {
     // '路线/班次跟踪': (
     //   <RouteAction queryData={queryData} setSortType={setSortType} sortType={sortType} />
     // ),
-    承运商运力情况: (
-      <CarrierAction
-        currentDept={currentDept}
-        setCurrentDept={setCurrentDept}
-        queryData={queryData}
-      />
-    ),
-    [regionTitle]: (
-      <CarrierAction
-        currentDept={currentDept}
-        setCurrentDept={setCurrentDept}
-        queryData={queryData}
-        title={regionTitle}
-      />
-    ),
+
+
     车辆运行情况: <BoxCollapse title={title} onClose={onClose} />,
     // 实时运单数据: <BoxCollapse title={title} onClose={onClose} />,
     实时运单数据: <RealTime onClose={onClose} queryData={queryData} type="realtime" />,

@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState, useCallback } from 'react';
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
 import china from './China.json';
 import { history } from 'umi';
@@ -14,14 +14,19 @@ import {
   mapLegendMap,
   feedTooltip,
   getPlateNumberObj,
+  throttleTime,
 } from './common';
 import CarToolTipBox from './businessDashboard/CarToolTipBox';
 
-import { getWayBillByBreedingUnit, getWayBillByFeedFactory } from '@/services/Screen';
+import {
+  getWayBillByBreedingUnit,
+  getWayBillByFeedFactory,
+  getWayBillFoodByFactory,
+  getWayBillFoodByCustomer,
+} from '@/services/Screen';
 import moment from 'moment';
 import { connect } from 'dva';
 import _ from 'lodash';
-import AbnormalWarnModal from './components/AbnormalWarnModal';
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
 const Name_Space = 'globalDva';
 const ZOOM_LEVEL = 9;
@@ -47,6 +52,8 @@ function AmapCharts(props: any) {
     severeJamRouteList,
     stopPointData,
     handleClickAbnormalCar,
+    foodFactory,
+    foodCustomer,
   } = props;
   const [carToolXY, setCarToolXY] = useState({
     left: 0,
@@ -92,6 +99,65 @@ function AmapCharts(props: any) {
     stopPointData,
   ]);
   useEffect(() => {
+    setPigFactory();
+    // 清理函数，移除事件监听
+  }, [pigFactory]);
+  const setPigFactory = () => {
+    const zhuchangIndex = option.series.findIndex((item) => item.name === 'zhuchang');
+    const pigOfBillIndex = option.series.findIndex((item) => item.name === 'pigOfBill');
+    if (zhuchangIndex > -1) {
+      option.series[zhuchangIndex].data = showPigFactroy();
+      option.series[pigOfBillIndex].data = showPigFactroyOfBill();
+      chartInstance.current?.setOption(option);
+      chartInstance.current?.resize();
+    } else {
+      option.series.push(
+        {
+          name: 'zhuchang',
+          type: 'scatter', //猪场
+          coordinateSystem: 'amap',
+          symbolSize: 6,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#00ffbf',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(0 ,255 ,191,0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: showPigFactroy(),
+        },
+        {
+          name: 'pigOfBill', //有单据的猪场
+          type: 'effectScatter',
+          coordinateSystem: 'amap',
+          data: showPigFactroyOfBill(),
+          symbolSize: 10,
+          showEffectOn: 'render',
+          rippleEffect: {
+            brushType: 'stroke',
+          },
+          hoverAnimation: true,
+          label: {
+            show: false,
+          },
+          itemStyle: {
+            normal: {
+              color: '#00ffbf',
+              shadowBlur: 10,
+              shadowColor: 'rgba(0 ,255 ,191,0.3)',
+            },
+          },
+          zlevel: 3,
+        },
+      );
+    }
+  };
+  // 设置路线
+  useEffect(() => {
     // 监听echarts中amap层级缩放事件
     chartInstance.current?.on('amaproam', function (params) {
       var zoomLevel = chartInstance.current.getOption().amap[0].zoom;
@@ -108,16 +174,16 @@ function AmapCharts(props: any) {
   //地图中心点
   const showCenter = () => {
     let defaultCenter = [117.2461, 32.0361];
-    if (Array.isArray(amapRouteSeries) && amapRouteSeries.length) {
+    // 优先看车
+    if (Array.isArray(amapCarSeries) && amapCarSeries.length) {
+      defaultCenter = amapCarSeries[0].value;
+    } else if (Array.isArray(truckPlanData) && truckPlanData.length) {
       const centerPoint =
-        Array.isArray(amapRouteSeries) && amapRouteSeries.length
-          ? amapRouteSeries[Math.floor(amapRouteSeries.length / 2)]
+        Array.isArray(truckPlanData) && truckPlanData.length
+          ? truckPlanData[Math.floor(truckPlanData.length / 2)]
           : '';
       // 路线中心点
       defaultCenter = centerPoint ? centerPoint.coords[0] : [117.2461, 32.0361];
-    } else if (Array.isArray(amapCarSeries) && amapCarSeries.length) {
-      // 车辆位置
-      defaultCenter = amapCarSeries[0].value;
     } else if (AMapParams.name) {
       defaultCenter = AMapParams.center;
     }
@@ -125,17 +191,47 @@ function AmapCharts(props: any) {
   };
   // 饲料厂点渲染
   const showFeedFactroy = () => {
-    let defaultData = feedFactory;
+    const filterData = feedFactory.filter((item) => !item.orderCount);
+    let defaultData = filterData;
     if (AMapParams.name) {
-      defaultData = feedFactory.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
+      defaultData = filterData.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
+    }
+    return defaultData;
+  };
+  // 有单据的饲料厂
+  const showFeedFactroyOfBill = () => {
+    const filterData = feedFactory.filter((item) => item.orderCount);
+    let defaultData = filterData;
+    if (AMapParams.name) {
+      defaultData = filterData.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
     }
     return defaultData;
   };
   // 猪场渲染
   const showPigFactroy = () => {
-    let defaultData = pigFactory;
+    const filterData = pigFactory.filter((item) => !item.count);
+    let defaultData = filterData;
     if (AMapParams.name) {
-      defaultData = pigFactory.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
+      defaultData = filterData.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
+    }
+    return defaultData;
+  };
+  // 猪场渲染--有单据的
+  const showPigFactroyOfBill = () => {
+    const filterData = pigFactory.filter((item) => item.count);
+    let defaultData = filterData;
+
+    if (AMapParams.name) {
+      defaultData = filterData.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
+    }
+
+    return defaultData;
+  };
+  // 客户渲染
+  const showFoodCustomer = () => {
+    let defaultData = foodCustomer || [];
+    if (AMapParams.name && defaultData.length) {
+      defaultData = foodCustomer.filter((it: any) => it.province.indexOf(AMapParams.name) > -1);
     }
     return defaultData;
   };
@@ -160,10 +256,14 @@ function AmapCharts(props: any) {
   const setFormatterToolTip = (params) => {
     const { componentSubType, seriesName } = params;
     let tipHtml = '';
-    if (['siliaochang', 'plateNumber'].includes(seriesName)) {
+    if (
+      ['siliaochang', 'feedOfBill', 'plateNumber', 'foodFactory', 'foodCustomer'].includes(
+        seriesName,
+      )
+    ) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
     }
-    if (['zhuchang'].includes(seriesName)) {
+    if (['zhuchang', 'pigOfBill'].includes(seriesName)) {
       tipHtml = feedTooltip(params);
     }
     if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
@@ -204,7 +304,6 @@ function AmapCharts(props: any) {
     }
     var zoomLevel = chartInstance.current.getOption().amap[0].zoom;
     var center = chartInstance.current.getOption().amap[0].center;
-
     // 饲料车
     const feedCarList = dataList.filter((item) => item.order_type === '饲料');
     // 猪只车
@@ -353,7 +452,7 @@ function AmapCharts(props: any) {
     let startPoint = '';
     let startPointCoords = [];
     if (Array.isArray(truckPlanData) && truckPlanData.length) {
-      startPoint = truckPlanData[0].startPoint;
+      startPoint = truckPlanData[0].loadingFarm;
       startPointCoords = [
         {
           name: '起点',
@@ -361,7 +460,7 @@ function AmapCharts(props: any) {
         },
       ];
     } else if (Array.isArray(amapRouteSeries) && amapRouteSeries.length) {
-      startPoint = amapRouteSeries[0].startPoint;
+      startPoint = amapRouteSeries[0].loadingFarm;
       startPointCoords = [
         {
           name: '起点',
@@ -379,7 +478,7 @@ function AmapCharts(props: any) {
     let endPoint = '';
     let endPointCoords = [];
     if (Array.isArray(truckPlanData) && truckPlanData.length) {
-      endPoint = truckPlanData[0].endPoint;
+      endPoint = truckPlanData[0].unloadingFarm;
       endPointCoords = [
         {
           name: '起点',
@@ -387,7 +486,7 @@ function AmapCharts(props: any) {
         },
       ];
     } else if (Array.isArray(amapRouteSeries) && amapRouteSeries.length) {
-      endPoint = amapRouteSeries[0].endPoint;
+      endPoint = amapRouteSeries[0].unloadingFarm;
       endPointCoords = [
         {
           name: '起点',
@@ -400,7 +499,98 @@ function AmapCharts(props: any) {
       endPointCoords,
     };
   };
+  // 点击食品工厂 查询进出场数据
+  const handleFoodFactoryData = (factoryData: any) => {
+    const { factory } = factoryData;
+    getWayBillFoodByFactory({
+      startDate: moment(dateRange.current[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange.current[1]).format('YYYY-MM-DD'),
+
+      limitSize: 100,
+      factoryName: factory,
+    }).then((res: any) => {
+      if (res.code !== 200) return;
+      const { fromList, toList } = res.data;
+      // 过滤掉经纬度为Null或者0的数据
+      const fromLineData = getLineData(fromList);
+      const toLineData = getLineData(toList);
+      const seriesData = setLinesData(option, fromLineData, toLineData);
+      const new_option = {
+        ...option,
+        tooltip: {
+          ...option.tooltip,
+          formatter: function () {
+            let tipHtml = vehicleTooltip(res.data);
+            return tipHtml;
+          },
+        },
+        series: seriesData.map((item: any) => {
+          return {
+            ...item,
+            coordinateSystem: 'amap',
+          };
+        }),
+      };
+      option = new_option;
+      chartInstance.current?.setOption({
+        ...new_option,
+      });
+    });
+  };
+  // 点击食品客户 查询进出场数据
+  const handleFoodCustomerData = (factoryData: any) => {
+    const { customer_name, customer_code, delivery_location } = factoryData;
+    getWayBillFoodByCustomer({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      customerCode: customer_code,
+      customerName: customer_name,
+      // startDate: '2024-04-01',
+      // endDate: '2024-04-30',
+      // customerCode: '6000013491',
+      // customerName: '合肥森友食品有限公司',
+      limitSize: 100,
+    }).then((res: any) => {
+      if (res.code !== 200) return;
+      const { fromList, toList } = res.data;
+      // 过滤掉经纬度为Null或者0的数据
+      const fromLineData = getLineData(fromList);
+      const new_toList = toList.map((item: any) => {
+        return {
+          ...item,
+          unloading_location: delivery_location,
+        };
+      });
+      const toLineData = getLineData(new_toList);
+      const seriesData = setLinesData(option, fromLineData, toLineData);
+
+      const new_option = {
+        ...option,
+        tooltip: {
+          ...option.tooltip,
+          formatter: function () {
+            let tipHtml = vehicleTooltip(res.data);
+            return tipHtml;
+          },
+        },
+        series: seriesData.map((item: any) => {
+          return {
+            ...item,
+            coordinateSystem: 'amap',
+          };
+        }),
+      };
+      option = new_option;
+      chartInstance.current?.setOption({
+        ...new_option,
+      });
+    });
+  };
   const initMap = () => {
+    if (!chartInstance.current) {
+      chartInstance.current = echarts.init(amapChartRef.current);
+    }
+
     // 饲料车
     const feedCarList = carList.filter((item) => item.order_type === '饲料');
     // 猪只车
@@ -410,9 +600,14 @@ function AmapCharts(props: any) {
     // 缓行路段
     const congestionLineData =
       Array.isArray(speedRouteList) && speedRouteList.length
-        ? speedRouteList.map((item: any) => {
+        ? speedRouteList.map((item: any, index: number) => {
+            const distance = item.distance || 0; //米
+            // distance换算成公里
+            const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
+            const speed = item.speed || 0; //速度千米/时
+
             return {
-              name: '缓行路段',
+              name: `缓行路段${index}`,
               type: 'lines',
               coordinateSystem: 'amap',
               zlevel: 8,
@@ -477,7 +672,6 @@ function AmapCharts(props: any) {
             };
           })
         : [];
-    chartInstance.current = echarts.init(amapChartRef.current);
     option = {
       backgroundColor: 'transparent',
       tooltip: {
@@ -492,7 +686,6 @@ function AmapCharts(props: any) {
           color: '#fff',
         },
         className: 'tooltipWarp',
-
         formatter: function (params) {
           setFormatterToolTip(params);
         },
@@ -500,30 +693,13 @@ function AmapCharts(props: any) {
       //amap地图配置
       amap: {
         center: showCenter(),
-        mapStyle: 'amap://styles/macaron', //地图样式白色
+        // mapStyle: 'amap://styles/macaron', //地图样式白色
+        mapStyle: 'amap://styles/normal', //地图样式白色
         roam: true,
         zoom: orderTypeDesc === '食品' ? 8 : 10, //缩放
       },
       animation: true,
       series: [
-        {
-          name: 'zhuchang',
-          type: 'scatter', //猪场
-          coordinateSystem: 'amap',
-          symbolSize: 6,
-          hoverAnimation: true,
-          zlevel: 1,
-          itemStyle: {
-            color: '#00ffbf',
-            opacity: 1, // 设置透明度为1（不透明）
-            borderColor: 'rgba(0 ,255 ,191,0.3)',
-            borderWidth: 4,
-          },
-          label: {
-            show: false,
-          },
-          data: showPigFactroy(),
-        },
         {
           name: 'siliaochang',
           type: 'scatter', //饲料厂
@@ -541,6 +717,68 @@ function AmapCharts(props: any) {
             show: false,
           },
           data: showFeedFactroy(),
+        },
+        {
+          name: 'feedOfBill', //有单据的饲料厂
+          type: 'effectScatter',
+          coordinateSystem: 'amap',
+          data: showFeedFactroyOfBill(),
+          symbolSize: 10,
+          showEffectOn: 'render',
+          rippleEffect: {
+            brushType: 'stroke',
+          },
+          hoverAnimation: true,
+          label: {
+            show: false,
+          },
+          itemStyle: {
+            normal: {
+              color: '#FFCD00',
+              shadowBlur: 10,
+              shadowColor: 'rgba(255,205, 0,0.3)',
+            },
+          },
+          zlevel: 3,
+        },
+
+        {
+          name: 'foodFactory',
+          type: 'scatter', //饲料厂
+          coordinateSystem: 'amap',
+          symbol: `image://${IMAGE_PATH}/screen/foodFactory.png`, // 自定义散点样式
+          symbolSize: [30, 30], // 散点大小
+          hoverAnimation: true,
+          zlevel: 2,
+          itemStyle: {
+            color: '#FFCD00',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255,205, 0,0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: foodFactory,
+        },
+        {
+          name: 'foodCustomer',
+          type: 'scatter', //客户
+          coordinateSystem: 'amap',
+          symbol: `image://${IMAGE_PATH}/screen/customer.png`, // 自定义散点样式
+          symbolSize: [15, 15], // 散点大小
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#FFCD00',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255,205, 0,0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: showFoodCustomer(),
         },
         {
           name: 'cheliang',
@@ -611,7 +849,7 @@ function AmapCharts(props: any) {
           symbolSize: [30, 35], // 散点大小
           symbolOffset: [0, '-50%'],
           hoverAnimation: true,
-          zlevel: 9,
+          zlevel: 101,
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },
@@ -634,7 +872,7 @@ function AmapCharts(props: any) {
           symbolSize: [30, 35], // 散点大小
           symbolOffset: [0, '-50%'],
           hoverAnimation: true,
-          zlevel: 9,
+          zlevel: 101,
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },
@@ -654,7 +892,8 @@ function AmapCharts(props: any) {
           type: 'scatter', //猪场
           coordinateSystem: 'amap',
           symbol: `image://${IMAGE_PATH}/screen/cheliang.png`, // 自定义散点样式
-          symbolSize: [30, 30], // 散点大小
+          // symbol: `image://${IMAGE_PATH}/screen/aaa.gif`, // 自定义散点样式
+          symbolSize: [40, 40], // 散点大小
           hoverAnimation: true,
           zlevel: 100,
           itemStyle: {
@@ -663,23 +902,33 @@ function AmapCharts(props: any) {
             borderColor: '#003A6A',
             borderWidth: 4,
           },
-          label: {
-            show: true,
-            formatter: (params) => {
-              const distance = params.data.distance || 0; //米
-              const duration = params.data.duration || 0; //分钟
-              // 换算成公里
-              const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
-              return `距离终点${distanceInKilometers}公里，预计${duration}分钟`;
-            },
-            backgroundColor: '003A6A',
-            borderRadius: 2,
-            padding: [4, 5],
-            offset: [0, -28],
-            color: '#fff',
-            fontSize: 14,
-          },
-          data: amapCarSeries,
+          data:
+            Array.isArray(amapCarSeries) && amapCarSeries.length
+              ? amapCarSeries.map((item) => {
+                  const distance = item.distance || 0; //米
+                  const duration = item.duration || 0; //分钟
+                  const status = item.status || ''; //分钟
+                  return {
+                    ...item,
+                    value: item.value,
+                    label: {
+                      show: true,
+                      formatter: (params) => {
+                        if (status == '4' || !duration) return '';
+                        // 换算成公里
+                        const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
+                        return ` 距离终点${distanceInKilometers}公里\n预计${duration}分钟 `;
+                      },
+                      backgroundColor: '003A6A',
+                      borderRadius: 2,
+                      padding: distance ? [4, 5] : [0, 0],
+                      offset: [0, -35],
+                      color: '#fff',
+                      fontSize: 14,
+                    },
+                  };
+                })
+              : [],
         },
         {
           name: '导航路线',
@@ -769,34 +1018,36 @@ function AmapCharts(props: any) {
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },
-          label: {
-            show: true,
-            color: '#fff',
-            fontSize: 14,
-            backgroundColor: 'rgba(255, 0, 0, 0.66)',
-            borderRadius: 2,
-            padding: [3, 5],
-            offset: [0, -23],
-            formatter: (params: any) => {
-              const distance = params.data.distance || 0; //米
-              // distance换算成公里
-              const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
-              const speed = params.data.speed || 0; //速度千米/时
-              // 把speed从km/h换算成m/s
-              const speedInMetersPerMinute = (speed * 1000) / 60;
-              // 计算堵车时间单位是分钟 向上取整
-              const time =speedInMetersPerMinute? (distance / speedInMetersPerMinute).toFixed(2):0;
-
-              return `缓行 ${distanceInKilometers}公里,${time}分钟`;
-            },
-          },
           data: Array.isArray(speedRouteList)
             ? speedRouteList.map((item, index) => {
+                const distance = item.distance || 0; //米
+                // distance换算成公里
+                const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
+                const speed = item.speed || 0; //速度千米/时
                 return {
                   name: `堵车点${index}`,
                   value: item.data[0].coords[0],
-                  speed: item.speed,
-                  distance: item.distance,
+                  speed: speed,
+                  distance: distance,
+                  label: {
+                    show: item.isMax ? true : false,
+                    color: '#fff',
+                    fontSize: 14,
+                    backgroundColor: 'rgba(255,115, 0,0.66)',
+                    borderRadius: 2,
+                    padding: [3, 5],
+                    offset: [0, -23],
+                    formatter: (params: any) => {
+                      // 把speed从km/h换算成m/s
+                      const speedInMetersPerMinute = (speed * 1000) / 60;
+                      // 计算堵车时间单位是分钟 向上取整
+                      const time = speedInMetersPerMinute
+                        ? (distance / speedInMetersPerMinute).toFixed(2)
+                        : 0;
+
+                      return `缓行 ${distanceInKilometers}公里\n${time}分钟`;
+                    },
+                  },
                 };
               })
             : [],
@@ -810,34 +1061,36 @@ function AmapCharts(props: any) {
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },
-          label: {
-            show: true,
-            color: '#fff',
-            fontSize: 14,
-            backgroundColor: 'rgba(255, 0, 0, 0.66)',
-            borderRadius: 2,
-            padding: [3, 5],
-            offset: [0, -23],
-            formatter: (params: any) => {
-              const distance = params.data.distance || 0; //米
-              // distance换算成公里
-              const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
-              const speed = params.data.speed || 0; //速度千米/时
-              // 把speed从km/h换算成m/s
-              const speedInMetersPerMinute = (speed * 1000) / 60;
-              // 计算堵车时间单位是分钟 向上取整
-              const time = speedInMetersPerMinute?(distance / speedInMetersPerMinute).toFixed(2):0;
 
-              return `堵 ${distanceInKilometers}公里,${time}分钟`;
-            },
-          },
-          data: Array.isArray(jamLineData)
-            ? jamLineData.map((item, index) => {
+          data: Array.isArray(jamRouteList)
+            ? jamRouteList.map((item, index) => {
                 return {
                   name: `堵车点${index}`,
                   value: item.data[0].coords[0],
                   speed: item.speed,
                   distance: item.distance,
+                  label: {
+                    show: item.isMax ? true : false,
+                    color: '#fff',
+                    fontSize: 14,
+                    backgroundColor: 'rgba(255, 0, 0, 0.66)',
+                    borderRadius: 2,
+                    padding: [3, 5],
+                    offset: [0, -23],
+                    formatter: (params: any) => {
+                      const distance = params.data.distance || 0; //米
+                      // distance换算成公里
+                      const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
+                      const speed = params.data.speed || 0; //速度千米/时
+                      // 把speed从km/h换算成m/s
+                      const speedInMetersPerMinute = (speed * 1000) / 60;
+                      // 计算堵车时间单位是分钟 向上取整
+                      const time = speedInMetersPerMinute
+                        ? (distance / speedInMetersPerMinute).toFixed(2)
+                        : 0;
+                      return `堵 ${distanceInKilometers}公里\n${time}分钟`;
+                    },
+                  },
                 };
               })
             : [],
@@ -851,27 +1104,7 @@ function AmapCharts(props: any) {
           itemStyle: {
             opacity: 1, // 设置透明度为1（不透明）
           },
-          label: {
-            show: true,
-            color: '#fff',
-            fontSize: 14,
-            backgroundColor: 'rgba(255, 0, 0, 0.66)',
-            borderRadius: 2,
-            padding: [3, 5],
-            offset: [0, -23],
-            formatter: (params: any) => {
-              const distance = params.data.distance || 0; //米
-              // distance换算成公里
-              const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
-              const speed = params.data.speed || 0; //速度千米/时
-              // 把speed从km/h换算成m/s
-              const speedInMetersPerMinute = (speed * 1000) / 60;
-              // 计算堵车时间单位是分钟 向上取整
-              const time =speedInMetersPerMinute? (distance / speedInMetersPerMinute).toFixed(2):0;
 
-              return `堵 ${distanceInKilometers}公里,${time}分钟`;
-            },
-          },
           data: Array.isArray(severeJamRouteList)
             ? severeJamRouteList.map((item, index) => {
                 return {
@@ -879,6 +1112,30 @@ function AmapCharts(props: any) {
                   value: item.data[0].coords[0],
                   speed: item.speed,
                   distance: item.distance,
+                  label: {
+                    show: item.isMax ? true : false,
+                    color: '#fff',
+                    fontSize: 14,
+                    backgroundColor: 'rgba(120 ,1 ,1 ,0.66)',
+                    borderRadius: 2,
+                    padding: [3, 5],
+                    offset: [0, -23],
+                    formatter: (params: any) => {
+                      const distance = params.data.distance || 0; //米
+                      // distance换算成公里
+                      const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
+
+                      const speed = params.data.speed || 0; //速度千米/时
+                      // 把speed从km/h换算成m/s
+                      const speedInMetersPerMinute = (speed * 1000) / 60;
+                      // 计算堵车时间单位是分钟 向上取整
+                      const time = speedInMetersPerMinute
+                        ? (distance / speedInMetersPerMinute).toFixed(2)
+                        : 0;
+
+                      return `堵 ${distanceInKilometers}公里\n${time}分钟`;
+                    },
+                  },
                 };
               })
             : [],
@@ -902,7 +1159,6 @@ function AmapCharts(props: any) {
         },
       });
     }
-    console.log(option, 'option');
     chartInstance?.current?.setOption(option);
     chartInstance.current.resize();
     chartInstance.current.on('click', (params) => {
@@ -928,33 +1184,24 @@ function AmapCharts(props: any) {
         });
         setCarTooltipData(params.data);
       }
-      if (['siliaochang', 'zhuchang'].includes(params.seriesName)) {
-        const formUrl =
-          params.seriesName === 'siliaochang' ? getWayBillByFeedFactory : getWayBillByBreedingUnit;
-        let queryParams =
-          params.seriesName === 'siliaochang'
-            ? {
-                startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-                endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-                limitSize: 100,
-                factoryName: params.name,
-                // startDate: '2024-04-01',
-                // endDate: '2024-04-30',
-                // limitSize: 100,
-                // factoryName: '蚌埠天邦饲料科技有限公司',
-              }
-            : {
-                startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-                endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
-                limitSize: 100,
-                breedingUnit: params.name,
-                breedingUnitCode: params.data.code,
-                // startDate: '2024-04-01',
-                // endDate: '2024-05-30',
-                // limitSize: 100,
-                // breedingUnit: '公桥育肥场',
-                // breedingUnitCode: '2021122304',
-              };
+      if (['siliaochang', 'zhuchang', 'pigOfBill', 'feedOfBill'].includes(params.seriesName)) {
+        const formUrl = ['siliaochang', 'feedOfBill'].includes(params.seriesName)
+          ? getWayBillByFeedFactory
+          : getWayBillByBreedingUnit;
+        let queryParams = ['siliaochang', 'feedOfBill'].includes(params.seriesName)
+          ? {
+              startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+              endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+              limitSize: 100,
+              factoryName: params.name,
+            }
+          : {
+              startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+              endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+              limitSize: 100,
+              breedingUnit: params.name,
+              breedingUnitCode: params.data.code,
+            };
         formUrl({ ...queryParams }).then((res: any) => {
           const { fromList, toList } = res.data;
           const fromLineData = getLineData(fromList);
@@ -982,6 +1229,12 @@ function AmapCharts(props: any) {
           });
         });
       }
+      if (params.seriesName === 'foodFactory') {
+        handleFoodFactoryData(params.data, params.value);
+      }
+      if (params.seriesName === 'foodCustomer') {
+        handleFoodCustomerData(params.data);
+      }
     });
 
     chartInstance.current.on('mouseover', () => {
@@ -1000,10 +1253,10 @@ function AmapCharts(props: any) {
           formatter: function (params) {
             const { componentSubType, seriesName } = params;
             let tipHtml = '';
-            if (seriesName === 'siliaochang') {
+            if (['feedOfBill', 'siliaochang'].includes(seriesName)) {
               tipHtml = `<div style="padding:5px">${params.name}</div>`;
             }
-            if (['zhuchang'].includes(seriesName)) {
+            if (['zhuchang', 'pigOfBill'].includes(seriesName)) {
               tipHtml = feedTooltip(params);
             }
             if (componentSubType === 'scatter' && seriesName === '车辆实时点') {
@@ -1065,26 +1318,40 @@ function AmapCharts(props: any) {
     }
   };
   // 控制是否显示车牌号
-  const handleSetPlate = (data: boolean) => {
-    const plateNumberPigIndex = option.series.findIndex((item) => item.name === 'plateNumberPig');
-    const plateNumberFeedIndex = option.series.findIndex((item) => item.name === 'plateNumberFeed');
-    const plateNumberColdIndex = option.series.findIndex((item) => item.name === 'plateNumberCold');
-    const plateNumberndex = option.series.findIndex((item) => item.name === 'plateNumber');
-    if (data) {
-      option.series[plateNumberPigIndex].label.show = true;
-      option.series[plateNumberFeedIndex].label.show = true;
-      option.series[plateNumberColdIndex].label.show = true;
-      option.series[plateNumberndex].label.show = true;
-    } else {
-      option.series[plateNumberPigIndex].label.show = false;
-      option.series[plateNumberFeedIndex].label.show = false;
-      option.series[plateNumberColdIndex].label.show = false;
-      option.series[plateNumberndex].label.show = false;
-    }
-    chartInstance?.current?.setOption(option);
-    chartInstance?.current?.resize();
-    setIsShowPlateNumber(data);
+  const handleSetPlate = (e: any, data: boolean) => {
+    throttledClickHandler(e, !isShowPlateNumber);
   };
+  const throttledClickHandler = useCallback(
+    _.throttle((e, val) => {
+      const plateNumberPigIndex = option.series.findIndex((item) => item.name === 'plateNumberPig');
+      const plateNumberFeedIndex = option.series.findIndex(
+        (item) => item.name === 'plateNumberFeed',
+      );
+      const plateNumberColdIndex = option.series.findIndex(
+        (item) => item.name === 'plateNumberCold',
+      );
+      const plateNumberndex = option.series.findIndex((item) => item.name === 'plateNumber');
+      if (val) {
+        option.series[plateNumberPigIndex].label.show = true;
+        option.series[plateNumberFeedIndex].label.show = true;
+        option.series[plateNumberColdIndex].label.show = true;
+        if (plateNumberndex > -1) {
+          option.series[plateNumberndex].label.show = true;
+        }
+      } else {
+        option.series[plateNumberPigIndex].label.show = false;
+        option.series[plateNumberFeedIndex].label.show = false;
+        option.series[plateNumberColdIndex].label.show = false;
+        if (plateNumberndex > -1) {
+          option.series[plateNumberndex].label.show = false;
+        }
+      }
+      chartInstance?.current?.setOption(option);
+      chartInstance?.current?.resize();
+      setIsShowPlateNumber(val);
+    }, throttleTime), // 设置节流时间为1000毫秒
+    [], // 依赖数组为空，因为这里不需要响应任何React状态或属性的变化
+  );
   return (
     <div className={styles.AmapChartsWarp}>
       {carToolXY.left ? (
@@ -1098,9 +1365,7 @@ function AmapCharts(props: any) {
       )}
       <data
         className={isBusinessPage ? styles.plateNumberWarp : styles.plateNumberWarpCopy}
-        onClick={() => {
-          handleSetPlate(!isShowPlateNumber);
-        }}
+        onClick={handleSetPlate}
       >
         {isShowPlateNumber ? '隐藏车牌' : '显示车牌'}
       </data>

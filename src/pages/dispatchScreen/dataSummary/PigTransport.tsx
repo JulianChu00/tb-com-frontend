@@ -72,6 +72,7 @@ export default function PigTransport(props: any) {
         setLoading(false);
       } else {
         setDataSource([]);
+        message.error(res.msg || '查询运输明细失败');
         setLoading(false);
       }
     });

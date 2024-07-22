@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-07-11 16:29:41
+ * @LastEditTime: 2024-07-17 14:40:38
  */
 import React, { useState } from 'react';
 import styles from './dataSummary.less';
@@ -20,33 +20,39 @@ import TableGroup from './TableGroup';
 import FeedTransport from './FeedTransport';
 import { history } from 'umi';
 import FoodIndex from './food/Index';
+import { isFoodRole } from '../common';
 const { Option } = Select;
 
 const { RangePicker } = DatePicker;
 
-export const typeList = [
-  {
-    label: '猪只',
-    value: '猪只',
-  },
-  {
-    label: '饲料',
-    value: '饲料',
-  },
-  {
-    label: '食品',
-    value: '食品',
-  },
-];
 export default function DataSummaryIndex(props: any) {
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
   const deptList = currentUser.depts || [];
   const rolesList = currentUser.roles || [];
-  // 是否冷链角色
-  const coldChainRoles = ['SPLLDDJSLQ', 'SFWDGLY', 'SPLLDDJSXY'];
-  // 判断rolesList中是否有roleKey等于coldChainRoles中的元素(食品业务版本再做)
-  const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
+
+  const isColdChain = isFoodRole(); //是否食品角色
+  const adminRoles = ['admin'];//是否管理员
+  const isAdmin = rolesList.some((item) => adminRoles.includes(item.roleKey));
+  
+  const typeList = [
+    {
+      label: '猪只',
+      value: '猪只',
+      isShow: !isColdChain||isAdmin,
+    },
+    {
+      label: '饲料',
+      value: '饲料',
+      isShow: !isColdChain||isAdmin,
+    },
+    {
+      label: '食品',
+      value: '食品',
+      isShow: isColdChain||isAdmin,
+    },
+  ];
+  const [currentMonth, setCurrentMonth] = useState(moment().format('YYYY-MM')); //选择猪场
 
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
@@ -56,13 +62,17 @@ export default function DataSummaryIndex(props: any) {
   ]); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
   const [refreshFlag, setRefreshFlag] = useState(0); //刷新时间戳标记
-  const [activeTab, setActiveTab] = useState('猪只'); //默认选中面板
+  const [activeTab, setActiveTab] = useState(isColdChain ? '食品' : '猪只'); //默认选中面板
   const [showPigTransport, setShowPigTransport] = useState(false); //默认展示猪场运输
   const [deptNoStr, setDeptNoStr] = useState([]); //当前选择的部门
 
   // 切换日期
   const handleChangeDate = (date: any, dateString: any) => {
-    setDateRange(dateString);
+    if (activeTab === '食品') {
+      setCurrentMonth(dateString);
+    } else {
+      setDateRange(dateString);
+    }
   };
   // 日期面板关闭后(希望关闭后才触发接口查询)
   const handleOpenChange = (open: boolean) => {
@@ -118,20 +128,31 @@ export default function DataSummaryIndex(props: any) {
             </Select>
           </div>
           <div className={styles.leftWarpDate} id="rangePicker">
-            <RangePicker
-              value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
-              allowClear={false}
-              className={styles.popupDateWarp}
-              ranges={{ ...DATE_RANGE }}
-              onChange={handleChangeDate}
-              onOpenChange={handleOpenChange}
-              format={'YYYY/MM/DD'}
-              getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
-            />
+            {activeTab === '食品' ? (
+              <DatePicker
+                value={getMomentDate(currentMonth)}
+                allowClear={false}
+                className={styles.popupDateWarp}
+                onChange={handleChangeDate}
+                onOpenChange={handleOpenChange}
+                format={'YYYY-MM'}
+                picker="month"
+                getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
+              />
+            ) : (
+              <RangePicker
+                value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
+                allowClear={false}
+                className={styles.popupDateWarp}
+                ranges={{ ...DATE_RANGE }}
+                onChange={handleChangeDate}
+                onOpenChange={handleOpenChange}
+                format={'YYYY/MM/DD'}
+                getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
+              />
+            )}
           </div>
-          <div className={styles.leftRefreshIcon} onClick={handleRefresh}>
-            <ReloadOutlined />
-          </div>
+          <ReloadOutlined className={styles.leftRefreshIcon} onClick={handleRefresh} />
         </div>
         {/* 头部右边 */}
         <div className={styles.headerRightWarp}>
@@ -139,9 +160,11 @@ export default function DataSummaryIndex(props: any) {
             return (
               <div
                 className={classNames({
-                  [styles.rightBoxItem]: true,
+                  [styles.rightBoxItem]: !isColdChain,
+                  [styles.rightBoxItemFood]: isColdChain,
                 })}
                 style={{
+                  display: item.isShow ? 'flex' : 'none',
                   backgroundImage:
                     activeTab === item.value
                       ? `url(${IMAGE_PATH}/screen/icon12_up.png)`
@@ -151,10 +174,6 @@ export default function DataSummaryIndex(props: any) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  if (item.value === '食品') {
-                    message.warn('暂未开放，敬请期待');
-                    return;
-                  }
 
                   setActiveTab(item.value);
                 }}
@@ -166,7 +185,12 @@ export default function DataSummaryIndex(props: any) {
         </div>
       </div>
       {activeTab === '食品' ? (
-        <FoodIndex />
+        <FoodIndex
+          refreshFlag={refreshFlag}
+          deptNoStr={deptNoStr}
+          currentMonth={currentMonth}
+          isOpenDatePanel={isOpenDatePanel}
+        />
       ) : (
         <div className={styles.dataSummaryContent}>
           <div className={styles.dataSummaryTopWarp}>

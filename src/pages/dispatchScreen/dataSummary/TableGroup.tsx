@@ -56,7 +56,7 @@ export default function TableGroup(props: any) {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      width: 50,
+      width: '3%',
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -111,7 +111,7 @@ export default function TableGroup(props: any) {
       title: '配送地址',
       dataIndex: 'unloading_place',
       key: 'unloading_place',
-      width: '15%',
+      width: '17%',
     },
     {
       title: '当前状态',
@@ -150,7 +150,7 @@ export default function TableGroup(props: any) {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      width: '5%',
+      width: '3%',
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -238,7 +238,7 @@ export default function TableGroup(props: any) {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      width: '5%',
+      width: '3%',
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -271,13 +271,13 @@ export default function TableGroup(props: any) {
       title: '异常地点',
       dataIndex: 'address',
       key: 'address',
-      width: '25%',
+      width: '20%',
     },
     {
       title: '预警内容',
       dataIndex: 'alarmContent',
       key: 'alarmContent',
-      width: '30%',
+      width: '37%',
     },
     // {
     //   title: '处理状态',
@@ -315,7 +315,7 @@ export default function TableGroup(props: any) {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      width: '5%',
+      width: '3%',
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -330,7 +330,7 @@ export default function TableGroup(props: any) {
       title: '地点',
       dataIndex: 'address',
       key: 'address',
-      width: '30%',
+      width: '32%',
     },
     {
       title: '上报时间',

@@ -3,7 +3,7 @@
  * @Description: 饲料大屏首页
  * @Autor: zsf
  * @Date: 2024-05-06 10:15:50
- * @LastEditTime: 2024-07-10 19:47:16
+ * @LastEditTime: 2024-07-18 15:05:35
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -75,7 +75,7 @@ const LIST_ObjTYPE = {
 };
 
 export default function Index(props: any) {
-  const { activeTab, setSubActiveTab, dateRange, isOpenDatePanel, refreshFlag } = props;
+  const { activeTab, setSubActiveTab, dateRange, isOpenDatePanel, refreshFlag, deptNoStr } = props;
   // 总车次数据
   const [totalTrainData, setTotalTrainData] = useState<DataType>({ ...DATA_TYPE });
   // 总运单
@@ -121,6 +121,7 @@ export default function Index(props: any) {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       bizType: typeList.find((item) => item.value === activeTab)?.label,
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     return params;
   };
@@ -450,32 +451,42 @@ export default function Index(props: any) {
       }
     });
   };
-  useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
-      queryCardData();
-      // 饲料-每单平均用时
-      if (activeTab === 'feed') {
-        queryAvgTimePerOrder();
-        queryTransLossRate();
-        queryRegionTrainNum();
-        queryAvgMileage();
-        queryTotalFreightAmount();
-        queryAvgCostPerTon();
-      } else if (activeTab === 'pig') {
-        // 猪只-途亡率
-        queryTransDeathRate();
-        queryTransLossRate();
-        queryRegionTrainNum();
-        queryAvgMileage();
-        queryTotalFreightAmount();
-        queryAvgCostPerTon();
-      } else if (activeTab === 'food') {
-        // 食品-常跑路线
-        queryFoodRouteRanking();
-        queryFoodCustomerReceiptRanking();
-      }
+  const queryData=()=>{
+    queryCardData();
+    // 饲料-每单平均用时
+    if (activeTab === 'feed') {
+      queryAvgTimePerOrder();
+      queryTransLossRate();
+      queryRegionTrainNum();
+      queryAvgMileage();
+      queryTotalFreightAmount();
+      queryAvgCostPerTon();
+    } else if (activeTab === 'pig') {
+      // 猪只-途亡率
+      queryTransDeathRate();
+      queryTransLossRate();
+      queryRegionTrainNum();
+      queryAvgMileage();
+      queryTotalFreightAmount();
+      queryAvgCostPerTon();
+    } else if (activeTab === 'food') {
+      // 食品-常跑路线
+      queryFoodRouteRanking();
+      queryFoodCustomerReceiptRanking();
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag, activeTab]);
+  }
+  useEffect(() => {
+    if (!isOpenDatePanel && activeTab) {
+      queryData()
+    }
+  }, [isOpenDatePanel, activeTab, deptNoStr]);
+
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData()
+    }
+  }, [refreshFlag]);
 
   // 最后一个组件
   const lastComponent = {

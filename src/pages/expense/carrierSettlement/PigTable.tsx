@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-06-28 15:59:34
+ * @LastEditTime: 2024-07-17 16:28:40
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -478,9 +478,10 @@ function PigTable(props: any, ref: any) {
         settleNo,
         settleTime: settleNo ? [] : [moment().startOf('month'), moment()],
       });
-      refreshData();
       replaceRouteUrl();
     }
+    refreshData();
+
     return () => {};
   }, [from, stateCodeList, settleNo]);
   useEffect(() => {

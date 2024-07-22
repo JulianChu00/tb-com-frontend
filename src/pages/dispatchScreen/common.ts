@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-07-04 11:21:57
+ * @LastEditTime: 2024-07-22 15:45:03
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -12,8 +12,10 @@ import china from './China.json';
 import _ from 'lodash';
 import { IMAGE_PATH } from '@/utils/common';
 import moment from 'moment';
-import { formatNumber, money2Thousandth } from '@/utils/utils';
-import { check } from 'prettier';
+import { formatNumber, money2Thousandth, openNewRoute } from '@/utils/utils';
+
+// 设置点击事件节流时间
+export const throttleTime = 1000;
 // 车辆过滤类型
 export const mapLegendMap = [
   {
@@ -271,15 +273,27 @@ export function vehicleTooltip(params: any) {
 // 鼠标经过地图上的轨迹tooltip
 export function trackTooltip(params: any) {
   const { data } = params;
-  const { naviagtionMileage, settleMileage, weight, deliveryDate } = data;
+  const { naviagtionMileage, gpsFullMileage, weight, deliveryDate, goodsList, transportOrderNo } =
+    data;
   const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
   const startPoint = _.get(params, 'data.startPoint', '');
   const endPoint = _.get(params, 'data.endPoint', ' ');
   const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
-  const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
+  const new_settleMileage = gpsFullMileage ? Number(gpsFullMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
+
+  const tooltipPreview = () => {
+    if (orderTypeDesc === '食品') {
+      openNewRoute(`/#/logistics/coldTransportOrder/list?salesOrderNo=${transportOrderNo}`);
+    } else {
+      openNewRoute(
+        `/#/logistics/transportOrder/transportOrderDetail?transportOrderNo=${transportOrderNo}&from=transportOrder`,
+      );
+    }
+  };
+  window.tooltipPreview = tooltipPreview;
 
   const pointData = [endPoint];
   let pointHtmlString = pointData
@@ -290,6 +304,19 @@ export function trackTooltip(params: any) {
   </div>`;
     })
     .join('');
+  const viewString = `<div style="color:#4AB5FF;font-size:14px;cursor: pointer;" onclick="tooltipPreview()">
+    查看详情：>
+    </div>`;
+
+  let goodsString =
+    Array.isArray(goodsList) && goodsList.length > 0
+      ? goodsList
+          .map((it) => {
+            return `<span>【${it.goodsType}】/${it.weight}kg</span>`;
+          })
+          .join('')
+      : '';
+
   let imgHtmlStr = `<img src="${IMAGE_PATH}/screen/chel.png" style="width:20px;height:20px;margin-top:-3px" />`;
   let tipHtml = '';
   tipHtml =
@@ -332,16 +359,11 @@ export function trackTooltip(params: any) {
     new_settleMileage +
     '</span>' +
     '</div>' +
-    '<div style="color:#fff;font-size:14px;">' +
+    '<div style="color:#fff;font-size:14px;white-space: break-spaces;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
     '货物/重量：' +
-    '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
-    orderTypeDesc +
-    '/' +
-    new_weight +
-    '吨' +
-    '</span>' +
+    goodsString +
     '</div>' +
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
@@ -351,6 +373,7 @@ export function trackTooltip(params: any) {
     new_deliveryDate +
     '</span>' +
     '</div>' +
+    viewString +
     '</div>' +
     '</div>' +
     '</div>';
@@ -359,13 +382,13 @@ export function trackTooltip(params: any) {
 // 鼠标经过地图上的车辆
 export function carTooltip(params: any) {
   const { data } = params;
-  const { naviagtionMileage, settleMileage, weight, deliveryDate } = data;
+  const { naviagtionMileage, gpsFullMileage, weight, deliveryDate } = data;
   const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
   const startPoint = _.get(params, 'data.startPoint', '');
   const endPoint = _.get(params, 'data.endPoint', ' ');
   const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
-  const new_settleMileage = settleMileage ? Number(settleMileage).toFixed(2) : '暂无';
+  const new_settleMileage = gpsFullMileage ? Number(gpsFullMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
 
@@ -656,4 +679,15 @@ export const getPlateNumberObj = (icon?: string) => {
     },
   };
   return obj;
+};
+// 判断是否食品角色
+export const isFoodRole = () => {
+  const userInfo = sessionStorage.getItem('userInfo');
+  const currentUser = JSON.parse(userInfo as any);
+  const rolesList = currentUser.roles || [];
+  // 是否冷链角色
+  const coldChainRoles = ['SPLLDDJSLQ', 'SFWDGLY', 'SPLLDDJSXY'];
+  // 判断rolesList中是否有roleKey等于coldChainRoles中的元素(食品业务版本再做)
+  const isColdChain = rolesList.some((item) => coldChainRoles.includes(item.roleKey));
+  return isColdChain;
 };

@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-05-06 11:51:29
- * @LastEditTime: 2024-07-08 15:44:47
+ * @LastEditTime: 2024-07-22 11:10:52
  */
 import React from 'react';
-import styles from './index.less';
+import styles from './sumCard.less';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import { Space, Tooltip } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
@@ -38,9 +38,12 @@ export default function SumCard(props: any) {
         [styles.cardBody2]: activeTab === 'pig' ? false : true,
       })}
       onClick={handleClick}
+      id='sumCard'
     >
       {['总车次(按车去重)', '及时率'].includes(title) ? (
-        <Tooltip title={showTooltip()}>
+        <Tooltip title={showTooltip()}
+        getPopupContainer={() => document.getElementById('sumCard')}
+        >
           <div className={styles.remarkIcon}>
             <CustomIcon type="icon-a-lujing2" />
           </div>

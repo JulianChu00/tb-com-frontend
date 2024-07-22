@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-10 10:16:24
+ * @LastEditTime: 2024-07-18 16:47:58
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -62,7 +62,7 @@ let Timer;
 let isClearTimer = false;
 let backMap: any = null;
 export default function RealTimeWaybill(props: any) {
-  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible, refreshFlag } = props;
+  const { dateRange, isOpenDatePanel, onCloseRight, isAmapVisible, refreshFlag, deptNoStr } = props;
   const unsubscribe = useUnsubscribe();
 
   const dataContentDomRef = useRef(null);
@@ -71,17 +71,22 @@ export default function RealTimeWaybill(props: any) {
   const [loading, setLoading] = useState(true); //数据加载
   const [currentData, setCurrentData] = useState(''); //当前选中
   const [bizType, setBizType] = useState('');
+  const timerRef = useRef(null);
+  const clearTime = () => {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  };
   const queryData = (type?: string) => {
     setBizType(type);
     setLoading(true);
     setDataList([]);
-    clearInterval(Timer);
-    Timer = null;
+
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
       limitSize: 20,
       bizType: type || bizType || '',
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
     getRealTimeWayBill(params).then((res: any) => {
       if (res.code === 200) {
@@ -89,6 +94,10 @@ export default function RealTimeWaybill(props: any) {
         setDataList(res.data.slice(0, 20));
         setLoading(false);
         if (res.data.length) {
+          if (timerRef.current) {
+            clearTime();
+          }
+
           initTimer();
         }
       } else {
@@ -100,23 +109,33 @@ export default function RealTimeWaybill(props: any) {
   };
 
   const initTimer = () => {
-    dataContentDomRef.current.onmouseover = () => {
-      clearInterval(Timer);
-      Timer = null;
-    };
-    dataContentDomRef.current.onmouseout = () => {
-      if (isClearTimer) {
-        return;
-      }
-      Timer = setInterval(animation, 50);
-    };
-    Timer = setInterval(animation, 50);
+    if (dataContentDomRef && dataContentDomRef.current) {
+      dataContentDomRef.current.onmouseover = () => {
+        clearTime();
+      };
+      dataContentDomRef.current.onmouseout = () => {
+        if (isClearTimer) {
+          return;
+        }
+        timerRef.current = setInterval(animation, 50);
+      };
+      timerRef.current = setInterval(animation, 50);
+    }
   };
+
   useEffect(() => {
-    if (!isOpenDatePanel || refreshFlag) {
+    // 日期有变化时，重新获取数据
+    if (!isOpenDatePanel) {
       queryData('');
     }
-  }, [dateRange, isOpenDatePanel, refreshFlag]);
+  }, [isOpenDatePanel, deptNoStr]);
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData('');
+    }
+  }, [refreshFlag]);
+
   useEffect(() => {
     unsubscribe(backMap);
     backMap = useSubscribe('backMap', function (msg: any, result: any) {
@@ -124,13 +143,12 @@ export default function RealTimeWaybill(props: any) {
       // 返回地图并且是点过实时运单数据后返回的 才重新开启定时器（直接从地图进去amap的返回 不需要开启）
       if (isBack && fromType === 'realtime') {
         isClearTimer = false;
-        Timer = setInterval(animation, 50);
+        timerRef.current = setInterval(animation, 50);
         setCurrentData('');
       }
     });
     return () => {
-      clearInterval(Timer);
-      Timer = null;
+      clearTime();
     };
   }, []);
   const animation = () => {
@@ -169,18 +187,19 @@ export default function RealTimeWaybill(props: any) {
             setCurrentData={setCurrentData}
             currentData={currentData}
           />
-          {
-            Array.isArray(dataList)&&dataList.length>7?  <DataCont
-            onClickRow={onClickRow}
-            dataList={dataList}
-            content1Dom={content1Dom}
-            loading={loading}
-            isAmapVisible={isAmapVisible}
-            setCurrentData={setCurrentData}
-            currentData={currentData}
-          />:''
-          }
-        
+          {Array.isArray(dataList) && dataList.length > 7 ? (
+            <DataCont
+              onClickRow={onClickRow}
+              dataList={dataList}
+              content1Dom={content1Dom}
+              loading={loading}
+              isAmapVisible={isAmapVisible}
+              setCurrentData={setCurrentData}
+              currentData={currentData}
+            />
+          ) : (
+            ''
+          )}
         </div>
       </div>
     </div>
@@ -201,15 +220,23 @@ function DataCont(props: any) {
 
   const handleChangeMap = async (item: any) => {
     setCurrentData(item.transportOrderNo);
-    // 查询车辆实时位置
-    if (!item.startPoint || !item.endPoint) {
+    const { start_point_location, end_point_location, startPoint, endPoint } = item;
+    // 优先看start_point_location 有就查 没有就用startPoint
+    // 四个字段都为空 不能查
+    // 起点里面都为空 或者终点都为空 不能查
+    if ((!start_point_location && !startPoint) || (!end_point_location && !endPoint)) {
       message.error('起止地点不能为空');
       return;
     }
+    message.warning('查询中，请稍后')
+    const startLocation=start_point_location?JSON.parse(start_point_location):null
+    const endLocation=end_point_location?JSON.parse(end_point_location):null
     let resData = await getWayBillMileageWeigh({
       transportOrderNo: item.transportOrderNo,
-      startPoint: item.startPoint,
-      endPoint: item.endPoint,
+      startPoint: startPoint,
+      endPoint:endPoint,
+      startPointLocation: startLocation?`${startLocation.lat},${startLocation.lng}`:'',
+      endPointLocation: endLocation?`${endLocation.lat},${endLocation.lng}`:'',
       plateNumber: item.plateNumber,
     });
     if (resData?.code === 200) {
@@ -237,6 +264,8 @@ function DataCont(props: any) {
           parkMins: 10,
           startPoint: item.startPoint,
           endPoint: item.endPoint,
+          startPointLocation: startLocation?`${startLocation.lat},${startLocation.lng}`:'',
+          endPointLocation: endLocation?`${endLocation.lat},${endLocation.lng}`:'',
           // 当前时间往前十分钟
           startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
           endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
@@ -288,6 +317,8 @@ function DataCont(props: any) {
             startPoint: item.startPoint,
             endPoint: item.endPoint,
             orderTypeDesc: item.orderTypeDesc,
+            loadingFarm:item.loading_farm,
+            unloadingFarm:item.unloading_farm
           };
         }),
       };
@@ -352,7 +383,12 @@ function DataCont(props: any) {
               className={styles1.overFlowEllipsis}
               title={item.createTime}
             >
-              {item.createTime ? moment(item.createTime).format('HH:mm') : '-'}
+              {/* 食品显示月日 */}
+              {item.createTime
+                ? item.orderTypeDesc === '食品'
+                  ? moment(item.createTime).format('MM/DD')
+                  : moment(item.createTime).format('HH:mm')
+                : '-'}
             </div>
           </div>
         );

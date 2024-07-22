@@ -20,7 +20,7 @@ export default function TimeConsuming(props: any) {
   const chartInstance = useRef(null);
   const initCharts = () => {
     chartInstance.current = echarts.init(timeConsumingRef.current);
-
+    chartInstance.current.clear();
     const option = {
       grid: {
         left: '5%',
@@ -39,8 +39,8 @@ export default function TimeConsuming(props: any) {
           color: '#fff',
         },
         formatter: (params: any) => {
-          if(params.seriesName==='最大值'){
-            return ''
+          if (params.seriesName === '最大值') {
+            return '';
           }
           const newParams = {
             data: {
@@ -84,7 +84,7 @@ export default function TimeConsuming(props: any) {
       },
       series: [
         {
-          name: '每单平均耗时(分钟)1',
+          name: '每单平均耗时(分钟)',
           // 分隔
           type: 'pictorialBar',
           itemStyle: {

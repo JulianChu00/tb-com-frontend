@@ -3,7 +3,7 @@
  * @Description:设备在线
  * @Autor: zsf
  * @Date: 2024-04-19 11:48:14
- * @LastEditTime: 2024-05-09 14:54:17
+ * @LastEditTime: 2024-07-18 11:12:50
  */
 import React, { useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -21,7 +21,8 @@ interface DeviceType {
   totalCount: Number;
   tempOnlineCount: Number;
 }
-export default function DeviceOnline() {
+export default function DeviceOnline(props:any) {
+  const {deptNoStr}=props;
   const [deviceData, setDeviceData] = useState<DeviceType | any>({
     activeCount: 0,
     onlineCount: 0,
@@ -33,7 +34,10 @@ export default function DeviceOnline() {
   const [loading, setLoading] = useState(true); //
 
   const queryData = () => {
-    getEquipmentOnlineStatistics({}).then((res: any) => {
+    getEquipmentOnlineStatistics({
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+
+    }).then((res: any) => {
       if (res.code === 200) {
         setDeviceData(res.data);
         setLoading(false);
@@ -52,7 +56,7 @@ export default function DeviceOnline() {
   };
   useEffect(() => {
     queryData();
-  }, []);
+  }, [deptNoStr]);
   // js向上取整
   const percent = deviceData.totalCount
     ? Math.ceil((deviceData.onlineCount / deviceData.totalCount) * 100)

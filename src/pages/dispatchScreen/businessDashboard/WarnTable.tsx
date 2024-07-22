@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { Divider, Space, Table, Tag } from 'antd';
+import { Badge, Divider, Space, Table, Tag } from 'antd';
 import { MenuFoldOutlined } from '@ant-design/icons';
 import styles from './index.less';
 import moment from 'moment';
@@ -8,12 +8,16 @@ import { getGpsAlarm } from '@/services/Screen';
 import { openNewRoute } from '@/utils/utils';
 import { useSubscribe, useUnsubscribe } from '@/utils/pubsubHook';
 import { IMAGE_PATH } from '@/utils/common';
+import { isFoodRole } from '../common';
 let searchWarnData: any = null;
 const unsubscribe = useUnsubscribe();
 
 export default function WarnTable(props: any) {
+  const isColdChain = isFoodRole();
+
   const { dateRange, refreshFlag, isOpenDatePanel, onCloseBottom, isShowBottom } = props;
   const [dataSource, setDataSource] = useState([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     if (!isOpenDatePanel || refreshFlag) {
@@ -35,18 +39,21 @@ export default function WarnTable(props: any) {
     setLoading(true);
     const params = {
       pageNum: 1,
-      pageSize: 20,
+      pageSize: 50,
       plateNumber,
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
       endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      bizType: isColdChain ? '食品' : '',
     };
     getGpsAlarm({ ...params }).then((res: any) => {
       if (res.code === 200) {
         setDataSource(res.rows);
+        setTotal(res.total);
         setLoading(false);
       } else {
         setDataSource([]);
         setLoading(false);
+        setTotal(0);
       }
     });
   };
@@ -56,7 +63,7 @@ export default function WarnTable(props: any) {
       title: '序号',
       dataIndex: 'name',
       key: 'name',
-      width: '5%',
+      width: '3%',
       render: (text: string, record: any, index: number) => {
         return <span>{index + 1}</span>;
       },
@@ -66,41 +73,39 @@ export default function WarnTable(props: any) {
       dataIndex: 'alarmStartTime',
       key: 'alarmStartTime',
       ellipsis: true,
-      width: '10%',
+      width: '9%',
     },
     {
       title: '预警结束时间',
       dataIndex: 'createTime',
       key: 'createTime',
       ellipsis: true,
-      width: '10%',
+      width: '9%',
     },
     {
       title: '车辆',
       dataIndex: 'vehicleNo',
       key: 'vehicleNo',
       ellipsis: true,
-      width: '8%',
+      width: '5%',
     },
     {
       title: '预警类型',
       dataIndex: 'alarmType',
       key: 'alarmType',
       ellipsis: true,
-      width: '10%',
+      width: '8%',
     },
     {
       title: '预警内容',
       dataIndex: 'alarmContent',
       key: 'alarmContent',
-      ellipsis: true,
-      width: '25%',
+      width: '37%',
     },
     {
       title: '异常地点',
       dataIndex: 'address',
       key: 'address',
-      ellipsis: true,
       width: '22%',
     },
     // {
@@ -120,7 +125,7 @@ export default function WarnTable(props: any) {
       title: '操作',
       dataIndex: 'address',
       key: 'address',
-      width: '8%',
+      width: '5%',
 
       render: (text: string, record: any, index: number) => {
         const { webShareUrl, missionNo } = record;
@@ -157,6 +162,74 @@ export default function WarnTable(props: any) {
       width: '2%',
     },
   ];
+  const columnsFood = [
+    {
+      title: '车牌号',
+      dataIndex: 'vehicleNo',
+      key: 'vehicleNo',
+      ellipsis: true,
+      width: '9%',
+    },
+    {
+      title: '时间',
+      dataIndex: 'createTime',
+      key: 'createTime',
+      ellipsis: true,
+      width: '9%',
+    },
+    {
+      title: '温度1',
+      dataIndex: 'vehicleNo',
+      key: 'vehicleNo',
+      ellipsis: true,
+      width: '5%',
+    },
+    {
+      title: '温度2',
+      dataIndex: 'alarmType',
+      key: 'alarmType',
+      ellipsis: true,
+      width: '8%',
+    },
+    {
+      title: '温度3',
+      dataIndex: 'alarmContent',
+      key: 'alarmContent',
+      width: '37%',
+    },
+    {
+      title: '温度4',
+      dataIndex: 'address',
+      key: 'address',
+      width: '22%',
+    },
+    {
+      title: '预警内容',
+      dataIndex: 'address',
+      key: 'address',
+      width: '22%',
+    },
+    {
+      title: '车辆状态',
+      dataIndex: 'address',
+      key: 'address',
+      width: '22%',
+    },
+  
+    {
+      title: '异常地点',
+      dataIndex: 'address',
+      key: 'address',
+      width: '22%',
+    },
+    {
+      title: <MenuFoldOutlined className={styles.menuFoldOutlined} onClick={onCloseBottom} />,
+      dataIndex: 'a',
+      key: 'a',
+      align: 'right',
+      width: '2%',
+    },
+  ];
   const handleGoDetail = (url: string) => {
     window.open(url);
   };
@@ -173,16 +246,25 @@ export default function WarnTable(props: any) {
       </div>
     ),
   };
+  if (isShowBottom) {
+    return (
+      <Table
+        dataSource={dataSource}
+        // columns={isColdChain?columnsFood:columns}
+        columns={columns}
+        className={isShowBottom ? styles.warnTableWarp : styles.warnTableWarpHidden}
+        pagination={false}
+        size="small"
+        loading={loading}
+        scroll={{ y: 233 }}
+        locale={locale}
+      />
+    );
+  }
   return (
-    <Table
-      dataSource={dataSource}
-      columns={columns}
-      className={isShowBottom ? styles.warnTableWarp : styles.warnTableWarpHidden}
-      pagination={false}
-      size="small"
-      loading={loading}
-      scroll={{ y: 233 }}
-      locale={locale}
-    />
+    <div className={styles.contentBottomIcon}>
+      {dataSource.length ? <Badge count={total} className={styles.breathingText} overflowCount={999999999}/> : ''}
+      <img src={`${IMAGE_PATH}/screen/fanye02.png`} onClick={onCloseBottom} />
+    </div>
   );
 }

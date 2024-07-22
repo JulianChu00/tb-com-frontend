@@ -116,6 +116,375 @@
       }
     }
   }
+ 
+  .feedLeftTopContent {
+    position: relative;
+    width: calc((100% - 40px) / 3);
+    height: 100%;
+    background: rgba(11, 45, 105, 0.6);
+    border: 1px solid #094a9f;
+    filter: blur(0px);
+    .carrierCapacityLegend {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 30px;
+      color: #fff;
+      .px2vh(height, 35);
+
+      .legendItem1 {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60%;
+        .iconLegend {
+          width: 12px;
+          height: 10px;
+          margin-right: 5px;
+        }
+      }
+      .legendItem2 {
+        display: flex;
+        align-items: center;
+        justify-content: end;
+        width: 20%;
+        .iconLegend {
+          width: 12px;
+          height: 10px;
+          margin-right: 5px;
+        }
+      }
+    }
+    .carrierBoay {
+      position: relative;
+      height: calc(100% - 75px);
+      overflow: hidden;
+      .leftIconWarp {
+        position: absolute;
+        top: 50%;
+        left: 8px;
+        width: 18px;
+        height: 50px;
+        margin-top: -25px;
+        cursor: pointer;
+        & > img {
+          width: 100%;
+        }
+      }
+      .rightIconWarp {
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        width: 18px;
+        height: 50px;
+        margin-top: -25px;
+        cursor: pointer;
+
+        & > img {
+          width: 100%;
+        }
+      }
+      .customerCont {
+        position: absolute;
+        top: 0;
+        right: 30px;
+        bottom: 0;
+        left: 30px;
+        height: auto;
+        overflow: hidden;
+        .customerWarp {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          .carrierRow {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: space-between;
+            .carrierRowLeft {
+              display: flex;
+              align-items: center;
+              width: 55%;
+              color: #37f8c0;
+              .carrierRowNumber {
+                width: 20%;
+                padding-right: 5px;
+                text-align: right;
+              }
+              .onlineBar {
+                width: 80%;
+                min-width: 1%;
+                height: 9px;
+                background: linear-gradient(90deg, #11e292 0%, #45ffd0 100%);
+              }
+            }
+            .carrierRowMiddle {
+              width: 20%;
+              padding: 0 5px;
+              color: #fff;
+              text-align: center;
+              .overFlowEllipsis();
+            }
+            .carrierRowRight {
+              display: flex;
+              align-items: center;
+              width: 25%;
+              color: #ffa724;
+              .carrierRowNumber {
+                width: 20%;
+                min-width: 1%;
+                padding-left: 5px;
+                text-align: left;
+              }
+              .onlineBar {
+                width: 80%;
+                min-width: 1%;
+                height: 9px;
+                background: linear-gradient(90deg, #ffa724 2%, #ffd085 100%);
+              }
+            }
+          }
+        }
+      }
+    }
+    .routeTableBody {
+      height: calc(100% - @boxHeaderHeight);
+      padding: 10px 0;
+      overflow: hidden;
+      .routeTableContent {
+        width: 100%;
+        height: auto;
+        .px2vw(padding-left, 13);
+        .px2vw(padding-right, 13);
+        .routeFollowAddressWarp {
+          display: flex;
+          align-items: center;
+          height: 35px;
+          margin-bottom: 5px;
+          color: #fff;
+          .overFlowEllipsis();
+          .leftIconWarp {
+            position: relative;
+            width: 20px;
+            height: 20px;
+            & > img {
+              width: 100%;
+            }
+
+            .leftIndex {
+              position: absolute;
+              left: 6px;
+              font-size: 11px;
+            }
+          }
+          .middleWarp {
+            flex: 1;
+            padding: 0 10px;
+            .middleTopWarp {
+              display: flex;
+              align-items: center;
+              padding-bottom: 3px;
+              color: rgba(255, 255, 255, 0.8);
+              font-size: 12px;
+              .startName {
+                .px2vw(max-width, 170);
+                .overFlowEllipsis();
+              }
+              .dividerWarp {
+                position: relative;
+                width: 30px;
+                height: 2px;
+                margin: 0 8px;
+                background: #4ab5ff;
+                .dividerItem {
+                  position: absolute;
+                  top: -2px;
+                  right: 0;
+                  width: 6px;
+                  height: 2px;
+                  background: #4ab5ff;
+                  transform: rotate(45deg);
+                }
+              }
+            }
+            .middleBottom {
+              display: flex;
+              align-items: center;
+              height: 8px;
+              .progressWarp {
+                position: relative;
+                width: 100%;
+                width: calc(100% - 60px);
+                height: 8px;
+                background-color: rgba(255, 255, 255, 0.1);
+                border-radius: 6px;
+                .progressContent {
+                  position: absolute;
+                  left: 0;
+                  width: 80%;
+                  height: 100%;
+
+                  background: linear-gradient(90deg, #0054d1 0%, #00ddff 100%);
+                  border-radius: 6px;
+                }
+              }
+              .rightNumber {
+                width: 60px;
+                color: #00b7ff;
+                font-weight: 500;
+                font-size: 14px;
+                font-family: PingFang SC;
+                text-align: right;
+              }
+            }
+          }
+        }
+      }
+    }
+    .heavyVehiclesTitle {
+      height: 40px;
+      color: #07eeff;
+      line-height: 40px;
+      text-align: center;
+      .heavyVehiclesValue {
+        .px2font(24);
+        font-family: Impact;
+      }
+    }
+    .heavyVehiclesContent {
+      height: calc(100% - 80px);
+    }
+    .feedLeftTopWarpNodata {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(100% - 40px);
+      color: #07eeff;
+      font-size: 16px;
+    }
+    .feedLeftTopWarp {
+      display: flex;
+      height: calc(100% - 40px);
+      .pieChartLeft {
+        width: 50%;
+        height: 100%;
+        .pieChartWarp {
+          height: 70%;
+        }
+      }
+
+      .pieChartLegend {
+        display: flex;
+        flex-direction: column;
+        width: 50%;
+        overflow-y: auto;
+
+        .legendItem {
+          height: 30px;
+          color: #fff;
+          line-height: 30px;
+          .statusPot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            margin-right: 6px;
+            vertical-align: middle;
+            border-radius: 50%;
+          }
+          .regionName {
+            .px2vw(margin-right, 30);
+          }
+        }
+      }
+      .pieChartLegend::-webkit-scrollbar {
+        width: 6px;
+      }
+      .pieChartLegend::-webkit-scrollbar-thumb {
+        background: #0052d9;
+        border-radius: 3px;
+        -webkit-box-shadow: inset 0 0 5px #0052d9;
+      }
+      .pieChartLegend::-webkit-scrollbar-track {
+        background: #003c82;
+        border-radius: 3px;
+        -webkit-box-shadow: inset 0 0 5px #003c82;
+      }
+    }
+    .pieTitle {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      width: 50%;
+      color: #07eeff;
+      font-weight: normal;
+
+      font-family: PingFang SC;
+      text-align: center;
+      text-align: center;
+      .px2font(16);
+      .pieTitleNum {
+        .px2font(24);
+        font-family: Impact;
+        .pieTitleUnit {
+          .px2font(10);
+          padding-left: 3px;
+        }
+      }
+    }
+    .transportationCostTitle {
+      .px2vh(height, 80);
+      color: #07eeff;
+      text-align: center;
+      .cardBottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        width: 100%;
+        height: 40px;
+        font-family: PingFang SC;
+        .px2font(15);
+        .bottomLabel {
+          color: #fff;
+        }
+        .numberUp {
+          padding-left: 5px;
+          color: #ff2c2c;
+        }
+        .numberDown {
+          padding-left: 5px;
+          color: #00ff55;
+        }
+        .numberNormal {
+          color: #58b4ff;
+        }
+      }
+      .rateLostHaulageProgress {
+        align-items: center;
+        .rateLostHaulageLabel {
+          color: #fff;
+        }
+      }
+    }
+    .transportationCostValue {
+      .px2font(24);
+      font-family: Impact;
+    }
+    .rateLostHaulageValue {
+      .px2font(24);
+      color: #07eeff;
+      font-family: Impact;
+    }
+    .transportationCostContent {
+      height: calc(100% - 120px);
+      .gaugeChart {
+        float: left;
+        width: calc(100% / 4);
+        .px2vh(height, 80);
+        .px2vh(margin-top, 10);
+      }
+    }
+  }
+
   .feedContent {
     display: flex;
     justify-content: space-between;
@@ -130,373 +499,6 @@
         justify-content: space-between;
         height: calc((100% - 60px) / 2);
         margin-top: 20px;
-        .feedLeftTopContent {
-          position: relative;
-          width: calc((100% - 40px) / 3);
-          height: 100%;
-          background: rgba(11, 45, 105, 0.6);
-          border: 1px solid #094a9f;
-          filter: blur(0px);
-          .carrierCapacityLegend {
-            display: flex;
-            align-items: center;
-            justify-content: space-around;
-            padding: 0 30px;
-            color: #fff;
-            .px2vh(height, 35);
-
-            .legendItem1 {
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              width: 60%;
-              .iconLegend {
-                width: 12px;
-                height: 10px;
-                margin-right: 5px;
-              }
-            }
-            .legendItem2 {
-              display: flex;
-              align-items: center;
-              justify-content: end;
-              width: 20%;
-              .iconLegend {
-                width: 12px;
-                height: 10px;
-                margin-right: 5px;
-              }
-            }
-          }
-          .carrierBoay {
-            position: relative;
-            height: calc(100% - 75px);
-            overflow: hidden;
-            .leftIconWarp {
-              position: absolute;
-              top: 50%;
-              left: 8px;
-              width: 18px;
-              height: 50px;
-              margin-top: -25px;
-              cursor: pointer;
-              & > img {
-                width: 100%;
-              }
-            }
-            .rightIconWarp {
-              position: absolute;
-              top: 50%;
-              right: 8px;
-              width: 18px;
-              height: 50px;
-              margin-top: -25px;
-              cursor: pointer;
-
-              & > img {
-                width: 100%;
-              }
-            }
-            .customerCont {
-              position: absolute;
-              top: 0;
-              right: 30px;
-              bottom: 0;
-              left: 30px;
-              height: auto;
-              overflow: hidden;
-              .customerWarp {
-                display: flex;
-                flex-direction: column;
-                height: 100%;
-                .carrierRow {
-                  display: flex;
-                  flex: 1;
-                  align-items: center;
-                  justify-content: space-between;
-                  .carrierRowLeft {
-                    display: flex;
-                    align-items: center;
-                    width: 55%;
-                    color: #37f8c0;
-                    .carrierRowNumber {
-                      width: 20%;
-                      padding-right: 5px;
-                      text-align: right;
-                    }
-                    .onlineBar {
-                      width: 80%;
-                      min-width: 1%;
-                      height: 9px;
-                      background: linear-gradient(90deg, #11e292 0%, #45ffd0 100%);
-                    }
-                  }
-                  .carrierRowMiddle {
-                    width: 20%;
-                    padding: 0 5px;
-                    color: #fff;
-                    text-align: center;
-                    .overFlowEllipsis();
-                  }
-                  .carrierRowRight {
-                    display: flex;
-                    align-items: center;
-                    width: 25%;
-                    color: #ffa724;
-                    .carrierRowNumber {
-                      width: 20%;
-                      min-width: 1%;
-                      padding-left: 5px;
-                      text-align: left;
-                    }
-                    .onlineBar {
-                      width: 80%;
-                      min-width: 1%;
-                      height: 9px;
-                      background: linear-gradient(90deg, #ffa724 2%, #ffd085 100%);
-                    }
-                  }
-                }
-              }
-            }
-          }
-          .routeTableBody {
-            height: calc(100% - @boxHeaderHeight);
-            padding: 10px 0;
-            overflow: hidden;
-            .routeTableContent {
-              width: 100%;
-              height: auto;
-              .px2vw(padding-left, 13);
-              .px2vw(padding-right, 13);
-              .routeFollowAddressWarp {
-                display: flex;
-                align-items: center;
-                height: 35px;
-                margin-bottom: 5px;
-                color: #fff;
-                .overFlowEllipsis();
-                .leftIconWarp {
-                  position: relative;
-                  width: 20px;
-                  height: 20px;
-                  & > img {
-                    width: 100%;
-                  }
-
-                  .leftIndex {
-                    position: absolute;
-                    left: 6px;
-                    font-size: 11px;
-                  }
-                }
-                .middleWarp {
-                  flex: 1;
-                  padding: 0 10px;
-                  .middleTopWarp {
-                    display: flex;
-                    align-items: center;
-                    padding-bottom: 3px;
-                    color: rgba(255, 255, 255, 0.8);
-                    font-size: 12px;
-                    .startName {
-                      .px2vw(max-width, 170);
-                      .overFlowEllipsis();
-                    }
-                    .dividerWarp {
-                      position: relative;
-                      width: 30px;
-                      height: 2px;
-                      margin: 0 8px;
-                      background: #4ab5ff;
-                      .dividerItem {
-                        position: absolute;
-                        top: -2px;
-                        right: 0;
-                        width: 6px;
-                        height: 2px;
-                        background: #4ab5ff;
-                        transform: rotate(45deg);
-                      }
-                    }
-                  }
-                  .middleBottom {
-                    display: flex;
-                    align-items: center;
-                    height: 8px;
-                    .progressWarp {
-                      position: relative;
-                      width: 100%;
-                      width: calc(100% - 60px);
-                      height: 8px;
-                      background-color: rgba(255, 255, 255, 0.1);
-                      border-radius: 6px;
-                      .progressContent {
-                        position: absolute;
-                        left: 0;
-                        width: 80%;
-                        height: 100%;
-
-                        background: linear-gradient(90deg, #0054d1 0%, #00ddff 100%);
-                        border-radius: 6px;
-                      }
-                    }
-                    .rightNumber {
-                      width: 60px;
-                      color: #00b7ff;
-                      font-weight: 500;
-                      font-size: 14px;
-                      font-family: PingFang SC;
-                      text-align: right;
-                    }
-                  }
-                }
-              }
-            }
-          }
-          .heavyVehiclesTitle {
-            height: 40px;
-            color: #07eeff;
-            line-height: 40px;
-            text-align: center;
-            .heavyVehiclesValue {
-              .px2font(24);
-              font-family: Impact;
-            }
-          }
-          .heavyVehiclesContent {
-            height: calc(100% - 80px);
-          }
-          .feedLeftTopWarpNodata {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: calc(100% - 40px);
-            color: #07eeff;
-            font-size: 16px;
-          }
-          .feedLeftTopWarp {
-            display: flex;
-            height: calc(100% - 40px);
-            .pieChartLeft {
-              width: 50%;
-              height: 100%;
-              .pieChartWarp {
-                height: 70%;
-              }
-            }
-
-            .pieChartLegend {
-              display: flex;
-              flex-direction: column;
-              width: 50%;
-              overflow-y: auto;
-
-              .legendItem {
-                height: 30px;
-                color: #fff;
-                line-height: 30px;
-                .statusPot {
-                  display: inline-block;
-                  width: 7px;
-                  height: 7px;
-                  margin-right: 6px;
-                  vertical-align: middle;
-                  border-radius: 50%;
-                }
-                .regionName {
-                  .px2vw(margin-right, 30);
-                }
-              }
-            }
-            .pieChartLegend::-webkit-scrollbar {
-              width: 6px;
-            }
-            .pieChartLegend::-webkit-scrollbar-thumb {
-              background: #0052d9;
-              border-radius: 3px;
-              -webkit-box-shadow: inset 0 0 5px #0052d9;
-            }
-            .pieChartLegend::-webkit-scrollbar-track {
-              background: #003c82;
-              border-radius: 3px;
-              -webkit-box-shadow: inset 0 0 5px #003c82;
-            }
-          }
-          .pieTitle {
-            position: absolute;
-            bottom: 20px;
-            left: 0;
-            width: 50%;
-            color: #07eeff;
-            font-weight: normal;
-
-            font-family: PingFang SC;
-            text-align: center;
-            text-align: center;
-            .px2font(16);
-            .pieTitleNum {
-              .px2font(24);
-              font-family: Impact;
-              .pieTitleUnit {
-                .px2font(10);
-                padding-left: 3px;
-              }
-            }
-          }
-          .transportationCostTitle {
-            .px2vh(height, 80);
-            color: #07eeff;
-            text-align: center;
-            .cardBottom {
-              display: flex;
-              align-items: center;
-              justify-content: space-evenly;
-              width: 100%;
-              height: 40px;
-              font-family: PingFang SC;
-              .px2font(15);
-              .bottomLabel {
-                color: #fff;
-              }
-              .numberUp {
-                padding-left: 5px;
-                color: #ff2c2c;
-              }
-              .numberDown {
-                padding-left: 5px;
-                color: #00ff55;
-              }
-              .numberNormal {
-                color: #58b4ff;
-              }
-            }
-            .rateLostHaulageProgress {
-              align-items: center;
-              .rateLostHaulageLabel {
-                color: #fff;
-              }
-            }
-          }
-          .transportationCostValue {
-            .px2font(24);
-            font-family: Impact;
-          }
-          .rateLostHaulageValue {
-            .px2font(24);
-            color: #07eeff;
-            font-family: Impact;
-          }
-          .transportationCostContent {
-            height: calc(100% - 120px);
-            .gaugeChart {
-              float: left;
-              width: calc(100% / 4);
-              .px2vh(height, 80);
-              .px2vh(margin-top, 10);
-            }
-          }
-        }
       }
       .pd_t {
         .px2vh(margin-top, 20);

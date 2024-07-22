@@ -3,7 +3,7 @@
  * @Description: 吨均运输成本
  * @Autor: zsf
  * @Date: 2024-05-06 15:25:28
- * @LastEditTime: 2024-07-10 19:30:45
+ * @LastEditTime: 2024-07-22 14:05:50
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
@@ -29,12 +29,11 @@ export default function TransportationCost(props: any) {
   const chartInstance = useRef(null);
 
   const initCharts = () => {
-    if (!dataList.length) return;
     chartInstance.current = echarts.init(transportationCostRef.current);
-
+    chartInstance.current.clear();
     const option = {
       grid: {
-        top: '5%',
+        top: '10%',
         right: '3%',
         left: '8%',
         bottom: '16%',
@@ -69,7 +68,8 @@ export default function TransportationCost(props: any) {
           },
           axisLine: {
             lineStyle: {
-              color: '#272456',
+              color: 'rgba(255,255,255,0.1)',
+              type: 'dashed',
             },
           },
           axisLabel: {
@@ -131,9 +131,10 @@ export default function TransportationCost(props: any) {
             },
           },
           label: {
-            normal: {
-              show: false,
-            },
+            show: true,
+            position: 'top',
+            fontSize: 16,
+            color: '#fff',
           },
         },
       ],
@@ -162,50 +163,44 @@ export default function TransportationCost(props: any) {
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title={`${titleMap[activeTab]}`} queryData={queryData} />
-      {activeTab === 'food' ? (
-        <div className={styles.feedLeftTopWarpNodata}>敬请期待</div>
-      ) : (
-        <>
-          <div className={styles.transportationCostTitle}>
-            <div>
-              <span>{titleMap[activeTab]}：</span>
-              <span className={styles.transportationCostValue}>
-                {_.get(avgCostPerTonList, 'total.unitprice', 0)}
-              </span>
-            </div>
-            <div className={styles.cardBottom}>
-              <div>
-                <span className={styles.bottomLabel}>环比 </span>
-                <span className={styles.numberNormal}>
-                  {_.get(avgCostPerTonList, 'total.unitpriceM', 0)}
-                </span>
-                <span className={radioM > 0 ? styles.numberUp : styles.numberDown}>
-                  {radioM > 0 ? '+' : ''}
-                  {radioM}
-                  {radioM > 0 ? <ArrowUpOutlined /> : radioM < 0 ? <ArrowDownOutlined /> : ''}
-                </span>
-              </div>
-              <div>
-                <span className={styles.bottomLabel}>同比 </span>
-                <span className={styles.numberNormal}>
-                  {_.get(avgCostPerTonList, 'total.unitpriceY', 0)}
-                </span>
-                <span className={radioY ? styles.numberUp : styles.numberDown}>
-                  {radioY > 0 ? '+' : ''}
-                  {radioY}
-                  {radioY > 0 ? <ArrowUpOutlined /> : radioY < 0 ? <ArrowDownOutlined /> : ''}
-                </span>
-              </div>
-            </div>
+      <div className={styles.transportationCostTitle}>
+        <div>
+          <span>{titleMap[activeTab]}：</span>
+          <span className={styles.transportationCostValue}>
+            {_.get(avgCostPerTonList, 'total.unitprice', 0)}
+          </span>
+        </div>
+        <div className={styles.cardBottom}>
+          <div>
+            <span className={styles.bottomLabel}>环比 </span>
+            <span className={styles.numberNormal}>
+              {_.get(avgCostPerTonList, 'total.unitpriceM', 0)}
+            </span>
+            <span className={radioM > 0 ? styles.numberUp : styles.numberDown}>
+              {radioM > 0 ? '+' : ''}
+              {radioM}
+              {radioM > 0 ? <ArrowUpOutlined /> : radioM < 0 ? <ArrowDownOutlined /> : ''}
+            </span>
           </div>
-          {loading ? (
-            <div className={styles.transportationCostContent}>
-              <Loading show={loading} tip="加载中" />
-            </div>
-          ) : (
-            <div className={styles.transportationCostContent} ref={transportationCostRef}></div>
-          )}
-        </>
+          <div>
+            <span className={styles.bottomLabel}>同比 </span>
+            <span className={styles.numberNormal}>
+              {_.get(avgCostPerTonList, 'total.unitpriceY', 0)}
+            </span>
+            <span className={radioY ? styles.numberUp : styles.numberDown}>
+              {radioY > 0 ? '+' : ''}
+              {radioY}
+              {radioY > 0 ? <ArrowUpOutlined /> : radioY < 0 ? <ArrowDownOutlined /> : ''}
+            </span>
+          </div>
+        </div>
+      </div>
+      {loading ? (
+        <div className={styles.transportationCostContent}>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : (
+        <div className={styles.transportationCostContent} ref={transportationCostRef}></div>
       )}
     </div>
   );

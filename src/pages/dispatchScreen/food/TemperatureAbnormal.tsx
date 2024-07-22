@@ -3,66 +3,229 @@
  * @Description: 设备&温度异常
  * @Autor: zsf
  * @Date: 2024-05-07 14:01:47
- * @LastEditTime: 2024-06-03 14:31:50
+ * @LastEditTime: 2024-07-22 11:04:17
  */
-import React from 'react';
-import styles from '../feed/index.less';
+import React, { useEffect, useRef, useState } from 'react';
+import styles from './food.less';
+import styles1 from '@/pages/commonStyle.less';
+import _ from 'lodash'
 import BoxHeader from '../components/BoxHeader';
-import { Col, Progress, Row,  } from 'antd';
-import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
-import ClassificationBarChart from '../components/ClassificationBarChart';
+import classNames from 'classnames';
+import { Loading } from '@/components/Loading';
+import { getGpsAlarmFood } from '@/services/Screen';
+import moment from 'moment';
+const columns = [
+  {
+    title: '车牌号',
+    width: '8%',
+    align: 'left',
+  },
+  {
+    title: '司机',
+    width: '8%',
+    align: 'left',
+  },
+  {
+    title: '温度1',
+    width: '6%',
+    align: 'right',
+  },
+  {
+    title: '温度2',
+    width: '6%',
+    align: 'center',
+  },
+  {
+    title: '温度3',
+    width: '6%',
+    align: 'center',
+  },
+  {
+    title: '温度4',
+    width: '6%',
+    align: 'left',
+  },
+  {
+    title: '预警开始时间',
+    width: '12%',
+    align: 'left',
+  },
+  {
+    title: '预警内容',
+    width: '20%',
+    align: 'left',
+  },
+  {
+    title: '位置',
+    width: '18%',
+    align: 'left',
+  },
+];
+let Timer;
 
-export default function TemperatureAbnormal(props:any) {
-  const {transDeathRateList,activeTab}=props;
+export default function TemperatureAbnormal(props: any) {
+  const { dateRange, isOpenDatePanel, refreshFlag ,deptNoStr} = props;
+
+  const dataContentDomRef = useRef(null);
+  const content1Dom = useRef(null);
+  const [dataList, setDataList] = useState([{ name: '1' }]);
+  const [loading, setLoading] = useState(true); //数据加载
+  const timerRef = useRef(null);
+  const clearTime = () => {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  };
+  useEffect(() => {
+    return () => {
+      clearTime();
+    };
+  }, []);
+  const queryData = () => {
+    setLoading(true);
+
+    getGpsAlarmFood({
+      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+
+    }).then((res: any) => {
+      if (res.code === 200) {
+        const new_list = _.slice(res.data, 0, 20);
+        setDataList(new_list);
+        setLoading(false);
+        if (res.data.length) {
+          if (timerRef.current) {
+            clearTime();
+          }
+          initTimer();
+        }
+      } else {
+        setDataList([]);
+        setLoading(false);
+      }
+    });
+  };
+
+  useEffect(() => {
+    if (!isOpenDatePanel) {
+      queryData()
+    }
+  }, [isOpenDatePanel, deptNoStr]);
+
+  useEffect(() => {
+    // 点刷新按钮时，重新获取数据
+    if (refreshFlag) {
+      queryData()
+    }
+  }, [refreshFlag]);
+
+  const initTimer = () => {
+    if (dataContentDomRef.current) {
+      dataContentDomRef.current.onmouseover = () => {
+        clearTime();
+      };
+      dataContentDomRef.current.onmouseout = () => {
+        timerRef.current = setInterval(animation, 50);
+      };
+      timerRef.current = setInterval(animation, 50);
+    }
+  };
+  const animation = () => {
+    if (dataContentDomRef && dataContentDomRef.current && content1Dom && content1Dom.current) {
+      if (dataContentDomRef.current.scrollTop >= content1Dom.current.offsetHeight) {
+        dataContentDomRef.current.scrollTop = 0;
+      } else {
+        dataContentDomRef.current.scrollTop++;
+      }
+    }
+  };
   return (
-    <div className={styles.feedLeftTopContent}>
+    <div className={styles.temperatureAbnormal}>
       <BoxHeader title="设备&温度异常" />
-      {
-        activeTab==='food'?<div className={styles.feedLeftTopWarpNodata}>敬请期待</div>:
-        <>
-          <div className={styles.transportationCostTitle}>
-        <Row className={styles.rateLostHaulageProgress}>
-          <Col span={4} className={styles.rateLostHaulageLabel}>
-            总异常率
-          </Col>
-          <Col span={15}>
-            <Progress
-              percent={0}
-              showInfo={false}
-              strokeWidth={6}
-              strokeColor="#07EEFF"
-              trailColor="rgba(255,255,255,0.1)"
-            />
-          </Col>
-          <Col span={5} className={styles.rateLostHaulageValue}>
-            0
-          </Col>
-        </Row>
-        <div className={styles.cardBottom}>
-          <div>
-            <span className={styles.bottomLabel}>环比 </span>
-            <span className={styles.numberNormal}>0</span>
-            <span className={styles.numberUp}>
-              0
-              <ArrowUpOutlined />
-            </span>
-          </div>
-          <div>
-            <span className={styles.bottomLabel}>同比 </span>
-            <span className={styles.numberNormal}>0</span>
-            <span className={styles.numberDown}>
-              0
-              <ArrowDownOutlined />
-            </span>
-          </div>
+      <div className={styles.realTimeBillContent}>
+        <div className={styles.realTimeBillTableHeader}>
+          {columns.map((item, index) => (
+            <div
+              key={index}
+              style={{
+                width: item.width,
+              }}
+            >
+              {item.title}
+            </div>
+          ))}
+        </div>
+        <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
+          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+          {Array.isArray(dataList) && dataList.length > 11 ? (
+            <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+          ) : (
+            ''
+          )}
         </div>
       </div>
-      <div className={styles.transportationCostContent}>
-        <ClassificationBarChart  dataList={transDeathRateList?.list || []} type='temp'/>
+    </div>
+  );
+}
+function DataCont(props: any) {
+  const { dataList, content1Dom, loading } = props;
+
+  if (loading) {
+    return (
+      <div className={styles.realTimeBillTableCont} ref={content1Dom}>
+        <Loading show={loading} tip="载入中" />
       </div>
-        </>
-      }
-    
+    );
+  }
+
+  return (
+    <div className={styles.realTimeBillTableCont} ref={content1Dom}>
+      {dataList.map((item: any) => {
+        return (
+          <div
+            key={item.vehicle_id}
+            className={classNames({
+              [styles.realTimeBillTableRow]: true,
+            })}
+          >
+            <div style={{ width: '8%' }} title={item.vehicle_name}>
+              {item.vehicle_name}
+            </div>
+            <div
+              style={{ width: '8%' }}
+              className={`${styles.goodItem} ${styles1.overFlowEllipsis}`}
+              title={item.driverName}
+            >
+              {item.driverName}
+            </div>
+            <div style={{ width: '6%' }} className={styles1.overFlowEllipsis} title={item.temp1}>
+              {item.temp1}
+            </div>
+            <div style={{ width: '6%' }} className={styles1.overFlowEllipsis} title={item.temp2}>
+              {item.temp2}
+            </div>
+            <div style={{ width: '6%' }} className={styles1.overFlowEllipsis} title={item.temp3}>
+              {item.temp3}
+            </div>
+            <div style={{ width: '6%' }} className={styles1.overFlowEllipsis} title={item.temp4}>
+              {item.temp4}
+            </div>
+            <div style={{ width: '12%' }} className={styles1.overFlowEllipsis} title={item.gpstime}>
+              {item.gpstime ? moment(item.gpstime).format('MM/DD HH:mm:ss') : ''}
+            </div>
+            <div
+              style={{ width: '20%' }}
+              className={styles1.overFlowEllipsis}
+              title={item.alarmStr}
+            >
+              {item.alarmStr}
+            </div>
+            <div style={{ width: '18%' }} className={styles1.overFlowEllipsis} title={item.adree}>
+              {item.adree}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -3,11 +3,11 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-09 14:56:28
+ * @LastEditTime: 2024-07-22 14:42:12
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
-import { DatePicker, Space, message } from 'antd';
+import { DatePicker, Select, Space, message } from 'antd';
 import moment from 'moment';
 import classNames from 'classnames';
 import '@/global.less';
@@ -23,14 +23,22 @@ import { DATE_RANGE, IMAGE_PATH } from '@/utils/common';
 import { getMomentDate } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
-import { mapParams, typeList } from './common';
-import CarTree from './indexPig/CarTree';
+import FoodIndex from './food/Index';
+import { isFoodRole, mapParams, typeList } from './common';
 
+const { Option } = Select;
 const { RangePicker } = DatePicker;
 
 export default function Index() {
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
+  const deptList = currentUser.depts || [];
+  const rolesList = currentUser.roles || [];
+
+  const isColdChain = isFoodRole(); //是否食品角色
+  const adminRoles = ['admin'];//是否管理员
+  const isAdmin = rolesList.some((item) => adminRoles.includes(item.roleKey));
+  
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
@@ -46,12 +54,34 @@ export default function Index() {
   const [AMapParams, setAMapParams] = useState({
     ...mapParams,
   }); //amap所需参数 zoom   center
+  const [deptNoStr, setDeptNoStr] = useState([]); //当前选择的部门
+
   //  总日期筛选
   const [dateRange, setDateRange] = useState([
     // momentjs获取昨天
     moment().subtract(1, 'days').format('YYYY/MM/DD'),
     moment().format('YYYY/MM/DD'),
   ]); //选择猪场
+
+  const typeList = [
+    {
+      label: '饲料',
+      value: 'feed',
+      isShow: !isColdChain||isAdmin,
+    },
+    {
+      label: '猪只',
+      value: 'pig',
+      isShow: !isColdChain||isAdmin,
+    },
+    {
+      label: '食品',
+      value: 'food',
+      isShow: isColdChain||isAdmin,
+    },
+  ];
+
+
   useEffect(() => {
     //  监听页面信息
     const handleChangeIsFullscreen = () => {
@@ -69,6 +99,10 @@ export default function Index() {
   // 日期面板关闭后(希望关闭后才触发接口查询)
   const handleOpenChange = (open: boolean) => {
     setIsOpenDatePanel(open);
+  };
+  
+  const handleChange = (value: any) => {
+    setDeptNoStr(value);
   };
   // 全屏事件
   const handleFullscreen = (e: any) => {
@@ -89,6 +123,12 @@ export default function Index() {
   const onCloseBottom = () => {
     setIsShowBottom((isShowBottom) => !isShowBottom);
   };
+  // 控制所有面板
+  const onSetAllPanel=(val:boolean)=>{
+    setIsShowLeft(val)
+    setIsShowRight(val)
+    setIsShowBottom(val)
+  }
   // 退出全屏事件
   const handleExitFullscreen = () => {
     document.exitFullscreen();
@@ -119,6 +159,8 @@ export default function Index() {
     AMapParams,
     refreshFlag,
     isFullscreen,
+    onSetAllPanel,
+    deptNoStr
   };
   return (
     <div
@@ -149,9 +191,29 @@ export default function Index() {
         ></div>
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
-          <Space className={styles.currentDate}>
-            <span>{currentUser.roles[0].roleName}</span>
-          </Space>
+        <div className={styles.carrierSelect} id="carrierSelect">
+            <Select
+              style={{ width: '100%' }}
+              allowClear={true}
+              value={deptNoStr}
+              onChange={handleChange}
+              mode="multiple"
+              maxTagCount={1}
+              maxTagTextLength={4}
+              placeholder="切换组织"
+              getPopupContainer={() => document.getElementById('carrierSelect')} //不然全屏模式下打不开
+            >
+              {Array.isArray(deptList)
+                ? deptList.map((item: any) => {
+                    return (
+                      <Option key={item.deptId} value={item.deptId}>
+                        {item.deptName}
+                      </Option>
+                    );
+                  })
+                : ''}
+            </Select>
+          </div>
           <div className={styles.leftWarpDate} id="rangePicker">
             <RangePicker
               value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
@@ -164,9 +226,7 @@ export default function Index() {
               getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
             />
           </div>
-          <div className={styles.leftRefreshIcon} onClick={handleRefresh}>
-            <ReloadOutlined />
-          </div>
+          <ReloadOutlined className={styles.leftRefreshIcon} onClick={handleRefresh} />
         </div>
         {/* 头部右边 */}
         <div className={styles.headerRightWarp}>
@@ -190,20 +250,36 @@ export default function Index() {
             );
           })}
         </div>
-        <div
+        {
+          activeTab==='food'?'': <div
           className={styles.fullScreenIcon}
           onClick={isFullscreen ? handleExitFullscreen : handleFullscreen}
         >
           {isFullscreen ? '' : <FullscreenOutlined />}
         </div>
+        }
+       
       </div>
-      {['feed', 'pig', 'food'].includes(activeTab) ? (
+      {['feed', 'pig'].includes(activeTab) ? (
         <FeedIndex
           activeTab={activeTab}
           setSubActiveTab={setSubActiveTab}
           dateRange={dateRange}
           isOpenDatePanel={isOpenDatePanel}
           refreshFlag={refreshFlag}
+          deptNoStr={deptNoStr}
+        />
+      ) : (
+        ''
+      )}
+      {['food'].includes(activeTab) ? (
+        <FoodIndex
+          activeTab={activeTab}
+          setSubActiveTab={setSubActiveTab}
+          dateRange={dateRange}
+          isOpenDatePanel={isOpenDatePanel}
+          refreshFlag={refreshFlag}
+          deptNoStr={deptNoStr}
         />
       ) : (
         ''
@@ -221,14 +297,16 @@ export default function Index() {
               isOpenDatePanel={isOpenDatePanel}
               onCloseLeft={onCloseLeft}
               refreshFlag={refreshFlag}
+              deptNoStr={deptNoStr}
             />
             {/* 左二 */}
-            <DeviceOnline dateRange={dateRange} isOpenDatePanel={isOpenDatePanel} />
+            <DeviceOnline deptNoStr={deptNoStr} />
             {/* 左三 */}
             <AbnormalWarn
               refreshFlag={refreshFlag}
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
+              deptNoStr={deptNoStr}
             />
           </div>
 
@@ -249,18 +327,21 @@ export default function Index() {
               onCloseRight={onCloseRight}
               isAmapVisible={isAmapVisible}
               refreshFlag={refreshFlag}
+              deptNoStr={deptNoStr}
             />
             {/* 右二 */}
             <RouteFollowing
               refreshFlag={refreshFlag}
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
+              deptNoStr={deptNoStr}
             />
             {/* 右三 */}
             <CarrierCapacity
               refreshFlag={refreshFlag}
               dateRange={dateRange}
               isOpenDatePanel={isOpenDatePanel}
+              deptNoStr={deptNoStr}
             />
           </div>
 
