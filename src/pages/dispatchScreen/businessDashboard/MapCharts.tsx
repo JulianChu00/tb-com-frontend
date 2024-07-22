@@ -3,9 +3,9 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-19 15:02:11
+ * @LastEditTime: 2024-07-19 16:22:25
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
 import china from '../China.json';
 import province from '../Province.json';
@@ -24,7 +24,9 @@ import {
   trackTooltip,
   getPlateNumberObj,
   isFoodRole,
+  throttleTime,
 } from '../common';
+import _ from 'lodash';
 import moment from 'moment';
 import styles from './index.less';
 import TopCard from '../components/TopCard';
@@ -35,12 +37,10 @@ import CarToolTipBox from './CarToolTipBox';
 import ColdCard from './ColdCard';
 import {
   getRegionData,
-  getCenterTop,
   getFeedFactoryList,
   getWayBillByFeedFactory,
   getBreedingUnitLocation,
   getWayBillByBreedingUnit,
-  getCarLocationList,
   getTopStatistics,
   getCarrierCarStatistics,
   getFoodFactoryLocation,
@@ -54,7 +54,6 @@ import { CloseCircleOutlined, DownOutlined } from '@ant-design/icons';
 import AddressModal from '../components/AddressModal';
 import CarFilterTag from './CarFilterTag';
 import CarTree from './CarTree';
-const Name_Space = 'globalDva';
 
 const DEFAULT_CENTER = [107.2461, 33.0361];
 const ZOOM = 2;
@@ -124,6 +123,8 @@ function MapCharts(props: any) {
   const [pigFactory, setPigFactory] = useState([]); //养殖场数据
   const [foodFactory, setFoodFactory] = useState([]); //食品工厂数据
   const [foodCustomer, setFoodCustomer] = useState([]); //食品客户数据
+  const [isPigVisible, setIsPigVisible] = useState(true); //是否显示猪场 默认显示
+
   const queryData = () => {
     const params = {
       startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
@@ -999,7 +1000,6 @@ function MapCharts(props: any) {
       }
       // 点击饲料厂
       if (['siliaochang', 'feedOfBill'].includes(params.seriesName)) {
-
         handleFeedData(params.name, params.data.value);
       }
       if (['pigOfBill', 'zhuchang'].includes(params.seriesName)) {
@@ -1286,6 +1286,23 @@ function MapCharts(props: any) {
     myChart?.resize();
   };
 
+  // 点击显示、隐藏猪场
+  const handleShowPig = (e: any) => {
+    console.log(1111);
+    // 阻止冒泡
+
+    throttledClickHandler(e, !isPigVisible, pigFactory);
+  };
+  const throttledClickHandler = useCallback(
+    _.throttle((e, val, pigData) => {
+      // 处理点击事件，例如发送请求、更新状态等
+      setIsPigVisible(val);
+      const data = val ? pigData : [];
+      setPigFactoryPoint(data);
+    }, throttleTime), // 设置节流时间为1000毫秒
+    [], // 依赖数组为空，因为这里不需要响应任何React状态或属性的变化
+  );
+
   const addressModalProps = {
     addressModalVisible,
     setAddressModalVisible,
@@ -1330,7 +1347,7 @@ function MapCharts(props: any) {
           amapCarSeries={amapCarSeries}
           AMapParams={AMapParams}
           feedFactory={feedFactory}
-          pigFactory={pigFactory}
+          pigFactory={isPigVisible ? pigFactory : []}
           foodFactory={foodFactory}
           foodCustomer={foodCustomer}
           dateRange={dateRange}
@@ -1433,8 +1450,8 @@ function MapCharts(props: any) {
           </div>
         ) : (
           <div className={styles.legendRow}>
-            <div className={styles.legendIcon1}>
-              <div></div>
+            <div className={styles.legendIcon1} onClick={handleShowPig}>
+              <div style={{ backgroundColor: isPigVisible ? '#00ffbf' : 'transparent' }}></div>
             </div>
             <span>猪场({pigFactory.length})</span>
           </div>

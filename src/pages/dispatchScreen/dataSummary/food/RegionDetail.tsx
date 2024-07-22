@@ -1,16 +1,9 @@
 /*
  * @fileTile:
- * @Description:
- * @Autor: zsf
- * @Date: 2024-07-11 11:24:13
- * @LastEditTime: 2024-07-17 14:50:04
- */
-/*
- * @fileTile:
  * @Description: 月度各大区发运数据明细
  * @Autor: zsf
  * @Date: 2024-07-11 11:24:13
- * @LastEditTime: 2024-07-11 14:03:14
+ * @LastEditTime: 2024-07-22 10:35:47
  */
 import React, { useRef, useEffect, useState } from 'react';
 import styles from '../dataSummary.less';
@@ -60,6 +53,14 @@ export default function RegionDetail(props: any) {
               color: colorList[index],
               borderRadius: 2,
             },
+            label: {
+              show: true,
+              formatter: function (data) {
+                return data.value > 0 ? data.value : '';
+              },
+              position: 'top',
+              color: '#fff',
+            },
             data: Array.isArray(item.detail) ? item.detail.map((item) => item.cnt) : [],
           };
         });
@@ -96,8 +97,8 @@ export default function RegionDetail(props: any) {
       tooltip: {
         trigger: 'axis',
         axisPointer: {
-          type: 'shadow'
-        }
+          type: 'shadow',
+        },
       },
       grid: {
         top: '25%',
@@ -144,6 +145,10 @@ export default function RegionDetail(props: any) {
       ],
       yAxis: [
         {
+          name: '(辆)',
+          nameTextStyle: {
+            color: 'rgba(255,255,255,0.8)',
+          },
           axisLabel: {
             color: '#E8E8E8',
           },

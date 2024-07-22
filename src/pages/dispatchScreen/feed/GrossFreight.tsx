@@ -3,7 +3,7 @@
  * @Description: 运费总金额
  * @Autor: zsf
  * @Date: 2024-05-06 13:43:24
- * @LastEditTime: 2024-07-16 13:07:15
+ * @LastEditTime: 2024-07-22 11:06:54
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './grossFreight.less';
@@ -33,7 +33,6 @@ export default function GrossFreight(props: any) {
     '#00FFBF',
   ];
   const initCharts = () => {
-    if (!dataList.length) return;
     chartInstance.current = echarts.init(grossFreightRef.current);
     chartInstance.current.clear();
     const option = {
@@ -62,7 +61,7 @@ export default function GrossFreight(props: any) {
         },
       },
       legend: {
-        // show: false,
+        show: Array.isArray(dataList) && dataList.length ? true : false,
         orient: 'vertical',
         right: 10,
         top: 'middle',
@@ -84,6 +83,7 @@ export default function GrossFreight(props: any) {
               item.value > 10000 ? '万' : ''
             }`;
           }
+          return '';
         },
       },
       toolbox: {
@@ -147,10 +147,8 @@ export default function GrossFreight(props: any) {
         <div className={styles.feedLeftTopWarp}>
           <Loading show={loading} tip="加载中" />
         </div>
-      ) : new_number ? (
-        <div className={styles.feedLeftTopWarp} ref={grossFreightRef}></div>
       ) : (
-        <div className={styles.feedLeftTopWarp}></div>
+        <div className={styles.feedLeftTopWarp} ref={grossFreightRef}></div>
       )}
       {new_number ? (
         <div className={styles.pieTitle}>

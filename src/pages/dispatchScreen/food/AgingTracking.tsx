@@ -3,7 +3,7 @@
  * @Description: 时效跟踪&耗时分析
  * @Autor: zsf
  * @Date: 2024-07-12 14:49:38
- * @LastEditTime: 2024-07-18 11:02:17
+ * @LastEditTime: 2024-07-22 13:02:11
  */
 import React, { useEffect, useState } from 'react';
 import styles from './food.less';
@@ -56,6 +56,24 @@ export default function AgingTracking(props: any) {
       ...page,
     }).then((res: any) => {
       if (res.code === 200) {
+        const data = res.rows.map((item) => {
+          const nodeList = item.nodeList || [];
+          // 遍历数组，直到倒数第二个元素
+          for (let i = 0; i < nodeList.length - 1; i++) {
+            // 检查后一个元素是否存在
+            if (nodeList[i + 1]) {
+              // 假设我们要移动的是'value'属性
+              // 如果后一个元素有'value'属性，就将它放到前一个元素的'nextValue'属性中
+              if (nodeList[i + 1].nodeName !== undefined) {
+                nodeList[i].costTimeNew = nodeList[i + 1].costTime;
+              }
+            }
+          }
+          return {
+            ...item,
+            nodeList,
+          };
+        });
         setDataList(res.rows);
         setTotalData(res.total);
         setLoading(false);
@@ -140,7 +158,7 @@ export default function AgingTracking(props: any) {
                                 <div className={styles.nodeTime}>
                                   {node.nodeTime ? moment(node.nodeTime).format('YYYY-MM-DD') : ''}
                                   <br />
-                                  {node.nodeTime ? moment(node.nodeTime).format('HH-mm-ss') : ''}
+                                  {node.nodeTime ? moment(node.nodeTime).format('HH:mm:ss') : ''}
                                 </div>
                               </div>
                               {/*  最后一个数据不需要箭头指向线*/}
@@ -149,7 +167,7 @@ export default function AgingTracking(props: any) {
                               ) : (
                                 <div className={styles.intervalLine}>
                                   <div className={styles.intervalNum}>
-                                    {toHoursAndMinutes(node.costTime)}
+                                    {toHoursAndMinutes(node.costTimeNew)}
                                   </div>
                                   <div className={styles.intervalNumLine}></div>
                                   <div className={styles.intervalArrow}></div>

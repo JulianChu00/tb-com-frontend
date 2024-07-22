@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-19 15:10:31
+ * @LastEditTime: 2024-07-22 10:13:11
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -260,6 +260,26 @@ export default function CarTree(props: any) {
           const lat = trackList.length ? trackList[trackList.length - 1].lat : '';
           const lon = trackList.length ? trackList[trackList.length - 1].lon : '';
           if (Array.isArray(trackList) && trackList.length) {
+            carData = trackList.length
+              ? [
+                  {
+                    name: '车辆',
+                    value: trackList.length
+                      ? [
+                          Number(trackList[trackList.length - 1].lon),
+                          Number(trackList[trackList.length - 1].lat),
+                        ]
+                      : [],
+                    ...rest,
+                    naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
+                    distance: 0,
+                    duration: 0,
+                    plateNumber: item.plate_number,
+                    startPoint: item.loading_place,
+                    endPoint: item.unloading_place,
+                  },
+                ]
+              : [];
             // 剩余里程
             let remainingData = await getDrivingRoutePlanning({
               startPointLocation: `${lat},${lon}`,
@@ -280,7 +300,6 @@ export default function CarTree(props: any) {
                         : [],
                       ...rest,
                       naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
-
                       distance,
                       duration,
                       plateNumber: item.plate_number,
@@ -289,6 +308,8 @@ export default function CarTree(props: any) {
                     },
                   ]
                 : [];
+            } else {
+              message.error(remainingData.msg || '查询车辆剩余里程数据失败');
             }
           }
         } else {

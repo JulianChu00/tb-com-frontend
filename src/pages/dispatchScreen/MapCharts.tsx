@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-19 14:39:53
+ * @LastEditTime: 2024-07-22 10:02:56
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -898,7 +898,16 @@ function MapCharts(props: any) {
     if (['车辆数据'].includes(seriesName)) {
       tipHtml = provinceTooltip(params);
     }
-    if (['siliaochang', 'feedOfBill', 'cheliang', 'plateNumber'].includes(seriesName)) {
+    if (
+      [
+        'siliaochang',
+        'feedOfBill',
+        'cheliang',
+        'plateNumber',
+        'foodFactory',
+        'foodCustomer',
+      ].includes(seriesName)
+    ) {
       tipHtml = `<div style="padding:5px">${params.name}</div>`;
     }
     if (['plateNumberCircle'].includes(seriesName)) {

@@ -3,12 +3,12 @@
  * @Description: 设备&温度异常
  * @Autor: zsf
  * @Date: 2024-05-07 14:01:47
- * @LastEditTime: 2024-07-18 15:22:52
+ * @LastEditTime: 2024-07-22 11:04:17
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './food.less';
 import styles1 from '@/pages/commonStyle.less';
-
+import _ from 'lodash'
 import BoxHeader from '../components/BoxHeader';
 import classNames from 'classnames';
 import { Loading } from '@/components/Loading';
@@ -90,7 +90,8 @@ export default function TemperatureAbnormal(props: any) {
 
     }).then((res: any) => {
       if (res.code === 200) {
-        setDataList(res.data);
+        const new_list = _.slice(res.data, 0, 20);
+        setDataList(new_list);
         setLoading(false);
         if (res.data.length) {
           if (timerRef.current) {
