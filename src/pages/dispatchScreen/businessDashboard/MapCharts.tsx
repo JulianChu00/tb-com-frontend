@@ -1033,6 +1033,7 @@ function MapCharts(props: any) {
         name: '',
         coordinates: [],
       });
+      console.log(routeData, truckPlanData, '111');
     });
     return () => {
       myChart.dispose(); // 清理chart实例

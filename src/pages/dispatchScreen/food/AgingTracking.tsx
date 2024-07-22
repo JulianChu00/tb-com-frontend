@@ -3,7 +3,7 @@
  * @Description: 时效跟踪&耗时分析
  * @Autor: zsf
  * @Date: 2024-07-12 14:49:38
- * @LastEditTime: 2024-07-22 13:02:11
+ * @LastEditTime: 2024-07-22 19:47:52
  */
 import React, { useEffect, useState } from 'react';
 import styles from './food.less';
@@ -158,7 +158,7 @@ export default function AgingTracking(props: any) {
                                 <div className={styles.nodeTime}>
                                   {node.nodeTime ? moment(node.nodeTime).format('YYYY-MM-DD') : ''}
                                   <br />
-                                  {node.nodeTime ? moment(node.nodeTime).format('HH:mm:ss') : ''}
+                                  {node.nodeTime && moment(node.nodeTime).format('HH:mm:ss')!=='00:00:00' ?moment(node.nodeTime).format('HH:mm:ss'): ''}
                                 </div>
                               </div>
                               {/*  最后一个数据不需要箭头指向线*/}
