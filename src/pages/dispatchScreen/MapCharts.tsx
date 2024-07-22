@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-22 10:02:56
+ * @LastEditTime: 2024-07-22 15:39:31
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -22,6 +22,7 @@ import {
   getBreedingUnitLocation,
   getWayBillByBreedingUnit,
   getCarLocationList,
+  getWayBillFoodByFactory,
 } from '@/services/Screen';
 
 import * as echarts from 'echarts'; //全局引入 ，可按需引入
@@ -403,16 +404,44 @@ function MapCharts(props: any) {
     chartInstance.current.resize();
   };
   const setAbnormalCarPoint = (dataList: any) => {
-    const carSeries = option.series.filter((it) => it.name === 'cheliang');
+    const { features } = province;
+    const carSeriesIndex = option.series.findIndex((it) => it.name === 'cheliang');
     let new_option = [];
-    if (carSeries.length) {
+    if (carSeriesIndex > -1) {
       new_option = {
         ...option,
         series: option.series.map((item) => {
           if (item.name === 'cheliang') {
             return {
               ...item,
-              data: dataList,
+              data: dataList.map((item) => {
+                // 当isChinaMap为false时候需要判断item中的pro是不是在province
+                // let isLabel = true;
+                // if (!isChinaMap) {
+                //   const shengfen = item.shengfen;
+                //   const shengfenIndex = features.findIndex(
+                //     (it: any) => it.properties.name === shengfen,
+                //   );
+                //   isLabel = shengfenIndex > -1 ? true : false;
+                // }
+                return {
+                  ...item,
+                  label: {
+                    // show: isChinaMap ? true : isLabel,
+                    show:true,
+                    color: '#fff',
+                    fontSize: 14,
+                    borderWidth: 0,
+                    backgroundColor: 'rgba(0, 25, 52, 0.8)',
+                    borderRadius: 2,
+                    padding: [4, 5],
+                    offset: [45, 0],
+                    formatter: (params: any) => {
+                      return params.name;
+                    },
+                  },
+                };
+              }),
             };
           } else {
             return item;
@@ -437,20 +466,25 @@ function MapCharts(props: any) {
               borderColor: 'rgba(255, 107, 107, 0.3)',
               borderWidth: 4,
             },
-            label: {
-              show: true,
-              color: '#fff',
-              fontSize: 14,
-              borderWidth: 0,
-              backgroundColor: 'rgba(0, 25, 52, 0.8)',
-              borderRadius: 2,
-              padding: [4, 5],
-              offset: [45, 0],
-              formatter: (params: any) => {
-                return params.name;
-              },
-            },
-            data: dataList,
+
+            data: dataList.map((item) => {
+              return {
+                ...item,
+                label: {
+                  show: true,
+                  color: '#fff',
+                  fontSize: 14,
+                  borderWidth: 0,
+                  backgroundColor: 'rgba(0, 25, 52, 0.8)',
+                  borderRadius: 2,
+                  padding: [4, 5],
+                  offset: [45, 0],
+                  formatter: (params: any) => {
+                    return params.name;
+                  },
+                },
+              };
+            }),
           },
         ],
       };
@@ -820,9 +854,52 @@ function MapCharts(props: any) {
           });
         });
       }
+      if (params.seriesName === 'foodFactory') {
+        handleFoodFactoryData(params.data, params.value);
+      }
     });
   }, []);
+  // 点击食品工厂 查询进出场数据
+  const handleFoodFactoryData = (factoryData: any, value: any) => {
+    const { factory, location } = factoryData;
+    getWayBillFoodByFactory({
+      startDate: moment(latestDateRange.current[0]).format('YYYY-MM-DD'),
+      endDate: moment(latestDateRange.current[1]).format('YYYY-MM-DD'),
+      limitSize: 100,
+      factoryName: factory,
+    }).then((res: any) => {
+      if (res.code !== 200) return;
+      const { fromList, toList } = res.data;
+      // 过滤掉经纬度为Null或者0的数据
+      const fromLineData = getLineData(fromList);
+      const toLineData = getLineData(toList);
+      const seriesData = setLinesData(option, fromLineData, toLineData);
+      const new_option = {
+        ...option,
+        tooltip: {
+          ...option.tooltip,
+          formatter: function () {
+            let tipHtml = vehicleTooltip(res.data);
+            return tipHtml;
+          },
+        },
+        // geo: [
+        //   {
+        //     ...option.geo,
+        //     zoom: 9,
+        //     center: value,
+        //   },
+        // ],
+        series: seriesData,
+      };
+      option = new_option;
 
+      myChart?.setOption({
+        ...new_option,
+      });
+      myChart?.resize();
+    });
+  };
   useEffect(() => {
     // 日期有变化时，重新获取数据
     if (!isOpenDatePanel) {
@@ -856,7 +933,7 @@ function MapCharts(props: any) {
   }, []);
   useEffect(() => {
     setAbnormalCarPoint(anbormalCarList);
-  }, [anbormalCarList]);
+  }, [anbormalCarList, isChinaMap]);
   useEffect(() => {
     chartInstance.current.on('geoRoam', function (params) {
       var zoomLevel = chartInstance.current.getOption().geo[0].zoom;

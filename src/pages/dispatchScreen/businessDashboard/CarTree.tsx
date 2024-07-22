@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-22 10:13:11
+ * @LastEditTime: 2024-07-22 14:23:44
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -193,6 +193,7 @@ export default function CarTree(props: any) {
                 plateNumber: item.plate_number,
                 startPoint: item.loading_place || '',
                 endPoint: item.unloading_place || '',
+                status: item.status,
               },
             ]
           : [];
@@ -212,6 +213,7 @@ export default function CarTree(props: any) {
                   value: location ? [Number(location.lng), Number(location.lat)] : [],
                   ...rest,
                   naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
+                  status: item.status,
 
                   distance,
                   duration,
@@ -240,82 +242,7 @@ export default function CarTree(props: any) {
               };
             })
           : [];
-      // 没有实时上报的 再查询车辆实时位置
-      if (!location) {
-        // 查询车辆实时位置
-        let res = await queryRouterPath({
-          carNo: item.plate_number,
-          carColor: 2,
-          parkMins: 10,
-          startPoint: item.loading_place,
-          endPoint: item.unloading_place,
-          startPointLocation: startLocation ? `${startLocation.lat},${startLocation.lng}` : '',
-          endPointLocation: endLocation ? `${endLocation.lat},${endLocation.lng}` : '',
-          // 当前时间往前十分钟
-          startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
-          endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
-        });
-        if (res.code === 200) {
-          const trackList = res.rows.length ? res.rows[0].trackList : [];
-          const lat = trackList.length ? trackList[trackList.length - 1].lat : '';
-          const lon = trackList.length ? trackList[trackList.length - 1].lon : '';
-          if (Array.isArray(trackList) && trackList.length) {
-            carData = trackList.length
-              ? [
-                  {
-                    name: '车辆',
-                    value: trackList.length
-                      ? [
-                          Number(trackList[trackList.length - 1].lon),
-                          Number(trackList[trackList.length - 1].lat),
-                        ]
-                      : [],
-                    ...rest,
-                    naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
-                    distance: 0,
-                    duration: 0,
-                    plateNumber: item.plate_number,
-                    startPoint: item.loading_place,
-                    endPoint: item.unloading_place,
-                  },
-                ]
-              : [];
-            // 剩余里程
-            let remainingData = await getDrivingRoutePlanning({
-              startPointLocation: `${lat},${lon}`,
-              endPoint: item.unloading_place,
-            });
-            if (remainingData?.code === 200) {
-              const distance = remainingData.data?.distance; //米
-              const duration = remainingData.data?.duration; //分钟
-              carData = trackList.length
-                ? [
-                    {
-                      name: '车辆',
-                      value: trackList.length
-                        ? [
-                            Number(trackList[trackList.length - 1].lon),
-                            Number(trackList[trackList.length - 1].lat),
-                          ]
-                        : [],
-                      ...rest,
-                      naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
-                      distance,
-                      duration,
-                      plateNumber: item.plate_number,
-                      startPoint: item.loading_place,
-                      endPoint: item.unloading_place,
-                    },
-                  ]
-                : [];
-            } else {
-              message.error(remainingData.msg || '查询车辆剩余里程数据失败');
-            }
-          }
-        } else {
-          message.error(res.msg || '查询车辆实时位置失败');
-        }
-      }
+
       const { polyline, ...rest2 } = routes;
       const speed = routes.speed ? JSON.parse(routes.speed) : [];
       // const polyline = routes.polyline ? JSON.parse(routes.polyline) : [];

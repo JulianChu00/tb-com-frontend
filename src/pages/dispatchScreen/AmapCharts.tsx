@@ -177,10 +177,10 @@ function AmapCharts(props: any) {
     // 优先看车
     if (Array.isArray(amapCarSeries) && amapCarSeries.length) {
       defaultCenter = amapCarSeries[0].value;
-    } else if (Array.isArray(amapRouteSeries) && amapRouteSeries.length) {
+    } else if (Array.isArray(truckPlanData) && truckPlanData.length) {
       const centerPoint =
-        Array.isArray(amapRouteSeries) && amapRouteSeries.length
-          ? amapRouteSeries[Math.floor(amapRouteSeries.length / 2)]
+        Array.isArray(truckPlanData) && truckPlanData.length
+          ? truckPlanData[Math.floor(truckPlanData.length / 2)]
           : '';
       // 路线中心点
       defaultCenter = centerPoint ? centerPoint.coords[0] : [117.2461, 32.0361];
@@ -503,8 +503,9 @@ function AmapCharts(props: any) {
   const handleFoodFactoryData = (factoryData: any) => {
     const { factory } = factoryData;
     getWayBillFoodByFactory({
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      startDate: moment(dateRange.current[0]).format('YYYY-MM-DD'),
+      endDate: moment(dateRange.current[1]).format('YYYY-MM-DD'),
+
       limitSize: 100,
       factoryName: factory,
     }).then((res: any) => {
@@ -906,13 +907,14 @@ function AmapCharts(props: any) {
               ? amapCarSeries.map((item) => {
                   const distance = item.distance || 0; //米
                   const duration = item.duration || 0; //分钟
+                  const status = item.status || ''; //分钟
                   return {
                     ...item,
                     value: item.value,
                     label: {
                       show: true,
                       formatter: (params) => {
-                        if (!duration) return '';
+                        if (status == '4' || !duration) return '';
                         // 换算成公里
                         const distanceInKilometers = (Number(distance) / 1000).toFixed(2);
                         return ` 距离终点${distanceInKilometers}公里\n预计${duration}分钟 `;

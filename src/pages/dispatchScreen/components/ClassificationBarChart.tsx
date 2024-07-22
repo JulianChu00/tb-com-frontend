@@ -3,7 +3,7 @@
  * @Description: 分类柱状图
  * @Autor: zsf
  * @Date: 2024-05-07 09:48:45
- * @LastEditTime: 2024-07-16 16:46:02
+ * @LastEditTime: 2024-07-22 13:23:34
  */
 import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
@@ -54,7 +54,8 @@ export default function ClassificationBarChart(props: any) {
           color: '#59588D',
           axisLine: {
             lineStyle: {
-              color: '#272456',
+              color: 'rgba(255,255,255,0.1)',
+              type: 'dashed',
             },
           },
           axisTick: {

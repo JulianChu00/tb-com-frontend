@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-22 10:45:26
+ * @LastEditTime: 2024-07-22 14:42:12
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -24,7 +24,7 @@ import { getMomentDate } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
 import FoodIndex from './food/Index';
-import { mapParams, typeList } from './common';
+import { isFoodRole, mapParams, typeList } from './common';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -33,6 +33,11 @@ export default function Index() {
   const userInfo = sessionStorage.getItem('userInfo');
   const currentUser = JSON.parse(userInfo as any);
   const deptList = currentUser.depts || [];
+  const rolesList = currentUser.roles || [];
+
+  const isColdChain = isFoodRole(); //是否食品角色
+  const adminRoles = ['admin'];//是否管理员
+  const isAdmin = rolesList.some((item) => adminRoles.includes(item.roleKey));
   
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择猪场
@@ -57,6 +62,26 @@ export default function Index() {
     moment().subtract(1, 'days').format('YYYY/MM/DD'),
     moment().format('YYYY/MM/DD'),
   ]); //选择猪场
+
+  const typeList = [
+    {
+      label: '饲料',
+      value: 'feed',
+      isShow: !isColdChain||isAdmin,
+    },
+    {
+      label: '猪只',
+      value: 'pig',
+      isShow: !isColdChain||isAdmin,
+    },
+    {
+      label: '食品',
+      value: 'food',
+      isShow: isColdChain||isAdmin,
+    },
+  ];
+
+
   useEffect(() => {
     //  监听页面信息
     const handleChangeIsFullscreen = () => {

@@ -3,7 +3,7 @@
  * @Description: 月度发运数据
  * @Autor: zsf
  * @Date: 2024-07-11 09:38:54
- * @LastEditTime: 2024-07-16 11:16:52
+ * @LastEditTime: 2024-07-22 13:19:32
  */
 import React, { useState, useEffect } from 'react';
 import styles from '../dataSummary.less';
@@ -114,7 +114,7 @@ export default function MonthlyData(props: any) {
       },
     },
     {
-      title: '配送吨位运费',
+      title: '配送吨均运费',
       dataIndex: 'amount_avg_ton',
       key: 'amount_avg_ton',
       width: '15%',

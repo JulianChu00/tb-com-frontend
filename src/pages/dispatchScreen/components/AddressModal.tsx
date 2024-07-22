@@ -3,7 +3,7 @@
  * @Description:大区-猪场选择弹窗
  * @Autor: zsf
  * @Date: 2024-04-23 14:59:26
- * @LastEditTime: 2024-07-01 10:00:43
+ * @LastEditTime: 2024-07-22 14:09:29
  */
 import React, { useEffect, useState } from 'react';
 import styles from './addressModal.less';
@@ -257,8 +257,8 @@ export default function AddressModal(props: any) {
           <Button
             className={styles.cancleBtn}
             onClick={() => {
-              setFeedFactoryPoint('');
-              setPigFactoryPoint('');
+              setFeedFactoryPoint([]);
+              setPigFactoryPoint([]);
               setAddressModalVisible(false);
             }}
           >

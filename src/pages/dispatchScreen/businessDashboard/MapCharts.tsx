@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-19 16:22:25
+ * @LastEditTime: 2024-07-22 14:00:38
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -485,8 +485,8 @@ function MapCharts(props: any) {
   const handleFoodFactoryData = (factoryData: any, value: any) => {
     const { factory, location } = factoryData;
     getWayBillFoodByFactory({
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      startDate: moment(latestDateRange.current[0]).format('YYYY-MM-DD'),
+      endDate: moment(latestDateRange.current[1]).format('YYYY-MM-DD'),
       limitSize: 100,
       factoryName: factory,
     }).then((res: any) => {
@@ -505,13 +505,13 @@ function MapCharts(props: any) {
             return tipHtml;
           },
         },
-        geo: [
-          {
-            ...option.geo,
-            zoom: 9,
-            center: value,
-          },
-        ],
+        // geo: [
+        //   {
+        //     ...option.geo,
+        //     zoom: 9,
+        //     center: value,
+        //   },
+        // ],
         series: seriesData,
       };
       option = new_option;

@@ -1024,12 +1024,8 @@ export default function OrderListManage(props: any) {
       valueType: 'select',
       order: 12,
       hideInTable: true,
+      valueEnum: formatData(deptList),
       fieldProps: {
-        options: deptList,
-        fieldNames: {
-          label: 'deptName',
-          value: 'deptId',
-        },
         mode: 'multiple',
         showSearch: true,
         maxTagCount: 1,

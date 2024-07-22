@@ -3,7 +3,7 @@
  * @Description: 月度各大区发运数据明细
  * @Autor: zsf
  * @Date: 2024-07-11 11:24:13
- * @LastEditTime: 2024-07-22 10:35:47
+ * @LastEditTime: 2024-07-22 13:20:23
  */
 import React, { useRef, useEffect, useState } from 'react';
 import styles from '../dataSummary.less';
@@ -125,7 +125,8 @@ export default function RegionDetail(props: any) {
           color: '#59588D',
           axisLine: {
             lineStyle: {
-              color: '#272456',
+              color: 'rgba(255,255,255,0.1)',
+              type: 'dashed',
             },
           },
           axisLabel: {
