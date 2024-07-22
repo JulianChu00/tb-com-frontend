@@ -3,13 +3,13 @@
  * @Description: 月度发车
  * @Autor: zsf
  * @Date: 2024-07-16 11:30:34
- * @LastEditTime: 2024-07-17 08:43:27
+ * @LastEditTime: 2024-07-22 19:46:28
  */
 
 import React, { useState, useEffect } from 'react';
 import styles from '../dataSummary.less';
 import { getMomentDate } from '@/utils/utils';
-import { Button, DatePicker, message, Table } from 'antd';
+import { Button, DatePicker, message, Table, Tooltip } from 'antd';
 import moment from 'moment';
 import { IMAGE_PATH } from '@/utils/common';
 import { getFoodMonthTransportTotal, getFoodMonthFreightTotal } from '@/services/Screen';
@@ -111,7 +111,8 @@ export default function MonthDepart(props: any) {
     <div className={styles.regionDataWarp}>
       <div className={styles.headerBoxWarp}>
         <div className={styles.boxIconWarp}></div>
-        <div>月度发车情况</div>
+        <div>月度发车情况（此处统计调度人员已确认的单据）</div>
+       
       </div>
       <div className={styles.monthlyDataContent}>
         <div className={styles.departureCondition}>

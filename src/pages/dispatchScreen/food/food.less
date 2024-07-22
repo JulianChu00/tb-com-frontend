@@ -32,7 +32,6 @@
 // 单据处理情况
 .documentHandlingIndex {
   width: calc(100% - @boxHeaderHeight);
-  height: 150px;
   margin: 0 auto;
   margin-top: 20px;
   background: rgba(11, 45, 105, 0.6);
@@ -55,7 +54,6 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: calc(100% - @boxHeaderHeight);
     padding: 20px 0;
     overflow-x: auto;
     overflow-y: hidden;
@@ -63,6 +61,8 @@
     .px2vw(padding-left, 20);
     .px2vw(padding-right, 20);
     .balanceCard {
+      height: 80px;
+
       background: linear-gradient(
         180deg,
         rgba(236, 210, 72, 0.05) 0%,
@@ -86,6 +86,7 @@
       }
     }
     .normalCard {
+      height: 80px;
       background: linear-gradient(180deg, rgba(0, 98, 181, 0) 0%, rgba(0, 98, 181, 0.76) 100%);
       border: 1px solid #0062b5;
       .cardTop {

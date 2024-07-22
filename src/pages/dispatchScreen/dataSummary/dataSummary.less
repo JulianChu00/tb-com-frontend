@@ -3,6 +3,7 @@
 @headerHeight: (80/1080) * 100vh;
 @boxHeaderHeight: (40/1080) * 100vh;
 @billHeaderHeight: (110/1080) * 100vh;
+@tableHeader: (60/1080) * 100vh;
 
 // ::-webkit-scrollbar {
 //   display: none;
@@ -108,6 +109,8 @@
         .px2vw(margin-left, 15);
         .px2vw(margin-right, 15);
         .px2vw(width, 250);
+        .px2vw(height, 32);
+
         :global(.ant-picker) {
           box-sizing: border-box;
           background: rgba(0, 60, 130, 0.8);
@@ -378,7 +381,7 @@
           height: calc(100% - @boxHeaderHeight - 30px);
         }
         .pigTableWarp {
-          height: calc(100% - @boxHeaderHeight);
+          height: calc(100% - @boxHeaderHeight - 30px);
         }
         .tableWarp {
           position: relative;
@@ -388,7 +391,6 @@
           .px2vw(padding-left, 20);
           .px2vw(padding-right, 20);
           .px2vh(padding-top, 23);
-          .px2vh(padding-bottom, 23);
 
           .leftTableBox {
             width: 540px;
@@ -620,6 +622,7 @@
           }
           .rightFeedTableBox {
             width: calc((100% - 80px) / 2);
+            height: 100%;
             overflow: hidden;
           }
           .rightTableHeader {
@@ -680,7 +683,7 @@
           }
           .rightTableBody {
             position: relative;
-            height: calc(100% - 70px);
+            height: calc(100% - @tableHeader);
             overflow-y: auto;
             .px2vh(min-height, 200);
             .tableTr {
