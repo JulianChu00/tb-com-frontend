@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-22 19:29:50
+ * @LastEditTime: 2024-07-23 15:17:31
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -16,7 +16,6 @@ import moment from 'moment';
 import { Loading } from '@/components/Loading';
 import { usePublish } from '@/utils/pubsubHook';
 
-import { queryRouterPath } from '@/services/Common';
 import { getWayBillMileageWeigh, getDrivingRoutePlanning } from '@/services/Screen';
 
 const { TreeNode } = Tree;
@@ -150,25 +149,30 @@ export default function CarTree(props: any) {
     return updatedArr;
   };
   const handleChangeMap = async (item: any) => {
-    const { start_point_location, end_point_location, loading_place, unloading_place } = item;
-    // 优先看start_point_location 有就查 没有就用startPoint
+    const { loading_location, unloading_location, loading_place, unloading_place } = item;
+    // 优先看loading_location 有就查 没有就用startPoint
     // 四个字段都为空 不能查
     // 起点里面都为空 或者终点都为空 不能查
-    if ((!start_point_location && !loading_place) || (!end_point_location && !unloading_place)) {
+    if ((!loading_location && !loading_place) || (!unloading_location && !unloading_place)) {
       message.error('起止地点不能为空');
       return;
     }
-    const startLocation = start_point_location ? JSON.parse(start_point_location) : null;
-    const endLocation = end_point_location ? JSON.parse(end_point_location) : null;
+    const startLocation = loading_location ? JSON.parse(loading_location) : null;
+    const endLocation = unloading_location ? JSON.parse(unloading_location) : null;
 
-    let resData = await getWayBillMileageWeigh({
-      transportOrderNo: item.transport_order_no,
+    const params = {
       startPoint: item.loading_place,
       endPoint: item.unloading_place,
-      startPointLocation: startLocation ? `${startLocation.lat},${startLocation.lng}` : '',
-      endPointLocation: endLocation ? `${endLocation.lat},${endLocation.lng}` : '',
+      startPointLocation:
+        startLocation && !loading_place ? `${startLocation.lat},${startLocation.lng}` : '',
+      endPointLocation:
+        endLocation && !unloading_place ? `${endLocation.lat},${endLocation.lng}` : '',
+    };
+    let resData = await getWayBillMileageWeigh({
+      transportOrderNo: item.transport_order_no,
       plateNumber: item.plate_number,
       getSpeed: 1,
+      ...params,
       // transportOrderNo: 'TBSLS2024053100000260YSD0198',
       // startPoint: '蚌埠天邦饲料科技有限公司',
       // endPoint: '河南省周口市沈丘县河南省沈丘县李老庄梁庄行政村孝陈庄068号',
@@ -200,8 +204,7 @@ export default function CarTree(props: any) {
 
         // 剩余里程  从这个接口获取 成功后更新车辆点位数据
         let remainingData = await getDrivingRoutePlanning({
-          startPointLocation: `${location.lat},${location.lng}`,
-          endPoint: item.unloading_place,
+          ...params,
         });
         if (remainingData?.code === 200) {
           const distance = remainingData.data?.distance; //米

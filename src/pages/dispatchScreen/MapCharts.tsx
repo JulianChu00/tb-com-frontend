@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-22 16:26:24
+ * @LastEditTime: 2024-07-23 15:39:05
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -1098,6 +1098,39 @@ function MapCharts(props: any) {
       fromType: AMapParams.name ? 'provice' : 'realtime', //有名称就说明是从省份列表进入的，否则就是实时地图
     });
   };
+  // 组织缓行、拥堵、严重拥堵数据
+  const getSpeedRouteData = (speedData: any, initSpeed: any, item: any, new_polyline: any) => {
+    let speedRoute = getSpeedData(speedData, new_polyline);
+    const newSpeenData = speedRoute.map((route, index) => {
+      // 找出speed中polyline_idx与route相同的索引
+      const polylineIndex = speedData[index];
+      const routeIndex = initSpeed.findIndex(
+        (it) => JSON.stringify(it.polyline_idx) === JSON.stringify(polylineIndex),
+      );
+      return {
+        speed: routeIndex > -1 ? initSpeed[routeIndex].speed : 0,
+        distance: routeIndex > -1 ? initSpeed[routeIndex].distance : 0,
+        data: route.map((it) => {
+          return {
+            coords: it, //[[经度，纬度],[经度，纬度]]
+            plateNumber: item.plate_number,
+            startPoint: item.loading_place,
+            endPoint: item.unloading_place,
+          };
+        }),
+      };
+    });
+    const maxValue = newSpeenData.reduce(
+      (max, current) => Math.max(max, current.distance),
+      -Infinity,
+    );
+    // 找出距离最长的那一段
+    const updatedArr = newSpeenData.map((item) => ({
+      ...item,
+      isMax: item.distance === maxValue,
+    }));
+    return updatedArr;
+  };
   const getSpeedData = (speedData: any, polyline: any) => {
     let data = [];
     let newSpeedData = [];
@@ -1130,15 +1163,23 @@ function MapCharts(props: any) {
     });
   };
   const handleChangeMap = async (item: any) => {
-    // 查询车辆实时位置
-    if (!item.startPoint || !item.endPoint) {
+    const { loading_location, unloading_location, loading_place, unloading_place } = item;
+
+    if ((!loading_location && !loading_place) || (!unloading_location && !unloading_place)) {
       message.error('起止地点不能为空');
       return;
     }
+    const startLocation = loading_location ? JSON.parse(loading_location) : null;
+    const endLocation = unloading_location ? JSON.parse(unloading_location) : null;
+
     let resData = await getWayBillMileageWeigh({
-      transportOrderNo: item.transportOrderNo,
-      startPoint: item.startPoint,
-      endPoint: item.endPoint,
+      transportOrderNo: item.transport_order_no,
+      startPoint: item.loading_place,
+      endPoint: item.unloading_place,
+      startPointLocation:
+        startLocation && !loading_place ? `${startLocation.lat},${startLocation.lng}` : '',
+      endPointLocation:
+        endLocation && !unloading_place ? `${endLocation.lat},${endLocation.lng}` : '',
       plateNumber: item.plate_number,
       getSpeed: 1,
     });
@@ -1148,10 +1189,30 @@ function MapCharts(props: any) {
       const location = rest.location ? JSON.parse(rest.location) : null;
       let carData: any = [];
       if (location) {
+        carData = location
+          ? [
+              {
+                name: '车辆',
+                value: location ? [Number(location.lng), Number(location.lat)] : [],
+                ...rest,
+                distance: 0,
+                duration: 0,
+                plateNumber: item.plate_number,
+                startPoint: item.loading_place,
+                endPoint: item.unloading_place,
+                loadingFarm: item.loading_farm,
+                unloadingFarm: item.unloading_farm,
+              },
+            ]
+          : [];
         // 剩余里程
         let remainingData = await getDrivingRoutePlanning({
-          startPointLocation: `${location.lat},${location.lng}`,
-          endPoint: item.endPoint,
+          startPoint: item.loading_place,
+          endPoint: item.unloading_place,
+          startPointLocation:
+            startLocation && !loading_place ? `${startLocation.lat},${startLocation.lng}` : '',
+          endPointLocation:
+            endLocation && !unloading_place ? `${endLocation.lat},${endLocation.lng}` : '',
         });
         if (remainingData?.code === 200) {
           const distance = remainingData.data?.distance; //米
@@ -1165,8 +1226,10 @@ function MapCharts(props: any) {
                   distance,
                   duration,
                   plateNumber: item.plate_number,
-                  startPoint: item.startPoint || '',
-                  endPoint: item.endPoint || '',
+                  startPoint: item.loading_place,
+                  endPoint: item.unloading_place,
+                  loadingFarm: item.loading_farm,
+                  unloadingFarm: item.unloading_farm,
                 },
               ]
             : [];
@@ -1187,57 +1250,7 @@ function MapCharts(props: any) {
               };
             })
           : [];
-      // 没有实时上报的 再查询车辆实时位置
-      if (!location) {
-        // 查询车辆实时位置
-        let res = await queryRouterPath({
-          carNo: item.plate_number,
-          carColor: 2,
-          parkMins: 10,
-          startPoint: item.startPoint,
-          endPoint: item.endPoint,
-          // 当前时间往前十分钟
-          startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
-          endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
-        });
-        if (res.code === 200) {
-          const trackList = res.rows.length ? res.rows[0].trackList : [];
-          const lat = trackList.length ? trackList[trackList.length - 1].lat : '';
-          const lon = trackList.length ? trackList[trackList.length - 1].lon : '';
-          if (Array.isArray(trackList) && trackList.length) {
-            // 剩余里程
-            let remainingData = await getDrivingRoutePlanning({
-              startPointLocation: `${lat},${lon}`,
-              endPoint: item.endPoint,
-            });
-            if (remainingData?.code === 200) {
-              const distance = remainingData.data?.distance; //米
-              const duration = remainingData.data?.duration; //分钟
-              carData = trackList.length
-                ? [
-                    {
-                      name: '车辆',
-                      value: trackList.length
-                        ? [
-                            Number(trackList[trackList.length - 1].lon),
-                            Number(trackList[trackList.length - 1].lat),
-                          ]
-                        : [],
-                      ...rest,
-                      distance,
-                      duration,
-                      plateNumber: item.plate_number,
-                      startPoint: item.startPoint,
-                      endPoint: item.endPoint,
-                    },
-                  ]
-                : [];
-            }
-          }
-        } else {
-          message.error('查询车辆实时位置失败');
-        }
-      }
+
       const { polyline, ...rest2 } = routes;
       const speed = routes.speed ? JSON.parse(routes.speed) : [];
       const new_polyline = polyline ? JSON.parse(polyline) : [];
@@ -1285,83 +1298,14 @@ function MapCharts(props: any) {
         .filter((it) => [4].includes(it.level)) //严重拥堵
         .map((it) => it.polyline_idx);
 
-      let speedRoute1 = getSpeedData(speedData1, new_polyline);
       // 拥堵路段
-      const speedRouteList =
-        Array.isArray(speedRoute1) && speedRoute1.length
-          ? speedRoute1.map((route, index) => {
-              return {
-                name: `缓行路段${index + 1}`,
-                speed: speed[index].speed,
-                distance: speed[index].distance,
-                data: route.map((it) => {
-                  return {
-                    coords: it, //[[经度，纬度],[经度，纬度]]
-                    plateNumber: item.plate_number,
-                    startPoint: item.startPoint,
-                    endPoint: item.endPoint,
-                  };
-                }),
-              };
-            })
-          : [];
-      let speedRoute2 = getSpeedData(speedData2, new_polyline);
-      // 拥堵路段
-      const jamRouteList =
-        Array.isArray(speedRoute2) && speedRoute2.length
-          ? speedRoute2.map((route, index) => {
-              return {
-                name: `拥堵路段${index + 1}`,
-                speed: speed[index].speed,
-                distance: speed[index].distance,
-                data: route.map((it) => {
-                  return {
-                    coords: it, //[[经度，纬度],[经度，纬度]]
-                    plateNumber: item.plate_number,
-                    startPoint: item.startPoint,
-                    endPoint: item.endPoint,
-                  };
-                }),
-              };
-            })
-          : [];
+      const speedRouteList = getSpeedRouteData(speedData1, speed, item, new_polyline);
 
-      let speedRoute4 = getSpeedData(speedData4, new_polyline);
       // 拥堵路段
-      const severeJamRouteList =
-        Array.isArray(speedRoute4) && speedRoute4.length
-          ? speedRoute4.map((route, index) => {
-              return {
-                name: `严重拥堵路段${index + 1}`,
-                speed: speed[index].speed,
-                distance: speed[index].distance,
-                data: route.map((it) => {
-                  return {
-                    coords: it, //[[经度，纬度],[经度，纬度]]
-                    plateNumber: item.plate_number,
-                    startPoint: item.startPoint,
-                    endPoint: item.endPoint,
-                  };
-                }),
-              };
-            })
-          : [];
+      const jamRouteList = getSpeedRouteData(speedData2, speed, item, new_polyline);
+
       // 拥堵路段
-      // const speedRouteList: any = speedRoute.map((route, index) => {
-      //   return {
-      //     name: `拥堵路段${index + 1}`,
-      //     speed: speed[index].speed,
-      //     distance: speed[index].distance,
-      //     data: route.map((it) => {
-      //       return {
-      //         coords: it, //[[经度，纬度],[经度，纬度]]
-      //         plateNumber: item.plate_number,
-      //         startPoint: item.startPoint,
-      //         endPoint: item.endPoint,
-      //       };
-      //     }),
-      //   };
-      // });
+      const severeJamRouteList = getSpeedRouteData(speedData4, speed, item, new_polyline);
 
       let pl = [];
 
@@ -1381,8 +1325,11 @@ function MapCharts(props: any) {
               coords: it,
               routes: { ...rest2 },
               plateNumber: item.plate_number,
-              startPoint: item.startPoint,
-              endPoint: item.endPoint,
+              startPoint: item.loading_place,
+              endPoint: item.unloading_place,
+              loadingFarm: item.loading_farm,
+              unloadingFarm: item.unloading_farm,
+              naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
             };
           })
         : [];
@@ -1396,8 +1343,11 @@ function MapCharts(props: any) {
           coords: it,
           routes: { ...rest2 },
           plateNumber: item.plate_number,
-          startPoint: item.startPoint,
-          endPoint: item.endPoint,
+          startPoint: item.loading_place,
+          endPoint: item.unloading_place,
+          loadingFarm: item.loading_farm,
+          unloadingFarm: item.unloading_farm,
+          naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
         };
       });
 

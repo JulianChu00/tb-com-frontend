@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-18 16:47:58
+ * @LastEditTime: 2024-07-23 15:40:55
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -165,6 +165,8 @@ export default function RealTimeWaybill(props: any) {
     clearInterval(Timer);
     Timer = null;
     isClearTimer = true;
+    clearTime();
+
   };
   return (
     <div className={styles.realTimeBill}>
@@ -219,25 +221,27 @@ function DataCont(props: any) {
   const publish = usePublish();
 
   const handleChangeMap = async (item: any) => {
-    setCurrentData(item.transportOrderNo);
-    const { start_point_location, end_point_location, startPoint, endPoint } = item;
-    // 优先看start_point_location 有就查 没有就用startPoint
+    setCurrentData(item.transport_order_no);
+    const { loading_location, unloading_location, loading_place, unloading_place } = item;
+    // 优先看loading_location 有就查 没有就用loading_place
     // 四个字段都为空 不能查
     // 起点里面都为空 或者终点都为空 不能查
-    if ((!start_point_location && !startPoint) || (!end_point_location && !endPoint)) {
+    if ((!loading_location && !loading_place) || (!unloading_location && !unloading_place)) {
       message.error('起止地点不能为空');
       return;
     }
-    message.warning('查询中，请稍后')
-    const startLocation=start_point_location?JSON.parse(start_point_location):null
-    const endLocation=end_point_location?JSON.parse(end_point_location):null
+    message.warning('查询中，请稍后');
+    const startLocation = loading_location ? JSON.parse(loading_location) : null;
+    const endLocation = unloading_location ? JSON.parse(unloading_location) : null;
     let resData = await getWayBillMileageWeigh({
-      transportOrderNo: item.transportOrderNo,
-      startPoint: startPoint,
-      endPoint:endPoint,
-      startPointLocation: startLocation?`${startLocation.lat},${startLocation.lng}`:'',
-      endPointLocation: endLocation?`${endLocation.lat},${endLocation.lng}`:'',
-      plateNumber: item.plateNumber,
+      transportOrderNo: item.transport_order_no,
+      startPoint: item.loading_place,
+      endPoint: item.unloading_place,
+      startPointLocation:
+        startLocation && !loading_place ? `${startLocation.lat},${startLocation.lng}` : '',
+      endPointLocation:
+        endLocation && !unloading_place ? `${endLocation.lat},${endLocation.lng}` : '',
+      plateNumber: item.plate_number,
     });
     if (resData?.code === 200) {
       const { routes, ...rest } = resData.data;
@@ -249,46 +253,15 @@ function DataCont(props: any) {
               name: '车辆',
               value: [Number(location.lng), Number(location.lat)],
               ...rest,
-              startPoint: item.startPoint,
-              endPoint: item.endPoint,
-              plateNumber: item.plateNumber,
+              plateNumber: item.plate_number,
+              startPoint: item.loading_place,
+              endPoint: item.unloading_place,
+              loadingFarm: item.loading_farm,
+              unloadingFarm: item.unloading_farm,
             },
           ]
         : [];
-      // 没有实时上报的 再查询车辆实时位置
-      if (!location) {
-        // 查询车辆实时位置
-        let res = await queryRouterPath({
-          carNo: item.plateNumber,
-          carColor: 2,
-          parkMins: 10,
-          startPoint: item.startPoint,
-          endPoint: item.endPoint,
-          startPointLocation: startLocation?`${startLocation.lat},${startLocation.lng}`:'',
-          endPointLocation: endLocation?`${endLocation.lat},${endLocation.lng}`:'',
-          // 当前时间往前十分钟
-          startTime: moment().subtract(10, 'minutes').format('YYYY-MM-DD HH:mm:ss'),
-          endTime: moment().format('YYYY-MM-DD HH:mm:ss'),
-        });
-        if (res.code === 200) {
-          const trackList = res.rows.length ? res.rows[0].trackList : [];
-          carData = trackList.length
-            ? [
-                {
-                  name: '车辆',
-                  value: [
-                    Number(trackList[trackList.length - 1].lon),
-                    Number(trackList[trackList.length - 1].lat),
-                  ],
-                  ...rest,
-                  startPoint: item.startPoint,
-                  endPoint: item.endPoint,
-                  plateNumber: item.plateNumber,
-                },
-              ]
-            : [];
-        }
-      }
+
       const { polyline, ...rest2 } = routes;
       const new_polyline = polyline ? JSON.parse(polyline) : [];
       let pl = [];
@@ -313,12 +286,12 @@ function DataCont(props: any) {
             ...rest,
             coords: it,
             routes: { ...rest2 },
-            plateNumber: item.plateNumber,
-            startPoint: item.startPoint,
-            endPoint: item.endPoint,
-            orderTypeDesc: item.orderTypeDesc,
-            loadingFarm:item.loading_farm,
-            unloadingFarm:item.unloading_farm
+            plateNumber: item.plate_number,
+            startPoint: item.loading_place,
+            endPoint: item.unloading_place,
+            orderTypeDesc: item.order_type,
+            loadingFarm: item.loading_farm,
+            unloadingFarm: item.unloading_farm,
           };
         }),
       };
@@ -341,35 +314,35 @@ function DataCont(props: any) {
             key={index}
             className={classNames({
               [styles.realTimeBillTableRow]: true,
-              [styles.realTimeBillTableRowSelect]: currentData === item.transportOrderNo,
+              [styles.realTimeBillTableRowSelect]: currentData === item.transport_order_no,
             })}
             style={{ color: item.isOnline ? '#FF2C2C' : '#fff' }}
           >
-            <div style={{ width: '15%' }}>{item.plateNumber}</div>
+            <div style={{ width: '15%' }}>{item.plate_number}</div>
             <div style={{ width: '15%' }} className={styles.goodItem}>
               <img
                 src={
                   item.isOnline
-                    ? `${IMAGE_PATH}/screen/${iconWarnMap[item.orderTypeDesc]}`
-                    : `${IMAGE_PATH}/screen/${iconNormalMap[item.orderTypeDesc]}`
+                    ? `${IMAGE_PATH}/screen/${iconWarnMap[item.order_type]}`
+                    : `${IMAGE_PATH}/screen/${iconNormalMap[item.order_type]}`
                 }
                 className={styles.goodItemImg}
               />
-              <span className={styles.goodItemLabel}>{item.orderTypeDesc}</span>
+              <span className={styles.goodItemLabel}>{item.order_type}</span>
             </div>
             <div
               style={{ width: '20%' }}
               className={styles1.overFlowEllipsis}
-              title={item.customerName}
+              title={item.unloading_farm}
             >
-              {item.customerName || '-'}
+              {item.unloading_farm || '-'}
             </div>
             <div
               style={{ width: '28%' }}
               className={styles1.overFlowEllipsis}
-              title={item.deliveryAddress}
+              title={item.unloading_place}
             >
-              {item.deliveryAddress || '-'}
+              {item.unloading_place || '-'}
             </div>
             <div
               style={{ width: '12%' }}
@@ -381,13 +354,13 @@ function DataCont(props: any) {
             <div
               style={{ width: '10%' }}
               className={styles1.overFlowEllipsis}
-              title={item.createTime}
+              title={item.create_time}
             >
               {/* 食品显示月日 */}
-              {item.createTime
-                ? item.orderTypeDesc === '食品'
-                  ? moment(item.createTime).format('MM/DD')
-                  : moment(item.createTime).format('HH:mm')
+              {item.create_time
+                ? item.order_type === '食品'
+                  ? moment(item.create_time).format('MM/DD')
+                  : moment(item.create_time).format('HH:mm')
                 : '-'}
             </div>
           </div>
