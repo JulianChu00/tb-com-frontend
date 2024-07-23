@@ -188,8 +188,17 @@ export default function OrderListManage(props: any) {
       carrierIdList: carrierName,
       customerStr: customerName,
       plateNumberList: plateNumber,
-      loadingDateStart: loadingDate ? moment(loadingDate[0]).format('YYYY-MM-DD') : '',
-      loadingDateEnd: loadingDate ? moment(loadingDate[1]).format('YYYY-MM-DD') : '',
+      // 地址栏中带了salesOrderNo  时间都置空
+      loadingDateStart: salesOrderNo
+        ? ''
+        : loadingDate
+        ? moment(loadingDate[0]).format('YYYY-MM-DD')
+        : '',
+      loadingDateEnd: salesOrderNo
+        ? ''
+        : loadingDate
+        ? moment(loadingDate[1]).format('YYYY-MM-DD')
+        : '',
       orderTimeStart: salesOrderNo
         ? ''
         : deliveryOrderTime
