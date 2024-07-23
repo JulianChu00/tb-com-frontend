@@ -12,6 +12,8 @@ export default function CarToolTipBox(props: any) {
     plateNumber,
     startPoint,
     endPoint,
+    loadingFarm,
+    unloadingFarm,
     orderTypeDesc,
     transportOrderNo,
     carrierName,
@@ -31,7 +33,7 @@ export default function CarToolTipBox(props: any) {
   const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const new_settleMileage = gpsFullMileage ? Number(gpsFullMileage).toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY-MM-DD HH:mm') : '';
-  const endPointList = [endPoint];
+  const endPointList = [endPoint || unloadingFarm];
   //   生成一个长度为5的数组
   const onMouseLeave = () => {
     setCarToolXY({
@@ -66,7 +68,7 @@ export default function CarToolTipBox(props: any) {
       </div>
       <div className={styles.carToolBoxContent}>
         <div className={styles.fromListWarp}>
-          <div className={styles.fromListWarpLeft}>{startPoint}</div>
+          <div className={styles.fromListWarpLeft}>{startPoint || loadingFarm}</div>
           <div className={styles.fromListWarpMiddle}>
             <div></div>
           </div>

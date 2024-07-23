@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-07-22 15:45:03
+ * @LastEditTime: 2024-07-23 15:12:03
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -278,12 +278,15 @@ export function trackTooltip(params: any) {
   const plateNumber = _.get(params, 'data.plateNumber', '暂无车牌号');
   const startPoint = _.get(params, 'data.startPoint', '');
   const endPoint = _.get(params, 'data.endPoint', ' ');
+  const loadingFarm = _.get(params, 'data.loadingFarm', '');
+  const unloadingFarm = _.get(params, 'data.unloadingFarm', ' ');
   const new_naviagtionMileage = naviagtionMileage ? Number(naviagtionMileage).toFixed(2) : '暂无';
   const orderTypeDesc = _.get(params, 'data.orderTypeDesc', '');
   const new_settleMileage = gpsFullMileage ? Number(gpsFullMileage).toFixed(2) : '暂无';
   const new_weight = weight ? weight.toFixed(2) : '暂无';
   const new_deliveryDate = deliveryDate ? moment(deliveryDate).format('YYYY/MM/DD HH:mm') : '';
 
+  const newStartPoint = startPoint || loadingFarm;
   const tooltipPreview = () => {
     if (orderTypeDesc === '食品') {
       openNewRoute(`/#/logistics/coldTransportOrder/list?salesOrderNo=${transportOrderNo}`);
@@ -295,7 +298,7 @@ export function trackTooltip(params: any) {
   };
   window.tooltipPreview = tooltipPreview;
 
-  const pointData = [endPoint];
+  const pointData = [endPoint || unloadingFarm];
   let pointHtmlString = pointData
     .map((it) => {
       return `<div  style="display:flex;align-items:center;flex:1">
@@ -333,7 +336,7 @@ export function trackTooltip(params: any) {
     '<div style="padding:0 20px 10px 20px;">' +
     '<div class="fromListWarp">' +
     '<div style="height:100%;display:flex;align-items:center;white-space: break-spaces;flex:1">' +
-    startPoint +
+    newStartPoint +
     '</div>' +
     '<div style="position:relative;width:25px;height:2px;background:#4AB5FF;margin:40px 5px;flex:0.1">' +
     '<div style="position:absolute;top:-3px;right:0;width:6px;height:2px;background:#4AB5FF;transform:rotate(45deg)"></div>' +
