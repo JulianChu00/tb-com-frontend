@@ -163,8 +163,8 @@ export default function CarTree(props: any) {
     const params = {
       startPoint: item.loading_place,
       endPoint: item.unloading_place,
-      startPointLocation:`${startLocation.lat},${startLocation.lng}`,
-      endPointLocation:`${endLocation.lat},${endLocation.lng}`,
+      startPointLocation:startLocation?`${startLocation.lat},${startLocation.lng}`:'',
+      endPointLocation:endLocation?`${endLocation.lat},${endLocation.lng}`:'',
     };
     let resData = await getWayBillMileageWeigh({
       transportOrderNo: item.transport_order_no,

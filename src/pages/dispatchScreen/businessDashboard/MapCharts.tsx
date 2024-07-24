@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-22 14:00:38
+ * @LastEditTime: 2024-07-24 15:01:03
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -1019,6 +1019,15 @@ function MapCharts(props: any) {
       const severeJamRouteList = result.severeJamRouteList || [];
       const stopPointData = result.stopPointData || []; //停车点
 
+      if(!routeData.length){
+        message.info('暂未查询到行驶路线')
+      }
+      if(!truckPlanData.length){
+        message.info('暂未查询到导航路线')
+      }
+      if(!carData.length){
+        message.info('暂未查询到车辆位置')
+      }
       setAmapRouteSeries(routeData); //行驶路线
       setAmapCarSeries(carData); //车辆实时点
       setAmapTruckPlanSeries(truckPlanData); //导航路线
