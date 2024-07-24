@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-24 11:18:23
+ * @LastEditTime: 2024-07-24 14:38:19
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -870,10 +870,10 @@ function MapCharts(props: any) {
       };
       option = new_option;
 
-      myChart?.setOption({
+      chartInstance.current?.setOption({
         ...new_option,
       });
-      myChart?.resize();
+      chartInstance.current?.resize();
     });
   };
   useEffect(() => {
@@ -1176,8 +1176,8 @@ function MapCharts(props: any) {
       transportOrderNo: item.transport_order_no,
       startPoint: item.loading_place,
       endPoint: item.unloading_place,
-      startPointLocation:`${startLocation.lat},${startLocation.lng}`,
-      endPointLocation:`${endLocation.lat},${endLocation.lng}`,
+      startPointLocation: startLocation ? `${startLocation.lat},${startLocation.lng}` : '',
+      endPointLocation: endLocation ? `${endLocation.lat},${endLocation.lng}` : '',
       plateNumber: item.plate_number,
       getSpeed: 1,
     });
@@ -1348,7 +1348,15 @@ function MapCharts(props: any) {
           naviagtionMileage: routes?.distance ? (routes.distance / 1000).toFixed(2) : 0,
         };
       });
-
+      if (!routeData.length) {
+        message.info('暂未查询到行驶路线');
+      }
+      if (!truckPlanData.length) {
+        message.info('暂未查询到导航路线');
+      }
+      if (!carData.length) {
+        message.info('暂未查询到车辆位置');
+      }
       setAmapRouteSeries(routeData); //行驶路线
       setAmapCarSeries(carData); //车辆实时点
       setAmapTruckPlanSeries(truckPlanData); //导航路线
