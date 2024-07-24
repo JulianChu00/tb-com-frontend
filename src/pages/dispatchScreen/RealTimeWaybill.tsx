@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-23 15:40:55
+ * @LastEditTime: 2024-07-24 08:03:09
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -20,13 +20,13 @@ import classNames from 'classnames';
 import { queryRouterPath } from '@/services/Common';
 
 const iconNormalMap = {
-  生猪: 'yundan01.png',
+  猪只: 'yundan01.png',
   饲料: 'yundan02.png',
   食品: 'yundan03.png',
   物资: 'yundan04.png',
 };
 const iconWarnMap = {
-  生猪: 'yundan001.png',
+  猪只: 'yundan001.png',
   饲料: 'yundan002.png',
   食品: 'yundan003.png',
   物资: 'yundan004.png',
