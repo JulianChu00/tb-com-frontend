@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-07-23 15:39:05
+ * @LastEditTime: 2024-07-24 11:18:23
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -1176,10 +1176,8 @@ function MapCharts(props: any) {
       transportOrderNo: item.transport_order_no,
       startPoint: item.loading_place,
       endPoint: item.unloading_place,
-      startPointLocation:
-        startLocation && !loading_place ? `${startLocation.lat},${startLocation.lng}` : '',
-      endPointLocation:
-        endLocation && !unloading_place ? `${endLocation.lat},${endLocation.lng}` : '',
+      startPointLocation:`${startLocation.lat},${startLocation.lng}`,
+      endPointLocation:`${endLocation.lat},${endLocation.lng}`,
       plateNumber: item.plate_number,
       getSpeed: 1,
     });
