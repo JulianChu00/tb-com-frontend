@@ -238,9 +238,8 @@ function DataCont(props: any) {
       startPoint: item.loading_place,
       endPoint: item.unloading_place,
       startPointLocation:
-        startLocation && !loading_place ? `${startLocation.lat},${startLocation.lng}` : '',
-      endPointLocation:
-        endLocation && !unloading_place ? `${endLocation.lat},${endLocation.lng}` : '',
+       `${startLocation.lat},${startLocation.lng}` ,
+      endPointLocation:`${endLocation.lat},${endLocation.lng}`,
       plateNumber: item.plate_number,
     });
     if (resData?.code === 200) {
