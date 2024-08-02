@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-07-01 13:54:07
+ * @LastEditTime: 2024-08-02 16:57:50
  */
 import { useState, useEffect } from 'react';
 import {
@@ -20,6 +20,7 @@ import BasicMag from '../orderListManage/components/BasicMag';
 import MileageCost from '../orderListManage/components/MileageCost';
 import GoodsTable from '../orderListManage/components/GoodsTable';
 import GoodsTableChecked from '../orderListManage/components/GoodsTableChecked';
+import ReceiveGoodsTable from '../orderListManage/components/ReceiveGoodsTable';
 import OtherMsg from '../orderListManage/components/OtherMsg';
 import DispatchIndex from '../orderListManage/components/dispatch/Index';
 import CancelModel from './CancelModel';
@@ -161,10 +162,18 @@ export default function TransportOrderDetail(props: object) {
           lossQuantity: lossQuantitySum,
           lackQuantity: lackQuantitySum,
           deathQuantity: deathQuantitySum,
-          sapPerson:   transportOrderInfo.status == '5' ||
-          transportOrderInfo.operationStatus == '2'?(transportOrderInfo.sapPerson?transportOrderInfo.sapPerson:''): nickName, //默认责任人是当前登录人
-          sapPersonCode: transportOrderInfo.status == '5' ||
-          transportOrderInfo.operationStatus == '2'?(transportOrderInfo.sapPersonCode?transportOrderInfo.sapPersonCode:''): userName,
+          sapPerson:
+            transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+              ? transportOrderInfo.sapPerson
+                ? transportOrderInfo.sapPerson
+                : ''
+              : nickName, //默认责任人是当前登录人
+          sapPersonCode:
+            transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+              ? transportOrderInfo.sapPersonCode
+                ? transportOrderInfo.sapPersonCode
+                : ''
+              : userName,
         },
         mileageAndFeeInfo: {
           ...mileageAndFeeInfo,
@@ -859,6 +868,7 @@ export default function TransportOrderDetail(props: object) {
       {/* 货物信息 */}
       <GoodsTable {...goodsProps} />
       <GoodsTableChecked {...goodsTableCheckedProps} />
+      {/* <ReceiveGoodsTable {...goodsTableCheckedProps} /> */}
       {/* 里程&费用信息 */}
       {JSON.stringify(orderDetail) !== '{}' ? <MileageCost {...orderDetailProps} /> : ''}
 
