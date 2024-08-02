@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-12 10:37:58
+ * @LastEditTime: 2024-08-02 11:15:40
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -16,6 +16,8 @@ import { getMomentDate, openNewRoute } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import { mapParams, typeList } from '../common';
 import CustomIcon from '@/utils/CustomIcon';
+import { setOperlogLog } from '@/services/Common';
+
 const { RangePicker } = DatePicker;
 const { Option } = Select;
 export default function Index() {
@@ -49,7 +51,17 @@ export default function Index() {
     moment().subtract(1, 'days').format('YYYY/MM/DD'),
     moment().format('YYYY/MM/DD'),
   ]); //选择猪场
+
+  const setLog = (params: any) => {
+    setOperlogLog({
+      ...params,
+    }).then((res: any) => {});
+  };
   useEffect(() => {
+    setLog({
+      title: '业务大屏-首页',
+      module: 'BigPlatformPigController',
+    });
     //  监听页面信息
     const handleChangeIsFullscreen = () => {
       setIsFullscreen(!!document.fullscreenElement);

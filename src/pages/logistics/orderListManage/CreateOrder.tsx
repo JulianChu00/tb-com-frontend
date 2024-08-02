@@ -68,6 +68,7 @@ export default function DispatchPage(props: any) {
         val.nodeRequired = obj.orderInfo.orderType == '2' ? 1 : 0;
       }
     });
+    console.log(obj,'obj')
     setOrderDetail(obj);
   };
   // 获取所有装卸货厂

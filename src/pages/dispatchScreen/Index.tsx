@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-07-22 14:42:12
+ * @LastEditTime: 2024-08-02 11:14:14
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -25,6 +25,7 @@ import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
 import FoodIndex from './food/Index';
 import { isFoodRole, mapParams, typeList } from './common';
+import { setOperlogLog } from '@/services/Common';
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -36,9 +37,9 @@ export default function Index() {
   const rolesList = currentUser.roles || [];
 
   const isColdChain = isFoodRole(); //是否食品角色
-  const adminRoles = ['admin'];//是否管理员
+  const adminRoles = ['admin']; //是否管理员
   const isAdmin = rolesList.some((item) => adminRoles.includes(item.roleKey));
-  
+
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
@@ -67,22 +68,30 @@ export default function Index() {
     {
       label: '饲料',
       value: 'feed',
-      isShow: !isColdChain||isAdmin,
+      isShow: !isColdChain || isAdmin,
     },
     {
       label: '猪只',
       value: 'pig',
-      isShow: !isColdChain||isAdmin,
+      isShow: !isColdChain || isAdmin,
     },
     {
       label: '食品',
       value: 'food',
-      isShow: isColdChain||isAdmin,
+      isShow: isColdChain || isAdmin,
     },
   ];
 
-
+  const setLog = (params: any) => {
+    setOperlogLog({
+      ...params,
+    }).then((res: any) => {});
+  };
   useEffect(() => {
+    setLog({
+      title: '数据大屏-首页',
+      module: 'BigPlatformController',
+    });
     //  监听页面信息
     const handleChangeIsFullscreen = () => {
       setIsFullscreen(!!document.fullscreenElement);
@@ -100,7 +109,7 @@ export default function Index() {
   const handleOpenChange = (open: boolean) => {
     setIsOpenDatePanel(open);
   };
-  
+
   const handleChange = (value: any) => {
     setDeptNoStr(value);
   };
@@ -124,11 +133,11 @@ export default function Index() {
     setIsShowBottom((isShowBottom) => !isShowBottom);
   };
   // 控制所有面板
-  const onSetAllPanel=(val:boolean)=>{
-    setIsShowLeft(val)
-    setIsShowRight(val)
-    setIsShowBottom(val)
-  }
+  const onSetAllPanel = (val: boolean) => {
+    setIsShowLeft(val);
+    setIsShowRight(val);
+    setIsShowBottom(val);
+  };
   // 退出全屏事件
   const handleExitFullscreen = () => {
     document.exitFullscreen();
@@ -160,7 +169,7 @@ export default function Index() {
     refreshFlag,
     isFullscreen,
     onSetAllPanel,
-    deptNoStr
+    deptNoStr,
   };
   return (
     <div
@@ -187,11 +196,15 @@ export default function Index() {
           className={styles.headerCenter}
           onClick={() => {
             setActiveTab('');
+            setLog({
+              title: '数据大屏-首页',
+              module: 'BigPlatformController',
+            });
           }}
         ></div>
         {/* 头部左边 日期筛选 */}
         <div className={styles.headerLeftWarp}>
-        <div className={styles.carrierSelect} id="carrierSelect">
+          <div className={styles.carrierSelect} id="carrierSelect">
             <Select
               style={{ width: '100%' }}
               allowClear={true}
@@ -243,6 +256,10 @@ export default function Index() {
                   e.stopPropagation();
                   setActiveTab(item.value);
                   setIsNotificationVisible(true);
+                  setLog({
+                    title: `数据大屏-${item.label}`,
+                    module: 'BigPlatformDetailController',
+                  });
                 }}
               >
                 <div className={styles.rightBoxItemLabel}>{item.label}</div>
@@ -250,15 +267,16 @@ export default function Index() {
             );
           })}
         </div>
-        {
-          activeTab==='food'?'': <div
-          className={styles.fullScreenIcon}
-          onClick={isFullscreen ? handleExitFullscreen : handleFullscreen}
-        >
-          {isFullscreen ? '' : <FullscreenOutlined />}
-        </div>
-        }
-       
+        {activeTab === 'food' ? (
+          ''
+        ) : (
+          <div
+            className={styles.fullScreenIcon}
+            onClick={isFullscreen ? handleExitFullscreen : handleFullscreen}
+          >
+            {isFullscreen ? '' : <FullscreenOutlined />}
+          </div>
+        )}
       </div>
       {['feed', 'pig'].includes(activeTab) ? (
         <FeedIndex
