@@ -3,9 +3,9 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-07-17 14:40:38
+ * @LastEditTime: 2024-08-02 11:26:56
  */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
 import { ReloadOutlined } from '@ant-design/icons';
 import { Space, DatePicker, message, Select } from 'antd';
@@ -21,6 +21,7 @@ import FeedTransport from './FeedTransport';
 import { history } from 'umi';
 import FoodIndex from './food/Index';
 import { isFoodRole } from '../common';
+import { setOperlogLog } from '@/services/Common';
 const { Option } = Select;
 
 const { RangePicker } = DatePicker;
@@ -32,24 +33,24 @@ export default function DataSummaryIndex(props: any) {
   const rolesList = currentUser.roles || [];
 
   const isColdChain = isFoodRole(); //是否食品角色
-  const adminRoles = ['admin'];//是否管理员
+  const adminRoles = ['admin']; //是否管理员
   const isAdmin = rolesList.some((item) => adminRoles.includes(item.roleKey));
-  
+
   const typeList = [
     {
       label: '猪只',
       value: '猪只',
-      isShow: !isColdChain||isAdmin,
+      isShow: !isColdChain || isAdmin,
     },
     {
       label: '饲料',
       value: '饲料',
-      isShow: !isColdChain||isAdmin,
+      isShow: !isColdChain || isAdmin,
     },
     {
       label: '食品',
       value: '食品',
-      isShow: isColdChain||isAdmin,
+      isShow: isColdChain || isAdmin,
     },
   ];
   const [currentMonth, setCurrentMonth] = useState(moment().format('YYYY-MM')); //选择猪场
@@ -66,6 +67,18 @@ export default function DataSummaryIndex(props: any) {
   const [showPigTransport, setShowPigTransport] = useState(false); //默认展示猪场运输
   const [deptNoStr, setDeptNoStr] = useState([]); //当前选择的部门
 
+  const setLog = (params: any) => {
+    setOperlogLog({
+      ...params,
+    }).then((res: any) => {});
+  };
+
+  useEffect(() => {
+    setLog({
+      title: '业务大屏-猪只',
+      module: 'BigPlatformPigController',
+    });
+  }, []);
   // 切换日期
   const handleChangeDate = (date: any, dateString: any) => {
     if (activeTab === '食品') {
@@ -174,7 +187,10 @@ export default function DataSummaryIndex(props: any) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-
+                  setLog({
+                    title: `业务大屏-${item.label}`,
+                    module: 'BigPlatformPigController',
+                  });
                   setActiveTab(item.value);
                 }}
               >

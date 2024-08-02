@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-03-09 07:59:49
- * @LastEditTime: 2024-01-11 13:52:09
+ * @LastEditTime: 2024-08-02 10:58:03
  */
 import menu from '@/locales/bn-BD/menu';
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -84,4 +84,8 @@ export const getPageUrl = async (params: any) => {
 // 上传图片（返回短id）
 export const batchUploadFileId = async (params: any) => {
   return await apiPost(`/fileStorage/batchUploadFileId`, params);
+};
+// 记录大屏操作日志
+export const setOperlogLog = async (params: any) => {
+  return await apiPost(`/system/operlog/log`, params);
 };

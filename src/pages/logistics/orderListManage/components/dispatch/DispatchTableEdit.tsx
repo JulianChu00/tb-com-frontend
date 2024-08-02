@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 11:26:58
- * @LastEditTime: 2023-12-26 16:02:39
+ * @LastEditTime: 2024-08-02 10:13:01
  */
 
 import { Table, Checkbox, Button, message, Popconfirm } from 'antd';
@@ -75,6 +75,7 @@ export default function DispatchTableDetail(props: any) {
             ele.timeRequired === null &&
             ele.orderGoodsRequired === null))
       ) {
+
         ele.addressRequired = 1;
         ele.attachmentRequired = 1;
         ele.mileageRequired = 1;
@@ -90,7 +91,6 @@ export default function DispatchTableDetail(props: any) {
     });
     setDataSource(data);
   }, [orderInfo, orderNode, orderStatusObj]);
-
   const checkboxOnChange = (value: boolean, id: any, key: string) => {
     const newData = cloneDeep(dataSource);
     const index = newData.findIndex((item: any) => id === item.id);
@@ -285,6 +285,10 @@ export default function DispatchTableDetail(props: any) {
       key: 'timeRequired',
       align: 'center',
       render: (text: any, record: any) => {
+        if(record.orderNodeName === '洗消点'){
+
+        console.log(record,'record')
+      }
         return (
           <Checkbox
             disabled={!editable}
