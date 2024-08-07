@@ -3,12 +3,12 @@
  * @Description: 设备&温度异常
  * @Autor: zsf
  * @Date: 2024-05-07 14:01:47
- * @LastEditTime: 2024-07-22 11:04:17
+ * @LastEditTime: 2024-08-07 17:51:35
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './food.less';
 import styles1 from '@/pages/commonStyle.less';
-import _ from 'lodash'
+import _ from 'lodash';
 import BoxHeader from '../components/BoxHeader';
 import classNames from 'classnames';
 import { Loading } from '@/components/Loading';
@@ -64,7 +64,7 @@ const columns = [
 let Timer;
 
 export default function TemperatureAbnormal(props: any) {
-  const { dateRange, isOpenDatePanel, refreshFlag ,deptNoStr} = props;
+  const { currentMonth, isOpenDatePanel, refreshFlag, deptNoStr } = props;
 
   const dataContentDomRef = useRef(null);
   const content1Dom = useRef(null);
@@ -84,10 +84,8 @@ export default function TemperatureAbnormal(props: any) {
     setLoading(true);
 
     getGpsAlarmFood({
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      startMonth: moment(currentMonth).format('YYYY-MM'),
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
-
     }).then((res: any) => {
       if (res.code === 200) {
         const new_list = _.slice(res.data, 0, 20);
@@ -108,14 +106,14 @@ export default function TemperatureAbnormal(props: any) {
 
   useEffect(() => {
     if (!isOpenDatePanel) {
-      queryData()
+      queryData();
     }
   }, [isOpenDatePanel, deptNoStr]);
 
   useEffect(() => {
     // 点刷新按钮时，重新获取数据
     if (refreshFlag) {
-      queryData()
+      queryData();
     }
   }, [refreshFlag]);
 

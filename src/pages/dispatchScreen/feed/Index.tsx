@@ -3,7 +3,7 @@
  * @Description: 饲料大屏首页
  * @Autor: zsf
  * @Date: 2024-05-06 10:15:50
- * @LastEditTime: 2024-07-18 15:05:35
+ * @LastEditTime: 2024-08-07 17:50:05
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -75,7 +75,8 @@ const LIST_ObjTYPE = {
 };
 
 export default function Index(props: any) {
-  const { activeTab, setSubActiveTab, dateRange, isOpenDatePanel, refreshFlag, deptNoStr } = props;
+  const { activeTab, setSubActiveTab, currentMonth, isOpenDatePanel, refreshFlag, deptNoStr } =
+    props;
   // 总车次数据
   const [totalTrainData, setTotalTrainData] = useState<DataType>({ ...DATA_TYPE });
   // 总运单
@@ -118,8 +119,7 @@ export default function Index(props: any) {
   const [customerRankingLoading, setCustomerRankingLoading] = useState(true);
   const getParams = () => {
     const params = {
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      startMonth: moment(currentMonth).format('YYYY-MM'),
       bizType: typeList.find((item) => item.value === activeTab)?.label,
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
@@ -451,7 +451,7 @@ export default function Index(props: any) {
       }
     });
   };
-  const queryData=()=>{
+  const queryData = () => {
     queryCardData();
     // 饲料-每单平均用时
     if (activeTab === 'feed') {
@@ -474,17 +474,17 @@ export default function Index(props: any) {
       queryFoodRouteRanking();
       queryFoodCustomerReceiptRanking();
     }
-  }
+  };
   useEffect(() => {
     if (!isOpenDatePanel && activeTab) {
-      queryData()
+      queryData();
     }
   }, [isOpenDatePanel, activeTab, deptNoStr]);
 
   useEffect(() => {
     // 点刷新按钮时，重新获取数据
     if (refreshFlag) {
-      queryData()
+      queryData();
     }
   }, [refreshFlag]);
 

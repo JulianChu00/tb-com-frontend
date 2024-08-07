@@ -3,7 +3,7 @@
  * @Description: 单据处理情况明细弹窗
  * @Autor: zsf
  * @Date: 2024-07-15 11:07:39
- * @LastEditTime: 2024-07-18 10:56:35
+ * @LastEditTime: 2024-08-07 17:52:22
  */
 import React, { useEffect, useState } from 'react';
 import { Input, Table, message, Modal, Pagination } from 'antd';
@@ -18,7 +18,7 @@ const DEFAULT_PAGE = {
   pageSize: 10,
 };
 export default function DocumentModal(props: any) {
-  const { documentVisible, setDocumentVisible, deptNoStr, dateRange, currentCard } = props;
+  const { documentVisible, setDocumentVisible, deptNoStr, currentMonth, currentCard } = props;
   const [dataSource, setDataSource] = useState([]);
   const [loading, setLoading] = useState(false);
   const [totalNum, setTotalNum] = useState(0);
@@ -134,14 +134,12 @@ export default function DocumentModal(props: any) {
   const queryData = (page: any) => {
     setLoading(true);
     getFoodOrderProcessDetail({
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      startMonth: moment(currentMonth).format('YYYY-MM'),
       type: currentCard,
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
 
       ...page,
     }).then((res: any) => {
-      console.log(res, 'dsdsds');
       if (res.code === 200) {
         setTotalNum(res.total);
         setDataSource(res.rows);
@@ -170,7 +168,7 @@ export default function DocumentModal(props: any) {
       visible={documentVisible}
       onCancel={handleCancel}
       footer={null}
-      width="85%"
+      width="80%"
       className={styles.documentModal}
       closeIcon={<CloseCircleFilled className={styles.documentHeaderIcon} />}
     >
