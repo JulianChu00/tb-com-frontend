@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-06-07 15:51:50
- * @LastEditTime: 2024-07-22 20:06:54
+ * @LastEditTime: 2024-08-07 14:25:47
  */
 /*
  * @fileTile: 
@@ -504,6 +504,8 @@
             display: flex;
             align-items: center;
             margin-right: 5px;
+            cursor: pointer;
+
             .legendIconImg {
               width: 18px;
               & > img {
@@ -515,6 +517,7 @@
             display: flex;
             align-items: center;
             margin-right: 8px;
+            cursor: pointer;
             .legendIconImg {
               width: 17px;
               & > img {
@@ -553,6 +556,8 @@
             margin-right: 5px;
             background: rgba(255, 205, 0, 0.3);
             border-radius: 50%;
+            cursor: pointer;
+
             & > div {
               width: 12px;
               height: 12px;
@@ -569,6 +574,8 @@
             margin-right: 5px;
             background: rgba(255, 107, 107, 0.3);
             border-radius: 50%;
+            cursor: pointer;
+
             & > div {
               width: 12px;
               height: 12px;
@@ -1065,9 +1072,24 @@
     height: calc(100% - @boxHeaderHeight);
     padding: 10px 0;
     overflow: hidden;
+    .nodataBox {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #4ab5ff;
+      font-size: 16px;
+      font-family: PingFang SC;
+      & > img {
+        width: 100px;
+      }
+    }
     .routeTableContent {
       width: 100%;
       height: auto;
+     
       .px2vw(padding-left, 13);
       .px2vw(padding-right, 13);
       .routeFollowWarp {

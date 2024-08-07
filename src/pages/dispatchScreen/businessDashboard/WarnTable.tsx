@@ -74,6 +74,9 @@ export default function WarnTable(props: any) {
       key: 'alarmStartTime',
       ellipsis: true,
       width: '9%',
+      render: (text: string, record: any, index: number) => {
+        return <span>{isColdChain ? record.gpsTime : text}</span>;
+      },
     },
     {
       title: '预警结束时间',
@@ -88,6 +91,9 @@ export default function WarnTable(props: any) {
       key: 'vehicleNo',
       ellipsis: true,
       width: '5%',
+      render: (text: string, record: any, index: number) => {
+        return <span>{isColdChain ? record.vehicleName : text}</span>;
+      },
     },
     {
       title: '预警类型',
@@ -95,18 +101,27 @@ export default function WarnTable(props: any) {
       key: 'alarmType',
       ellipsis: true,
       width: '8%',
+      render: (text: string, record: any, index: number) => {
+        return <span>{isColdChain ? record.alarmStr : text}</span>;
+      },
     },
     {
       title: '预警内容',
       dataIndex: 'alarmContent',
       key: 'alarmContent',
       width: '37%',
+      render: (text: string, record: any, index: number) => {
+        return <span>{isColdChain ? record.stateStr : text}</span>;
+      },
     },
     {
       title: '异常地点',
       dataIndex: 'address',
       key: 'address',
       width: '22%',
+      render: (text: string, record: any, index: number) => {
+        return <span>{isColdChain ? record.adree : text}</span>;
+      },
     },
     // {
     //   title: '处理状态',
@@ -142,7 +157,8 @@ export default function WarnTable(props: any) {
             ) : (
               ''
             )}
-            <Divider type="vertical" />
+            {webShareUrl ? <Divider type="vertical" /> : ''}
+
             <span
               onClick={() => {
                 handleGoTransport(missionNo);
@@ -215,7 +231,7 @@ export default function WarnTable(props: any) {
       key: 'address',
       width: '22%',
     },
-  
+
     {
       title: '异常地点',
       dataIndex: 'address',
@@ -263,7 +279,11 @@ export default function WarnTable(props: any) {
   }
   return (
     <div className={styles.contentBottomIcon}>
-      {dataSource.length ? <Badge count={total} className={styles.breathingText} overflowCount={999999999}/> : ''}
+      {dataSource.length ? (
+        <Badge count={total} className={styles.breathingText} overflowCount={999999999} />
+      ) : (
+        ''
+      )}
       <img src={`${IMAGE_PATH}/screen/fanye02.png`} onClick={onCloseBottom} />
     </div>
   );

@@ -3,7 +3,7 @@
  * @Description: 时效跟踪&耗时分析
  * @Autor: zsf
  * @Date: 2024-07-12 14:49:38
- * @LastEditTime: 2024-07-22 19:47:52
+ * @LastEditTime: 2024-08-07 17:52:55
  */
 import React, { useEffect, useState } from 'react';
 import styles from './food.less';
@@ -37,7 +37,7 @@ const columns = [
   },
 ];
 export default function AgingTracking(props: any) {
-  const { dateRange, isOpenDatePanel, refreshFlag, deptNoStr } = props;
+  const { currentMonth, isOpenDatePanel, refreshFlag, deptNoStr } = props;
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentDept, setCurrentDept] = useState(''); //当前选中的大区
@@ -50,8 +50,7 @@ export default function AgingTracking(props: any) {
   const queryData = (page: any) => {
     setLoading(true);
     getFoodTimeTrackingAnalysis({
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      startMonth: moment(currentMonth).format('YYYY-MM'),
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
       ...page,
     }).then((res: any) => {
@@ -88,7 +87,7 @@ export default function AgingTracking(props: any) {
     if (!isOpenDatePanel) {
       queryData(pageParams);
     }
-  }, [dateRange, isOpenDatePanel, deptNoStr]);
+  }, [currentMonth, isOpenDatePanel, deptNoStr]);
   useEffect(() => {
     // 点刷新按钮时，重新获取数据
     if (refreshFlag) {
@@ -158,7 +157,10 @@ export default function AgingTracking(props: any) {
                                 <div className={styles.nodeTime}>
                                   {node.nodeTime ? moment(node.nodeTime).format('YYYY-MM-DD') : ''}
                                   <br />
-                                  {node.nodeTime && moment(node.nodeTime).format('HH:mm:ss')!=='00:00:00' ?moment(node.nodeTime).format('HH:mm:ss'): ''}
+                                  {node.nodeTime &&
+                                  moment(node.nodeTime).format('HH:mm:ss') !== '00:00:00'
+                                    ? moment(node.nodeTime).format('HH:mm:ss')
+                                    : ''}
                                 </div>
                               </div>
                               {/*  最后一个数据不需要箭头指向线*/}
