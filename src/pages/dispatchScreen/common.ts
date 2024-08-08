@@ -668,6 +668,7 @@ export const getPlateNumberObj = (icon?: string) => {
     itemStyle: {
       opacity: 1, // 设置透明度为1（不透明）
     },
+    zlevel: 5,
     label: {
       show: true,
       color: '#fff',

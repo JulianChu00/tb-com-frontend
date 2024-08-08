@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-08-08 10:50:22
+ * @LastEditTime: 2024-08-08 16:16:26
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -261,7 +261,7 @@ function MapCharts(props: any) {
           };
         });
         setFeedFactory(feedFactory);
-        setFeedFactoryPoint(feedFactory);
+        setFeedFactoryPoint(isFeedVisible ? feedFactory : []);
       }
     });
   };
@@ -281,7 +281,7 @@ function MapCharts(props: any) {
           };
         });
         setPigFactory(pigFactory);
-        setPigFactoryPoint(pigFactory);
+        setPigFactoryPoint(isPigVisible ? pigFactory : []);
       }
     });
   };
@@ -302,7 +302,7 @@ function MapCharts(props: any) {
           };
         });
         setFoodFactory(foodFactory);
-        setFoodFactoryPoint(foodFactory);
+        setFoodFactoryPoint(isFactoryVisible ? foodFactory : []);
       }
     });
   };
@@ -320,7 +320,7 @@ function MapCharts(props: any) {
         });
         setFoodCustomer(foodCustomer);
         // 2024-07-16 跟产品沟通蓝色地图不显示客户（数据量太大，看着也没意义，只显示总数）
-        setFoodCustomerPoint(foodCustomer);
+        setFoodCustomerPoint(isCustomerVisible ? foodCustomer : []);
       }
     });
   };
@@ -744,7 +744,7 @@ function MapCharts(props: any) {
     // 猪只车
     const pigCarList = dataList.filter((item) => item.order_type === '猪只');
     // 冷链车
-    const coldCarList = dataList.filter((item) => item.order_type === '冷链车');
+    const coldCarList = dataList.filter((item) => item.order_type === '食品');
     var zoomLevel = myChart.getOption().geo[0].zoom;
 
     const plateNumberPigIndex = option.series.findIndex(
@@ -1086,13 +1086,28 @@ function MapCharts(props: any) {
       const stopPointData = result.stopPointData || []; //停车点
 
       if (!routeData.length) {
-        message.info('暂未查询到行驶路线');
+        message.info({
+          content: '暂未查询到行驶路线',
+          style: {
+            marginTop: '20vh',
+          },
+        });
       }
       if (!truckPlanData.length) {
-        message.info('暂未查询到导航路线');
+        message.info({
+          content: '暂未查询到导航路线',
+          style: {
+            marginTop: '20vh',
+          },
+        });
       }
       if (!carData.length) {
-        message.info('暂未查询到车辆位置');
+        message.info({
+          content: '暂未查询到车辆位置',
+          style: {
+            marginTop: '20vh',
+          },
+        });
       }
       setAmapRouteSeries(routeData); //行驶路线
       setAmapCarSeries(carData); //车辆实时点
