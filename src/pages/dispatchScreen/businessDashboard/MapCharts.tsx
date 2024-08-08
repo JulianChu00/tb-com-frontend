@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-08-07 14:18:28
+ * @LastEditTime: 2024-08-08 10:50:22
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -674,18 +674,28 @@ function MapCharts(props: any) {
   };
   // 食品客户标记点
   const setFoodCustomerPoint = (dataList: any, type?: string) => {
-    const series = option.series;
+    if (!option.series) return;
+    const { features } = province;
+    const propertiesName = features.map((it) => it.properties.name);
+    // 省份地图时  只显示地图范围内的客户
+    const newDataList = isChinaMap
+      ? dataList
+      : dataList.filter((item) => {
+          const province = item.province;
+          return propertiesName.includes(province);
+        });
+
     // 是否存在食品工厂
-    const foodCustomerIndex = series.findIndex((item: any) => item.name === 'foodCustomer');
+    const foodCustomerIndex = option.series.findIndex((item: any) => item.name === 'foodCustomer');
     if (foodCustomerIndex > -1) {
-      option.series[foodCustomerIndex].data = dataList;
+      option.series[foodCustomerIndex].data = newDataList;
     } else {
       option.series.push({
         name: 'foodCustomer',
         type: 'scatter', //猪场
         coordinateSystem: 'geo',
         symbol: `image://${IMAGE_PATH}/screen/customer.png`, // 自定义散点样式
-        symbolSize: [10, 10], // 散点大小
+        symbolSize: [15, 15], // 散点大小
         hoverAnimation: true,
         zlevel: 1,
         itemStyle: {
@@ -697,7 +707,7 @@ function MapCharts(props: any) {
         label: {
           show: false,
         },
-        data: dataList,
+        data: newDataList,
       });
     }
 
@@ -987,7 +997,9 @@ function MapCharts(props: any) {
     }
     setIsChinaMap(data);
   };
-
+  useEffect(() => {
+    setFoodCustomerPoint(foodCustomer);
+  }, [isChinaMap]);
   useEffect(() => {
     myChart = echarts.init(chartRef.current);
     const mapData = isChinaMap ? china : province;
@@ -1533,7 +1545,14 @@ function MapCharts(props: any) {
                 handleShowPoint(e, !isCustomerVisible, foodCustomer, 'foodCustomer');
               }}
             >
-              <img src={`${IMAGE_PATH}/screen/customer.png`} className={styles.legendIconImg} />
+              <img
+                src={
+                  isCustomerVisible
+                    ? `${IMAGE_PATH}/screen/customer.png`
+                    : `${IMAGE_PATH}/screen/customerSelect.png`
+                }
+                className={styles.legendIconImg}
+              />
             </div>
             <span>客户({foodCustomer.length})</span>
           </div>
@@ -1560,7 +1579,14 @@ function MapCharts(props: any) {
                 handleShowPoint(e, !isFactoryVisible, foodFactory, 'foodFactory');
               }}
             >
-              <img src={`${IMAGE_PATH}/screen/foodFactory.png`} className={styles.legendIconImg} />
+              <img
+                src={
+                  isFactoryVisible
+                    ? `${IMAGE_PATH}/screen/foodFactory.png`
+                    : `${IMAGE_PATH}/screen/foodFactorySelect.png`
+                }
+                className={styles.legendIconImg}
+              />
             </div>
             <span>工厂({foodFactory.length})</span>
           </div>
