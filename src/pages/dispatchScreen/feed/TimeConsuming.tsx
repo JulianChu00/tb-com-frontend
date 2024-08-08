@@ -5,6 +5,7 @@ import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
 import { Loading } from '@/components/Loading';
 import { commonTooltip } from '../common';
+import NoData from '../components/NoData';
 export default function TimeConsuming(props: any) {
   const { avgTimePerOrderList, loading } = props;
   const dataList = avgTimePerOrderList?.list || [];
@@ -19,6 +20,7 @@ export default function TimeConsuming(props: any) {
   const timeConsumingRef = useRef(null);
   const chartInstance = useRef(null);
   const initCharts = () => {
+    if (!timeConsumingRef.current) return;
     chartInstance.current = echarts.init(timeConsumingRef.current);
     chartInstance.current.clear();
     const option = {
@@ -150,16 +152,26 @@ export default function TimeConsuming(props: any) {
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title="每单平均耗时(分钟)" />
-      <div className={styles.heavyVehiclesTitle}>
-        <span>每单平均耗时：</span>
-        <span className={styles.heavyVehiclesValue}>
-          {money2Thousandth(avgTimePerOrderList?.total?.toFixed(2) || 0)}
-        </span>
-      </div>
+      {avgTimePerOrderList?.total ? (
+        <div className={styles.heavyVehiclesTitle}>
+          <span>每单平均耗时：</span>
+          <span className={styles.heavyVehiclesValue}>
+            {money2Thousandth(avgTimePerOrderList?.total?.toFixed(2) || 0)}
+          </span>
+        </div>
+      ) : (
+        ''
+      )}
 
-      <div className={styles.heavyVehiclesContent} ref={timeConsumingRef}>
-        <Loading show={loading} tip="加载中" />
-      </div>
+      {loading ? (
+        <div className={styles.heavyVehiclesContent}>
+          <Loading show={loading} tip="加载中" />
+        </div>
+      ) : avgTimePerOrderList?.total ? (
+        <div className={styles.heavyVehiclesContent} ref={timeConsumingRef}></div>
+      ) : (
+        <NoData />
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { money2Thousandth } from '@/utils/utils';
 import { Loading } from '@/components/Loading';
 import { commonTooltip } from '../common';
 import { IMAGE_PATH } from '@/utils/common';
+import NoData from '../components/NoData';
 
 export default function TrainDistribution(props: any) {
   const { trainNumList, loading } = props;
@@ -145,14 +146,6 @@ export default function TrainDistribution(props: any) {
       ) : (
         <NoData />
       )}
-    </div>
-  );
-}
-function NoData() {
-  return (
-    <div className={styles.nodataBox}>
-      <img src={`${IMAGE_PATH}/screen/nodata.png`} />
-      <span>暂无数据</span>
     </div>
   );
 }
