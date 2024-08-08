@@ -3,7 +3,7 @@
  * @Description: 单据处理情况
  * @Autor: zsf
  * @Date: 2024-07-12 13:54:39
- * @LastEditTime: 2024-07-18 15:20:22
+ * @LastEditTime: 2024-08-07 17:52:08
  */
 import React, { useEffect, useState } from 'react';
 import styles from './food.less';
@@ -13,14 +13,13 @@ import DocumentModal from './DocumentModal';
 import { getFoodOrderProcess } from '@/services/Screen';
 import moment from 'moment';
 export default function DocumentHandling(props: any) {
-  const { dateRange, isOpenDatePanel, refreshFlag, deptNoStr } = props;
+  const { currentMonth, isOpenDatePanel, refreshFlag, deptNoStr } = props;
   const [documentVisible, setDocumentVisible] = useState(false); //当前选中的大区
   const [documentData, setDocumentData] = useState<any[]>([]); //卡片数据
   const [currentCard, setCurrentCard] = useState('');
   const queryData = () => {
     getFoodOrderProcess({
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      startMonth: moment(currentMonth).format('YYYY-MM'),
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     }).then((res: any) => {
       if (res.code === 200) {
@@ -108,7 +107,7 @@ export default function DocumentHandling(props: any) {
           documentVisible={documentVisible}
           setDocumentVisible={setDocumentVisible}
           currentCard={currentCard}
-          dateRange={dateRange}
+          currentMonth={currentMonth}
           deptNoStr={deptNoStr}
         />
       ) : (

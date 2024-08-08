@@ -37,13 +37,14 @@ let carListData = [];
 function AmapCharts(props: any) {
   const isBusinessPage = history.location.pathname === '/statistics/businessDashboard'; //是否来自业务看板
   const { globalDva, dispatch } = props;
-  const { anbormalCarList, filterBiztype, initAnbormalCarList } = globalDva;
+  const { filterBiztype, initAnbormalCarList } = globalDva;
   const {
     amapRouteSeries,
     amapCarSeries,
     AMapParams,
     feedFactory,
     pigFactory,
+    anbormalCarList,
     carList,
     dateRange,
     truckPlanData,

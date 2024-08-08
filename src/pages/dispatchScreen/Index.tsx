@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-08-02 11:14:14
+ * @LastEditTime: 2024-08-07 17:57:04
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -40,6 +40,7 @@ export default function Index() {
   const adminRoles = ['admin']; //是否管理员
   const isAdmin = rolesList.some((item) => adminRoles.includes(item.roleKey));
 
+  const [currentMonth, setCurrentMonth] = useState(moment().format('YYYY-MM')); //选择猪场
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [addressModalVisible, setAddressModalVisible] = useState(false); //选择猪场
   const [isOpenDatePanel, setIsOpenDatePanel] = useState(false); //日期面板是否开启
@@ -103,7 +104,11 @@ export default function Index() {
   }, []);
   // 切换日期
   const handleChangeDate = (date: any, dateString: any) => {
-    setDateRange(dateString);
+    if (activeTab) {
+      setCurrentMonth(dateString);
+    } else {
+      setDateRange(dateString);
+    }
   };
   // 日期面板关闭后(希望关闭后才触发接口查询)
   const handleOpenChange = (open: boolean) => {
@@ -228,16 +233,29 @@ export default function Index() {
             </Select>
           </div>
           <div className={styles.leftWarpDate} id="rangePicker">
-            <RangePicker
-              value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
-              allowClear={false}
-              className={styles.popupDateWarp}
-              ranges={{ ...DATE_RANGE }}
-              onChange={handleChangeDate}
-              onOpenChange={handleOpenChange}
-              format={'YYYY/MM/DD'}
-              getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
-            />
+            {activeTab ? (
+              <DatePicker
+                value={getMomentDate(currentMonth)}
+                allowClear={false}
+                className={styles.popupDateWarp}
+                onChange={handleChangeDate}
+                onOpenChange={handleOpenChange}
+                format={'YYYY-MM'}
+                picker="month"
+                getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
+              />
+            ) : (
+              <RangePicker
+                value={[getMomentDate(dateRange[0]), getMomentDate(dateRange[1])]}
+                allowClear={false}
+                className={styles.popupDateWarp}
+                ranges={{ ...DATE_RANGE }}
+                onChange={handleChangeDate}
+                onOpenChange={handleOpenChange}
+                format={'YYYY/MM/DD'}
+                getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
+              />
+            )}
           </div>
           <ReloadOutlined className={styles.leftRefreshIcon} onClick={handleRefresh} />
         </div>
@@ -282,7 +300,7 @@ export default function Index() {
         <FeedIndex
           activeTab={activeTab}
           setSubActiveTab={setSubActiveTab}
-          dateRange={dateRange}
+          currentMonth={currentMonth}
           isOpenDatePanel={isOpenDatePanel}
           refreshFlag={refreshFlag}
           deptNoStr={deptNoStr}
@@ -294,7 +312,7 @@ export default function Index() {
         <FoodIndex
           activeTab={activeTab}
           setSubActiveTab={setSubActiveTab}
-          dateRange={dateRange}
+          currentMonth={currentMonth}
           isOpenDatePanel={isOpenDatePanel}
           refreshFlag={refreshFlag}
           deptNoStr={deptNoStr}

@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-24 15:02:29
+ * @LastEditTime: 2024-08-07 15:20:16
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -101,7 +101,12 @@ export default function RealTimeWaybill(props: any) {
           initTimer();
         }
       } else {
-        message.error(res.msg || '获取实时数据失败');
+        message.error({
+          content: res.msg || '获取实时数据失败',
+          style: {
+            marginTop: '30vh',
+          },
+        });
         setDataList([]);
         setLoading(false);
       }
@@ -226,7 +231,12 @@ function DataCont(props: any) {
     // 四个字段都为空 不能查
     // 起点里面都为空 或者终点都为空 不能查
     if ((!loading_location && !loading_place) || (!unloading_location && !unloading_place)) {
-      message.error('起止地点不能为空');
+      message.error({
+        content: '起止地点不能为空',
+        style: {
+          marginTop: '30vh',
+        },
+      });
       return;
     }
     message.warning('查询中，请稍后');
@@ -292,12 +302,7 @@ function DataCont(props: any) {
           };
         }),
       };
-      if(!routeData.length){
-        message.info('暂未查询到行驶路线')
-      }
-      if(!carData.length){
-        message.info('暂未查询到车辆位置')
-      }
+
       publish('changeMapCharts', {
         routeData,
         carData,

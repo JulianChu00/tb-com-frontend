@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-24 11:18:01
+ * @LastEditTime: 2024-08-07 15:30:43
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -154,7 +154,12 @@ export default function CarTree(props: any) {
     // 四个字段都为空 不能查
     // 起点里面都为空 或者终点都为空 不能查
     if ((!loading_location && !loading_place) || (!unloading_location && !unloading_place)) {
-      message.error('起止地点不能为空');
+      message.error({
+        content: '起止地点不能为空',
+        style: {
+          marginTop: '30vh',
+        },
+      });
       return;
     }
     const startLocation = loading_location ? JSON.parse(loading_location) : null;
@@ -163,8 +168,8 @@ export default function CarTree(props: any) {
     const params = {
       startPoint: item.loading_place,
       endPoint: item.unloading_place,
-      startPointLocation:startLocation?`${startLocation.lat},${startLocation.lng}`:'',
-      endPointLocation:endLocation?`${endLocation.lat},${endLocation.lng}`:'',
+      startPointLocation: startLocation ? `${startLocation.lat},${startLocation.lng}` : '',
+      endPointLocation: endLocation ? `${endLocation.lat},${endLocation.lng}` : '',
     };
     let resData = await getWayBillMileageWeigh({
       transportOrderNo: item.transport_order_no,
@@ -225,7 +230,12 @@ export default function CarTree(props: any) {
               ]
             : [];
         } else {
-          message.error(remainingData.msg || '查询失败');
+          message.error({
+            content: remainingData.msg || '查询失败',
+            style: {
+              marginTop: '30vh',
+            },
+          });
         }
       }
 
@@ -411,7 +421,12 @@ export default function CarTree(props: any) {
         severeJamRouteList, //严重拥堵
       });
     } else {
-      message.error(resData.msg || '查询失败');
+      message.error({
+        content: resData.msg || '查询失败',
+        style: {
+          marginTop: '30vh',
+        },
+      });
     }
   };
   //   切换数据类型

@@ -43,7 +43,8 @@ const DATA_TYPE = {
   radioY: 0,
 };
 export default function Index(props: any) {
-  const { activeTab, dateRange, setSubActiveTab, isOpenDatePanel, refreshFlag, deptNoStr } = props;
+  const { activeTab, currentMonth, setSubActiveTab, isOpenDatePanel, refreshFlag, deptNoStr } =
+    props;
   const [foodRouteList, setFoodRouteList] = useState([]);
   const [foodRouteLoading, setFoodRouteLoading] = useState(true);
   // 运费总金额
@@ -60,8 +61,7 @@ export default function Index(props: any) {
 
   const getParams = () => {
     const params = {
-      startDate: moment(dateRange[0]).format('YYYY-MM-DD'),
-      endDate: moment(dateRange[1]).format('YYYY-MM-DD'),
+      startMonth: moment(currentMonth).format('YYYY-MM'),
       bizType: typeList.find((item) => item.value === activeTab)?.label,
       deptNoStr: deptNoStr ? deptNoStr.toString() : '',
     };
@@ -86,9 +86,11 @@ export default function Index(props: any) {
     setFoodRouteLoading(true);
     getFoodRouteRanking(params).then((res: any) => {
       if (res.code === 200) {
-      
         // 截取前20条
-        const new_list = _.slice(res.data, 0, 20);
+        const new_list = _.slice(res.data, 0, 20).sort(function (a, b) {
+          return b.cnt - a.cnt;
+        });
+
         setFoodRouteList(new_list);
         setFoodRouteLoading(false);
       } else {
@@ -223,20 +225,20 @@ export default function Index(props: any) {
           loading={foodRouteLoading}
         />
         <TemperatureAbnormal
-          dateRange={dateRange}
+          currentMonth={currentMonth}
           isOpenDatePanel={isOpenDatePanel}
           refreshFlag={refreshFlag}
           deptNoStr={deptNoStr}
         />
       </div>
       <DocumentHandling
-        dateRange={dateRange}
+        currentMonth={currentMonth}
         isOpenDatePanel={isOpenDatePanel}
         refreshFlag={refreshFlag}
         deptNoStr={deptNoStr}
       />
       <AgingTracking
-        dateRange={dateRange}
+        currentMonth={currentMonth}
         isOpenDatePanel={isOpenDatePanel}
         refreshFlag={refreshFlag}
         deptNoStr={deptNoStr}
