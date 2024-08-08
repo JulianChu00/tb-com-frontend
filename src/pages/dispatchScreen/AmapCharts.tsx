@@ -99,10 +99,27 @@ function AmapCharts(props: any) {
     severeJamRouteList,
     stopPointData,
   ]);
+  // 猪场
   useEffect(() => {
     setPigFactory();
     // 清理函数，移除事件监听
   }, [pigFactory]);
+
+  // 饲料厂
+  useEffect(() => {
+    setFeedFactory();
+    // 清理函数，移除事件监听
+  }, [feedFactory]);
+  // 客户
+  useEffect(() => {
+    setFoodCustomer();
+    // 清理函数，移除事件监听
+  }, [foodCustomer]);
+  // 工厂
+  useEffect(() => {
+    setFoodFactory();
+    // 清理函数，移除事件监听
+  }, [foodFactory]);
   const setPigFactory = () => {
     const zhuchangIndex = option.series.findIndex((item) => item.name === 'zhuchang');
     const pigOfBillIndex = option.series.findIndex((item) => item.name === 'pigOfBill');
@@ -155,6 +172,120 @@ function AmapCharts(props: any) {
           zlevel: 3,
         },
       );
+    }
+  };
+  // 饲料厂
+  const setFeedFactory = () => {
+    const siliaochangIndex = option.series.findIndex((item) => item.name === 'siliaochang');
+    const feedOfBillIndex = option.series.findIndex((item) => item.name === 'feedOfBill');
+
+    if (siliaochangIndex > -1) {
+      option.series[siliaochangIndex].data = showFeedFactroy();
+      option.series[feedOfBillIndex].data = showFeedFactroyOfBill();
+      chartInstance.current?.setOption(option);
+      chartInstance.current?.resize();
+    } else {
+      option.series.push(
+        {
+          name: 'siliaochang',
+          type: 'scatter', //饲料厂
+          coordinateSystem: 'amap',
+          symbolSize: 6,
+          hoverAnimation: true,
+          zlevel: 1,
+          itemStyle: {
+            color: '#FFCD00',
+            opacity: 1, // 设置透明度为1（不透明）
+            borderColor: 'rgba(255,205, 0,0.3)',
+            borderWidth: 4,
+          },
+          label: {
+            show: false,
+          },
+          data: showFeedFactroy(),
+        },
+        {
+          name: 'feedOfBill', //有单据的饲料厂
+          type: 'effectScatter',
+          coordinateSystem: 'amap',
+          data: showFeedFactroyOfBill(),
+          symbolSize: 10,
+          showEffectOn: 'render',
+          rippleEffect: {
+            brushType: 'stroke',
+          },
+          hoverAnimation: true,
+          label: {
+            show: false,
+          },
+          itemStyle: {
+            normal: {
+              color: '#FFCD00',
+              shadowBlur: 10,
+              shadowColor: 'rgba(255,205, 0,0.3)',
+            },
+          },
+          zlevel: 3,
+        },
+      );
+    }
+  };
+  // 客户
+  const setFoodCustomer = () => {
+    const foodCustomerIndex = option.series.findIndex((item) => item.name === 'foodCustomer');
+    if (foodCustomerIndex > -1) {
+      option.series[foodCustomerIndex].data = showFoodCustomer();
+      chartInstance.current?.setOption(option);
+      chartInstance.current?.resize();
+    } else {
+      option.series.push({
+        name: 'foodCustomer',
+        type: 'scatter', //客户
+        coordinateSystem: 'amap',
+        symbol: `image://${IMAGE_PATH}/screen/customer.png`, // 自定义散点样式
+        symbolSize: [15, 15], // 散点大小
+        hoverAnimation: true,
+        zlevel: 1,
+        itemStyle: {
+          color: '#FFCD00',
+          opacity: 1, // 设置透明度为1（不透明）
+          borderColor: 'rgba(255,205, 0,0.3)',
+          borderWidth: 4,
+        },
+        label: {
+          show: false,
+        },
+        data: showFoodCustomer(),
+      });
+    }
+  };
+  // 工厂
+  const setFoodFactory = () => {
+    const foodFactoryIndex = option.series.findIndex((item) => item.name === 'foodFactory');
+    if (foodFactoryIndex > -1) {
+      option.series[foodFactoryIndex].data = foodFactory;
+      chartInstance.current?.setOption(option);
+      chartInstance.current?.resize();
+    } else {
+      option.series.push({
+        name: 'foodFactory',
+        type: 'scatter',
+        coordinateSystem: 'amap',
+        symbol: `image://${IMAGE_PATH}/screen/foodFactory.png`, // 自定义散点样式
+        symbolSize: [30, 30], // 散点大小
+        hoverAnimation: true,
+        zlevel: 2,
+        itemStyle: {
+          color: '#FFCD00',
+          opacity: 1, // 设置透明度为1（不透明）
+          borderColor: 'rgba(255,205, 0,0.3)',
+          borderWidth: 4,
+        },
+        label: {
+          show: false,
+        },
+        data: foodFactory,
+      });
     }
   };
   // 设置路线
@@ -701,86 +832,6 @@ function AmapCharts(props: any) {
       },
       animation: true,
       series: [
-        {
-          name: 'siliaochang',
-          type: 'scatter', //饲料厂
-          coordinateSystem: 'amap',
-          symbolSize: 6,
-          hoverAnimation: true,
-          zlevel: 1,
-          itemStyle: {
-            color: '#FFCD00',
-            opacity: 1, // 设置透明度为1（不透明）
-            borderColor: 'rgba(255,205, 0,0.3)',
-            borderWidth: 4,
-          },
-          label: {
-            show: false,
-          },
-          data: showFeedFactroy(),
-        },
-        {
-          name: 'feedOfBill', //有单据的饲料厂
-          type: 'effectScatter',
-          coordinateSystem: 'amap',
-          data: showFeedFactroyOfBill(),
-          symbolSize: 10,
-          showEffectOn: 'render',
-          rippleEffect: {
-            brushType: 'stroke',
-          },
-          hoverAnimation: true,
-          label: {
-            show: false,
-          },
-          itemStyle: {
-            normal: {
-              color: '#FFCD00',
-              shadowBlur: 10,
-              shadowColor: 'rgba(255,205, 0,0.3)',
-            },
-          },
-          zlevel: 3,
-        },
-
-        {
-          name: 'foodFactory',
-          type: 'scatter', //饲料厂
-          coordinateSystem: 'amap',
-          symbol: `image://${IMAGE_PATH}/screen/foodFactory.png`, // 自定义散点样式
-          symbolSize: [30, 30], // 散点大小
-          hoverAnimation: true,
-          zlevel: 2,
-          itemStyle: {
-            color: '#FFCD00',
-            opacity: 1, // 设置透明度为1（不透明）
-            borderColor: 'rgba(255,205, 0,0.3)',
-            borderWidth: 4,
-          },
-          label: {
-            show: false,
-          },
-          data: foodFactory,
-        },
-        {
-          name: 'foodCustomer',
-          type: 'scatter', //客户
-          coordinateSystem: 'amap',
-          symbol: `image://${IMAGE_PATH}/screen/customer.png`, // 自定义散点样式
-          symbolSize: [15, 15], // 散点大小
-          hoverAnimation: true,
-          zlevel: 1,
-          itemStyle: {
-            color: '#FFCD00',
-            opacity: 1, // 设置透明度为1（不透明）
-            borderColor: 'rgba(255,205, 0,0.3)',
-            borderWidth: 4,
-          },
-          label: {
-            show: false,
-          },
-          data: showFoodCustomer(),
-        },
         {
           name: 'cheliang',
           type: 'scatter', //异常车辆
