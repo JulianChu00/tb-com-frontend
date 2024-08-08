@@ -441,7 +441,7 @@ function AmapCharts(props: any) {
     // 猪只车
     const pigCarList = dataList.filter((item) => item.order_type === '猪只');
     // 冷链车
-    const coldCarList = dataList.filter((item) => item.order_type === '冷链');
+    const coldCarList = dataList.filter((item) => item.order_type === '食品');
 
     const plateNumberPigIndex = option.series.findIndex(
       (item: any) => item.name === 'plateNumberPig',

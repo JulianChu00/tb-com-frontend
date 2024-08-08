@@ -1002,7 +1002,7 @@ function MapCharts(props: any) {
     };
   }, []);
   useEffect(() => {
-    setAbnormalCarPoint(anbormalCarList);
+    setAbnormalCarPoint(isCarVisible ? anbormalCarList : []);
   }, [anbormalCarList, isChinaMap]);
   useEffect(() => {
     setFoodCustomerPoint(foodCustomer);

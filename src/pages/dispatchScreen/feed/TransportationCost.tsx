@@ -3,7 +3,7 @@
  * @Description: 吨均运输成本
  * @Autor: zsf
  * @Date: 2024-05-06 15:25:28
- * @LastEditTime: 2024-07-22 14:05:50
+ * @LastEditTime: 2024-08-08 16:30:40
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './index.less';
@@ -14,6 +14,7 @@ import _ from 'lodash';
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
 import { Loading } from '@/components/Loading';
 import { commonTooltip } from '../common';
+import NoData from '../components/NoData';
 const titleMap = {
   feed: '吨均运输成本(元)',
   pig: '头均运输成本(元)',
@@ -29,6 +30,7 @@ export default function TransportationCost(props: any) {
   const chartInstance = useRef(null);
 
   const initCharts = () => {
+    if (!transportationCostRef.current) return;
     chartInstance.current = echarts.init(transportationCostRef.current);
     chartInstance.current.clear();
     const option = {
@@ -160,47 +162,54 @@ export default function TransportationCost(props: any) {
 
   const radioM = _.get(avgCostPerTonList, 'total.radioM', 0);
   const radioY = _.get(avgCostPerTonList, 'total.radioY', 0);
+  const unitprice = _.get(avgCostPerTonList, 'total.unitprice', 0);
+
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title={`${titleMap[activeTab]}`} queryData={queryData} />
-      <div className={styles.transportationCostTitle}>
-        <div>
-          <span>{titleMap[activeTab]}：</span>
-          <span className={styles.transportationCostValue}>
-            {_.get(avgCostPerTonList, 'total.unitprice', 0)}
-          </span>
-        </div>
-        <div className={styles.cardBottom}>
+      {unitprice ? (
+        <div className={styles.transportationCostTitle}>
           <div>
-            <span className={styles.bottomLabel}>环比 </span>
-            <span className={styles.numberNormal}>
-              {_.get(avgCostPerTonList, 'total.unitpriceM', 0)}
-            </span>
-            <span className={radioM > 0 ? styles.numberUp : styles.numberDown}>
-              {radioM > 0 ? '+' : ''}
-              {radioM}
-              {radioM > 0 ? <ArrowUpOutlined /> : radioM < 0 ? <ArrowDownOutlined /> : ''}
-            </span>
+            <span>{titleMap[activeTab]}：</span>
+            <span className={styles.transportationCostValue}>{unitprice}</span>
           </div>
-          <div>
-            <span className={styles.bottomLabel}>同比 </span>
-            <span className={styles.numberNormal}>
-              {_.get(avgCostPerTonList, 'total.unitpriceY', 0)}
-            </span>
-            <span className={radioY ? styles.numberUp : styles.numberDown}>
-              {radioY > 0 ? '+' : ''}
-              {radioY}
-              {radioY > 0 ? <ArrowUpOutlined /> : radioY < 0 ? <ArrowDownOutlined /> : ''}
-            </span>
+          <div className={styles.cardBottom}>
+            <div>
+              <span className={styles.bottomLabel}>环比 </span>
+              <span className={styles.numberNormal}>
+                {_.get(avgCostPerTonList, 'total.unitpriceM', 0)}
+              </span>
+              <span className={radioM > 0 ? styles.numberUp : styles.numberDown}>
+                {radioM > 0 ? '+' : ''}
+                {radioM}
+                {radioM > 0 ? <ArrowUpOutlined /> : radioM < 0 ? <ArrowDownOutlined /> : ''}
+              </span>
+            </div>
+            <div>
+              <span className={styles.bottomLabel}>同比 </span>
+              <span className={styles.numberNormal}>
+                {_.get(avgCostPerTonList, 'total.unitpriceY', 0)}
+              </span>
+              <span className={radioY ? styles.numberUp : styles.numberDown}>
+                {radioY > 0 ? '+' : ''}
+                {radioY}
+                {radioY > 0 ? <ArrowUpOutlined /> : radioY < 0 ? <ArrowDownOutlined /> : ''}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
+      ) : (
+        ''
+      )}
+
       {loading ? (
         <div className={styles.transportationCostContent}>
           <Loading show={loading} tip="加载中" />
         </div>
-      ) : (
+      ) : unitprice ? (
         <div className={styles.transportationCostContent} ref={transportationCostRef}></div>
+      ) : (
+        <NoData />
       )}
     </div>
   );

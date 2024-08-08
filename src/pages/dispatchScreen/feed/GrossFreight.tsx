@@ -1,6 +1,6 @@
 /*
  * @fileTile:
- * @Description: 运费总金额
+ * @Description: 运费总金
  * @Autor: zsf
  * @Date: 2024-05-06 13:43:24
  * @LastEditTime: 2024-08-07 15:11:10
@@ -14,6 +14,7 @@ import { Loading } from '@/components/Loading';
 import { commonTooltip } from '../common';
 import classNames from 'classnames';
 import { IMAGE_PATH } from '@/utils/common';
+import NoData from '../components/NoData';
 
 export default function GrossFreight(props: any) {
   const { freightAmountList, loading, activeTab } = props;
@@ -168,14 +169,6 @@ export default function GrossFreight(props: any) {
       ) : (
         ''
       )}
-    </div>
-  );
-}
-function NoData() {
-  return (
-    <div className={styles.nodataBox}>
-      <img src={`${IMAGE_PATH}/screen/nodata.png`} />
-      <span>暂无数据</span>
     </div>
   );
 }

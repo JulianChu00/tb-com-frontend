@@ -5,6 +5,7 @@ import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
 import { Loading } from '@/components/Loading';
 import { commonTooltip } from '../common';
+import NoData from '../components/NoData';
 
 export default function HeavyVehicles(props: any) {
   const { avgMileageList, loading } = props;
@@ -19,6 +20,7 @@ export default function HeavyVehicles(props: any) {
   const heavyVehiclesRef = useRef(null);
   const chartInstance = useRef(null);
   const initCharts = () => {
+    if (!heavyVehiclesRef.current) return;
     chartInstance.current = echarts.init(heavyVehiclesRef.current);
     chartInstance.current.clear();
     // const chartDom = document.getElementById('heavyVehicles');
@@ -150,18 +152,25 @@ export default function HeavyVehicles(props: any) {
   return (
     <div className={styles.feedLeftTopContent}>
       <BoxHeader title="重车平均运距(KM)" />
-      <div className={styles.heavyVehiclesTitle}>
-        <span>重车平均运距：</span>
-        <span className={styles.heavyVehiclesValue}>
-          {money2Thousandth(avgMileageList?.total.toFixed(2) || 0)}
-        </span>
-      </div>
+      {avgMileageList?.total ? (
+        <div className={styles.heavyVehiclesTitle}>
+          <span>重车平均运距：</span>
+          <span className={styles.heavyVehiclesValue}>
+            {money2Thousandth(avgMileageList?.total.toFixed(2) || 0)}
+          </span>
+        </div>
+      ) : (
+        ''
+      )}
+
       {loading ? (
         <div className={styles.heavyVehiclesContent}>
           <Loading show={loading} tip="加载中" />
         </div>
-      ) : (
+      ) : avgMileageList?.total ? (
         <div className={styles.heavyVehiclesContent} ref={heavyVehiclesRef}></div>
+      ) : (
+        <NoData />
       )}
     </div>
   );

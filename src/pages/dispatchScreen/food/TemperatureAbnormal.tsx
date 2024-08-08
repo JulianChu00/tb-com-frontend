@@ -3,7 +3,7 @@
  * @Description: 设备&温度异常
  * @Autor: zsf
  * @Date: 2024-05-07 14:01:47
- * @LastEditTime: 2024-08-07 17:51:35
+ * @LastEditTime: 2024-08-08 16:48:46
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './food.less';
@@ -14,6 +14,7 @@ import classNames from 'classnames';
 import { Loading } from '@/components/Loading';
 import { getGpsAlarmFood } from '@/services/Screen';
 import moment from 'moment';
+import NoData from '../components/NoData';
 const columns = [
   {
     title: '车牌号',
@@ -154,6 +155,7 @@ export default function TemperatureAbnormal(props: any) {
           ))}
         </div>
         <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
+          {!dataList.length ? <NoData /> : ''}
           <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
           {Array.isArray(dataList) && dataList.length > 11 ? (
             <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
