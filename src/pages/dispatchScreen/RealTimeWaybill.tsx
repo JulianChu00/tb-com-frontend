@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-08-07 15:20:16
+ * @LastEditTime: 2024-08-08 11:10:23
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -226,13 +226,16 @@ function DataCont(props: any) {
 
   const handleChangeMap = async (item: any) => {
     setCurrentData(item.transport_order_no);
-    const { loading_location, unloading_location, loading_place, unloading_place } = item;
+    const { loading_location, unloading_location, loading_place, unloading_place, order_type } =
+      item;
     // 优先看loading_location 有就查 没有就用loading_place
     // 四个字段都为空 不能查
     // 起点里面都为空 或者终点都为空 不能查
     if ((!loading_location && !loading_place) || (!unloading_location && !unloading_place)) {
       message.error({
-        content: '起止地点不能为空',
+        content: order_type.indexOf('食品')
+          ? 'MES单据同步客户收货地址为空，需到MES中检查'
+          : '起止地点不能为空',
         style: {
           marginTop: '30vh',
         },

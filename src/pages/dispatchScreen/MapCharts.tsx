@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-08-07 15:19:18
+ * @LastEditTime: 2024-08-08 10:32:43
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -254,8 +254,18 @@ function MapCharts(props: any) {
   const setFoodCustomerPoint = (dataList: any) => {
     const foodFacyoryIndex = option.series.findIndex((item: any) => item.name === 'foodCustomer');
 
+    const { features } = province;
+    const propertiesName = features.map((it) => it.properties.name);
+    // 省份地图时  只显示地图范围内的客户
+    const newDataList = isChinaMap
+      ? dataList
+      : dataList.filter((item) => {
+          const province = item.province;
+          return propertiesName.includes(province);
+        });
+
     if (foodFacyoryIndex > -1) {
-      option.series[foodFacyoryIndex].data = dataList;
+      option.series[foodFacyoryIndex].data = newDataList;
     } else {
       option.series.push({
         name: 'foodCustomer',
@@ -265,18 +275,11 @@ function MapCharts(props: any) {
         symbol: `image://${IMAGE_PATH}/screen/customer.png`, // 自定义散点样式
         symbolSize: [15, 15], // 散点大小
         hoverAnimation: true,
-        zlevel: 3,
-        // symbolSize: 6,
-        // itemStyle: {
-        //   color: '#FFA7E8',
-        //   opacity: 1, // 设置透明度为1（不透明）
-        //   borderColor: 'rgba(255, 167, 232,0.3)',
-        //   borderWidth: 4,
-        // },
+        zlevel: 2,
         label: {
           show: false,
         },
-        data: dataList,
+        data: newDataList,
       });
     }
     chartInstance.current.setOption(option); //绘图
@@ -1002,6 +1005,9 @@ function MapCharts(props: any) {
     setAbnormalCarPoint(anbormalCarList);
   }, [anbormalCarList, isChinaMap]);
   useEffect(() => {
+    setFoodCustomerPoint(foodCustomer);
+  }, [isChinaMap]);
+  useEffect(() => {
     chartInstance.current.on('geoRoam', function (params) {
       var zoomLevel = chartInstance.current.getOption().geo[0].zoom;
       var center = chartInstance.current.getOption().geo[0].center;
@@ -1639,7 +1645,14 @@ function MapCharts(props: any) {
               handleShowPoint(e, !isCustomerVisible, foodCustomer, 'foodCustomer');
             }}
           >
-            <img src={`${IMAGE_PATH}/screen/customer.png`} className={styles.legendIconImg} />
+            <img
+              src={
+                isCustomerVisible
+                  ? `${IMAGE_PATH}/screen/customer.png`
+                  : `${IMAGE_PATH}/screen/customerSelect.png`
+              }
+              className={styles.legendIconImg}
+            />
           </div>
           <span>客户({foodCustomer.length})</span>
         </div>
@@ -1650,7 +1663,14 @@ function MapCharts(props: any) {
               handleShowPoint(e, !isFactoryVisible, foodFactory, 'foodFactory');
             }}
           >
-            <img src={`${IMAGE_PATH}/screen/foodFactory.png`} className={styles.legendIconImg} />
+            <img
+              src={
+                isFactoryVisible
+                  ? `${IMAGE_PATH}/screen/foodFactory.png`
+                  : `${IMAGE_PATH}/screen/foodFactorySelect.png`
+              }
+              className={styles.legendIconImg}
+            />
           </div>
           <span>工厂({foodFactory.length})</span>
         </div>
