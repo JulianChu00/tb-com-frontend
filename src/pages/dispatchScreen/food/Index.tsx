@@ -15,6 +15,7 @@ import {
   getTotalFreightAmount,
   getTotalNum,
   getTotalTrainNum,
+  getTotalWeight,
   getWayBill,
 } from '@/services/Screen';
 const LIST_TYPE = {
@@ -137,7 +138,7 @@ export default function Index(props: any) {
       }
     });
     // 总货量
-    getTotalNum(params).then((res: any) => {
+    getTotalWeight(params).then((res: any) => {
       if (res.code === 200) {
         const { id, radioM, radioY, weight, weightM, weightY } = res.data;
         setTotalWeightData({
