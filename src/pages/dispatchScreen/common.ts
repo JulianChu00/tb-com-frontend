@@ -3,7 +3,7 @@
  * @Description::
  * @Autor: zsf
  * @Date: 2024-04-24 10:27:07
- * @LastEditTime: 2024-07-23 15:12:03
+ * @LastEditTime: 2024-08-09 11:27:39
  */
 import 'echarts-extension-amap';
 import '@/global.less';
@@ -194,9 +194,11 @@ export function feedTooltip(params: any) {
 }
 // 鼠标经过地图上的车辆tooltip
 export function vehicleTooltip(params: any) {
+  const orderType = params.orderType || '';
   const toCnt = params.data.toCnt || 0;
   const fromCnt = params.data.fromCnt || 0;
   const weigh = params.data.weigh || 0;
+  const title = orderType === '食品' ? '此处送达客户车次数：' : '此处出发车辆：';
 
   let pointHtmlString =
     Array.isArray(params.fromList) && params.fromList.length
@@ -252,7 +254,7 @@ export function vehicleTooltip(params: any) {
     '<div style="color:#fff;font-size:14px;">' +
     '<i style="display:inline-block;width:6px;height:6px;background:#4AB5FF;border-radius:3px;margin:0 8px">' +
     '</i>' +
-    '此处出发车辆：' +
+    title +
     '<span style="color:#11E2E2;margin:0 6px;font-size:16px;">' +
     fromCnt +
     '</span>' +
