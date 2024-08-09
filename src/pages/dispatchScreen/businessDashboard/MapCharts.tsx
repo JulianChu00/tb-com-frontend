@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-23 18:40:08
- * @LastEditTime: 2024-08-08 16:16:26
+ * @LastEditTime: 2024-08-09 11:29:35
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'dva';
@@ -551,7 +551,10 @@ function MapCharts(props: any) {
         tooltip: {
           ...option.tooltip,
           formatter: function () {
-            let tipHtml = vehicleTooltip(res.data);
+            let tipHtml = vehicleTooltip({
+              ...res.data,
+              orderType: '食品',
+            });
             return tipHtml;
           },
         },
