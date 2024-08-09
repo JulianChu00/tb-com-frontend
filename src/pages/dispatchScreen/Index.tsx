@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-08-07 17:57:04
+ * @LastEditTime: 2024-08-09 08:52:38
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -24,7 +24,7 @@ import { getMomentDate } from '@/utils/utils';
 import MapCharts from './MapCharts';
 import FeedIndex from './feed/Index';
 import FoodIndex from './food/Index';
-import { isFoodRole, mapParams, typeList } from './common';
+import { isFoodRole, mapParams } from './common';
 import { setOperlogLog } from '@/services/Common';
 
 const { Option } = Select;
@@ -268,6 +268,7 @@ export default function Index() {
                   [styles.rightBoxItem]: true,
                   [styles.rightBoxItemSelect]: activeTab === item.value,
                 })}
+                style={{ display: item.isShow ? 'flex' : 'none' }}
                 key={item.value}
                 onClick={(e) => {
                   e.preventDefault();
