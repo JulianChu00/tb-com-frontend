@@ -904,7 +904,10 @@ function MapCharts(props: any) {
         tooltip: {
           ...option.tooltip,
           formatter: function () {
-            let tipHtml = vehicleTooltip(res.data);
+            let tipHtml = vehicleTooltip({
+              ...res.data,
+              orderType: '食品',
+            });
             return tipHtml;
           },
         },
