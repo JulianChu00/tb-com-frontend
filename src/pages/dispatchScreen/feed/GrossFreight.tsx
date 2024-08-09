@@ -1,9 +1,9 @@
 /*
  * @fileTile:
- * @Description: 运费总金额
+ * @Description: 运费总金
  * @Autor: zsf
  * @Date: 2024-05-06 13:43:24
- * @LastEditTime: 2024-07-22 11:06:54
+ * @LastEditTime: 2024-08-07 15:11:10
  */
 import React, { useEffect, useRef } from 'react';
 import styles from './grossFreight.less';
@@ -13,6 +13,8 @@ import { formatNumber, money2Thousandth } from '@/utils/utils';
 import { Loading } from '@/components/Loading';
 import { commonTooltip } from '../common';
 import classNames from 'classnames';
+import { IMAGE_PATH } from '@/utils/common';
+import NoData from '../components/NoData';
 
 export default function GrossFreight(props: any) {
   const { freightAmountList, loading, activeTab } = props;
@@ -33,6 +35,7 @@ export default function GrossFreight(props: any) {
     '#00FFBF',
   ];
   const initCharts = () => {
+    if (!grossFreightRef.current) return;
     chartInstance.current = echarts.init(grossFreightRef.current);
     chartInstance.current.clear();
     const option = {
@@ -121,7 +124,6 @@ export default function GrossFreight(props: any) {
   };
   useEffect(() => {
     if (loading) return;
-
     initCharts();
 
     window.addEventListener('resize', resizeChart);
@@ -147,8 +149,10 @@ export default function GrossFreight(props: any) {
         <div className={styles.feedLeftTopWarp}>
           <Loading show={loading} tip="加载中" />
         </div>
-      ) : (
+      ) : new_number ? (
         <div className={styles.feedLeftTopWarp} ref={grossFreightRef}></div>
+      ) : (
+        <NoData />
       )}
       {new_number ? (
         <div className={styles.pieTitle}>

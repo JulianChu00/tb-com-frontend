@@ -3,7 +3,7 @@
  * @Description: 常跑路线排名
  * @Autor: zsf
  * @Date: 2024-05-07 13:54:26
- * @LastEditTime: 2024-07-17 09:54:08
+ * @LastEditTime: 2024-08-02 16:58:40
  */
 import React, { useEffect, useRef } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -12,6 +12,7 @@ import styles from '../feed/grossFreight.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Loading } from '@/components/Loading';
 import classNames from 'classnames';
+import NoData from '../components/NoData';
 let Timer;
 
 export default function RouteRightRate(props: any) {
@@ -68,7 +69,7 @@ export default function RouteRightRate(props: any) {
         <div className={styles.routeTableBody} ref={dataContentDomRef}>
           <Loading show={loading} tip="加载中" />
         </div>
-      ) : (
+      ) : foodRouteList.length ? (
         <div className={styles.routeTableBody} ref={dataContentDomRef}>
           <DataCont content1Dom={content1Dom} dataList={foodRouteList} uuid="1" />
           {Array.isArray(foodRouteList) && foodRouteList.length > 6 ? (
@@ -77,16 +78,25 @@ export default function RouteRightRate(props: any) {
             ''
           )}
         </div>
+      ) : (
+        <NoData />
       )}
     </div>
   );
 }
 function DataCont(props: any) {
   const { content1Dom, dataList, uuid } = props;
+  // 找出dataList中cnt最大值
+  // 使用reduce方法来找出score的最大值
+  const maxScore = dataList.reduce((max, person) => {
+    return Math.max(max, person.cnt);
+  }, 0); // 初始值设置为0，因为score是数值型字段
 
   return (
     <div className={styles.routeTableContent} ref={content1Dom}>
       {dataList.map((item: any, index: number) => {
+        const itemWidth = (item.cnt / maxScore) * 100;
+
         return (
           <div className={styles.routeFollowAddressWarp} key={`${uuid}-${index}`}>
             <div className={styles.leftIconWarp}>
@@ -105,7 +115,7 @@ function DataCont(props: any) {
               </div>
               <div className={styles.middleBottom}>
                 <div className={styles.progressWarp}>
-                  <div className={styles.progressContent}></div>
+                  <div className={styles.progressContent} style={{ width: `${itemWidth}%` }}></div>
                 </div>
                 <span className={styles.rightNumber}>{item.cnt}</span>
               </div>

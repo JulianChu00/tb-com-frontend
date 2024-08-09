@@ -4,27 +4,7 @@ import CustomIcon from '@/utils/CustomIcon';
 import classNames from 'classnames';
 import { IMAGE_PATH } from '@/utils/common';
 import { isFoodRole } from '../common';
-const carTagList = [
-  {
-    label: '全部',
-    value: '1',
-  },
-  {
-    label: '猪只车',
-    value: '2',
-    icon: 'icon-icon04_zzc',
-  },
-  {
-    label: '饲料车',
-    value: '3',
-    icon: 'icon-icon05_slc',
-  },
-  {
-    label: '冷链车',
-    value: '4',
-    icon: 'icon-icon_ll',
-  },
-];
+
 const pigTypeList = [
   {
     label: '仔猪',
@@ -76,18 +56,23 @@ export default function CarFilterTag(props: any) {
     {
       label: '猪只车',
       value: '2',
+      title: '猪只',
       icon: 'icon-icon04_zzc',
       show: !isColdChain || isAdmin,
     },
     {
       label: '饲料车',
       value: '3',
+      title: '饲料',
+
       icon: 'icon-icon05_slc',
       show: !isColdChain || isAdmin,
     },
     {
       label: '冷链车',
       value: '4',
+      title: '食品',
+
       icon: 'icon-icon_ll',
       show: isColdChain || isAdmin,
     },
@@ -101,8 +86,9 @@ export default function CarFilterTag(props: any) {
     handleFilterCarList(item.label, 'goods_type');
   };
   const handleSelect = (item: any) => {
+    if (isColdChain) return;
     setActiveKey(item.value);
-    handleFilterCarList(item.label, 'order_type');
+    handleFilterCarList(item.title, 'order_type');
   };
   const showBackground = (value: string) => {
     let url = '';

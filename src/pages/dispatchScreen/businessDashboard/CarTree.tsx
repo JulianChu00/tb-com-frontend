@@ -3,7 +3,7 @@
  * @Description: 车辆运行情况
  * @Autor: zsf
  * @Date: 2024-06-13 08:56:50
- * @LastEditTime: 2024-07-24 11:18:01
+ * @LastEditTime: 2024-08-08 11:05:53
  */
 import React, { useState, useEffect } from 'react';
 import styles from './carTree.less';
@@ -64,6 +64,14 @@ export default function CarTree(props: any) {
     // or, you can remove all expanded children keys.
     setExpandedKeys(expandedKeysValue);
     setAutoExpandParent(false);
+  };
+  const onSelect = (selectedKeys: any, e) => {
+    const nodeId = e.node.key;
+    if (expandedKeys.includes(nodeId)) {
+      setExpandedKeys(expandedKeys.filter((key) => key !== nodeId));
+    } else {
+      setExpandedKeys([...expandedKeys, nodeId]);
+    }
   };
   const onCheck = (checkedKeysValue: React.Key[], { node }) => {
     // 获取checkedKeysValue中最后一个
@@ -149,12 +157,20 @@ export default function CarTree(props: any) {
     return updatedArr;
   };
   const handleChangeMap = async (item: any) => {
-    const { loading_location, unloading_location, loading_place, unloading_place } = item;
+    const { loading_location, unloading_location, loading_place, unloading_place, goods_type } =
+      item;
     // 优先看loading_location 有就查 没有就用startPoint
     // 四个字段都为空 不能查
     // 起点里面都为空 或者终点都为空 不能查
     if ((!loading_location && !loading_place) || (!unloading_location && !unloading_place)) {
-      message.error('起止地点不能为空');
+      message.error({
+        content: goods_type.indexOf('冷链')
+          ? 'MES单据同步客户收货地址为空，需到MES中检查'
+          : '起止地点不能为空',
+        style: {
+          marginTop: '30vh',
+        },
+      });
       return;
     }
     const startLocation = loading_location ? JSON.parse(loading_location) : null;
@@ -163,8 +179,8 @@ export default function CarTree(props: any) {
     const params = {
       startPoint: item.loading_place,
       endPoint: item.unloading_place,
-      startPointLocation:startLocation?`${startLocation.lat},${startLocation.lng}`:'',
-      endPointLocation:endLocation?`${endLocation.lat},${endLocation.lng}`:'',
+      startPointLocation: startLocation ? `${startLocation.lat},${startLocation.lng}` : '',
+      endPointLocation: endLocation ? `${endLocation.lat},${endLocation.lng}` : '',
     };
     let resData = await getWayBillMileageWeigh({
       transportOrderNo: item.transport_order_no,
@@ -225,7 +241,12 @@ export default function CarTree(props: any) {
               ]
             : [];
         } else {
-          message.error(remainingData.msg || '查询失败');
+          message.error({
+            content: remainingData.msg || '查询失败',
+            style: {
+              marginTop: '30vh',
+            },
+          });
         }
       }
 
@@ -411,7 +432,12 @@ export default function CarTree(props: any) {
         severeJamRouteList, //严重拥堵
       });
     } else {
-      message.error(resData.msg || '查询失败');
+      message.error({
+        content: resData.msg || '查询失败',
+        style: {
+          marginTop: '30vh',
+        },
+      });
     }
   };
   //   切换数据类型
@@ -584,6 +610,7 @@ export default function CarTree(props: any) {
             checkable
             checkedKeys={checkedKeys}
             onExpand={onExpand}
+            onSelect={onSelect}
             expandedKeys={expandedKeys}
             autoExpandParent={autoExpandParent}
             onCheck={onCheck}
