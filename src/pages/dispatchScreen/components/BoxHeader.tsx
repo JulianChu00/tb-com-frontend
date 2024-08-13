@@ -3,14 +3,14 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-07-18 15:20:38
+ * @LastEditTime: 2024-08-12 11:13:55
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
 import { IMAGE_PATH } from '@/utils/common';
 import { Select, Tooltip } from 'antd';
 import classNames from 'classnames';
-import { currentDate } from '../common';
+import { currentDate, isFoodRole } from '../common';
 
 import { getOwnRoleRegionList } from '@/services/Common';
 import { MenuFoldOutlined, MenuUnfoldOutlined, RightCircleFilled } from '@ant-design/icons';
@@ -33,7 +33,6 @@ export default function BoxHeader(props: any) {
     // '路线/班次跟踪': (
     //   <RouteAction queryData={queryData} setSortType={setSortType} sortType={sortType} />
     // ),
-
 
     车辆运行情况: <BoxCollapse title={title} onClose={onClose} />,
     // 实时运单数据: <BoxCollapse title={title} onClose={onClose} />,
@@ -183,6 +182,13 @@ function BoxCollapse(props: any) {
 function RealTime(props: any) {
   const { queryData, onClose, type } = props;
   const [realTimeType, setRealTimeType] = useState('');
+  const isColdChain = isFoodRole(); //是否食品角色
+  const userInfo = sessionStorage.getItem('userInfo');
+  const currentUser = JSON.parse(userInfo as any);
+  const rolesList = currentUser.roles || [];
+  const adminRoles = ['admin']; //是否管理员
+  const isAdmin = rolesList.some((item) => adminRoles.includes(item.roleKey));
+
   const handleClick = (type: string) => {
     if (type === realTimeType) {
       setRealTimeType('');
@@ -192,45 +198,41 @@ function RealTime(props: any) {
     setRealTimeType(type);
     queryData(type);
   };
-
+  const typeList = [
+    {
+      label: '饲料',
+      value: 'feed',
+      isShow: !isColdChain || isAdmin,
+    },
+    {
+      label: '猪只',
+      value: 'pig',
+      isShow: !isColdChain || isAdmin,
+    },
+    {
+      label: '食品',
+      value: 'food',
+      isShow: isColdChain || isAdmin,
+    },
+  ];
   return (
-    <div>
-      <div
-        className={classNames({
-          [styles.realTimeTag1]: type === 'realtime',
-          [styles.routeTag1]: type === 'route',
-          [styles.realTimeSelect]: realTimeType === '饲料',
-        })}
-        onClick={() => {
-          handleClick('饲料');
-        }}
-      >
-        饲料
-      </div>
-      <div
-        className={classNames({
-          [styles.realTimeTag2]: type === 'realtime',
-          [styles.routeTag2]: type === 'route',
-          [styles.realTimeSelect]: realTimeType === '猪只',
-        })}
-        onClick={() => {
-          handleClick('猪只');
-        }}
-      >
-        猪只
-      </div>
-      <div
-        className={classNames({
-          [styles.realTimeTag3]: type === 'realtime',
-          [styles.routeTag3]: type === 'route',
-          [styles.realTimeSelect]: realTimeType === '食品',
-        })}
-        onClick={() => {
-          handleClick('食品');
-        }}
-      >
-        食品
-      </div>
+    <div className={styles.typeTagWarp}>
+      {typeList.map((item) => {
+        return (
+          <div
+            className={classNames({
+              [styles.typeTag]: true,
+              [styles.typeTagSelect]: realTimeType === item.label,
+            })}
+            style={{ display: item.isShow ? 'block' : 'none' }}
+            onClick={() => {
+              handleClick(item.label);
+            }}
+          >
+            {item.label}
+          </div>
+        );
+      })}
       {type === 'route' ? (
         ''
       ) : (

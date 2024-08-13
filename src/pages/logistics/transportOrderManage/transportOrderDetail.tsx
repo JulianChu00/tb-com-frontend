@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-08-02 16:57:50
+ * @LastEditTime: 2024-08-13 13:03:42
  */
 import { useState, useEffect } from 'react';
 import {
@@ -48,6 +48,7 @@ import { getAllLevelLoadingFactory } from '@/services/Common';
 import TimeLine from '../orderListManage/components/TimeLine';
 import { hasRole } from '@/utils/utils';
 import { MAX_LENGTH } from '@/utils/common';
+import MileageCostFeed from '../orderListManage/components/MileageCostFeed';
 const { TextArea } = Input;
 const { confirm } = Modal;
 const getArraySum = (arr: any, filed: string) => {
@@ -867,10 +868,19 @@ export default function TransportOrderDetail(props: object) {
       <BasicMag {...basicProps} />
       {/* 货物信息 */}
       <GoodsTable {...goodsProps} />
-      <GoodsTableChecked {...goodsTableCheckedProps} />
-      {/* <ReceiveGoodsTable {...goodsTableCheckedProps} /> */}
+      {/* 饲料订单显示收货表格 */}
+      {orderDetail?.transportOrderInfo?.orderType == '1' ? (
+        <ReceiveGoodsTable {...goodsTableCheckedProps} />
+      ) : (
+        <GoodsTableChecked {...goodsTableCheckedProps} />
+      )}
+
       {/* 里程&费用信息 */}
-      {JSON.stringify(orderDetail) !== '{}' ? <MileageCost {...orderDetailProps} /> : ''}
+      {orderDetail?.transportOrderInfo?.orderType == '1' ? (
+        <MileageCostFeed {...orderDetailProps} />
+      ) : (
+        <MileageCost {...orderDetailProps} />
+      )}
 
       {/* 其他信息 */}
       <OtherMsg {...orderDetailProps} />

@@ -3,7 +3,7 @@
  * @Description:饲料单子节点不可修改
  * @Autor: zsf
  * @Date: 2022-07-14 11:26:58
- * @LastEditTime: 2024-08-05 14:20:52
+ * @LastEditTime: 2024-08-12 10:45:59
  */
 
 import { Table, Checkbox, Button, message, Popconfirm } from 'antd';
@@ -266,8 +266,6 @@ export default function DispatchTableDetail(props: any) {
       key: 'timeRequired',
       align: 'center',
       render: (text: any, record: any) => {
-        if (record.orderNodeName === '洗消点') {
-        }
         return (
           <Checkbox
             disabled={!editable || !isPigOrder}
