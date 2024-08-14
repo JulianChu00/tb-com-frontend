@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-08-13 13:03:42
+ * @LastEditTime: 2024-08-14 11:18:49
  */
 import { useState, useEffect } from 'react';
 import {
@@ -567,9 +567,15 @@ export default function TransportOrderDetail(props: object) {
 
   const validateFn = async () => {
     try {
-      const result = await validateData();
+      const { transportOrderInfo } = orderDetail;
+
+      const { orderType } = transportOrderInfo;
+      const isFeedOrder = orderType == '1'; // 饲料订单
+      if (!isFeedOrder) {
+        await validateData();
+      }
+
       // 校验责任人是不是存在sap
-      const transportOrderInfo = orderDetail.transportOrderInfo;
       const sapPerson = transportOrderInfo.sapPerson;
       const isSapPerson = transportOrderInfo.isSapPerson; //是否选择过责任人
 

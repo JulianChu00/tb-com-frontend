@@ -2,7 +2,7 @@
  * @Author: 你的名字
  * @Date: 2024-08-02 13:11:04
  * @LastEditors: Please set LastEditors
- * @LastEditTime: 2024-08-13 10:41:56
+ * @LastEditTime: 2024-08-14 10:27:42
  * @FilePath: \tb-com-frontend\src\pages\logistics\orderListManage\components\ReceiveGoodsTable.tsx
  * @Description:
  */
@@ -21,17 +21,19 @@ export default function ReceiveGoodsTable(props: any) {
     transportOrderInfo,
   } = detailInfo;
   // 复磅总和
-  const totalWeight = feedReweightDetail.reduce((pre, cur) => {
-    return pre + cur.totalWeight;
-  }, 0);
+  const totalWeight = feedReweightDetail
+    ? feedReweightDetail.reduce((pre, cur) => {
+        return pre + cur.totalWeight;
+      }, 0)
+    : 0;
 
   const isFeedOrder = orderType == '1'; // 饲料订单
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
 
   // 找出当前运输单的签收数据
-  const signData = feedReweightDetail.find(
-    (it) => it.transportOrderNo === transportOrderInfo.transportOrderNo,
-  );
+  const signData = feedReweightDetail
+    ? feedReweightDetail.find((it) => it.transportOrderNo === transportOrderInfo.transportOrderNo)
+    : null;
 
   let allGoodsType = isPigOrder ? allPigType : isFeedOrder ? allFeedType : [];
   // 输入操作
@@ -169,7 +171,7 @@ export default function ReceiveGoodsTable(props: any) {
             <Input
               disabled
               style={{ width: '50%', margin: '0 10px' }}
-              value={feedReweight.entranceWeight}
+              value={feedReweight?.entranceWeight}
             />
             <Image
               width={50}
@@ -199,7 +201,7 @@ export default function ReceiveGoodsTable(props: any) {
             <Input
               disabled
               style={{ width: '50%', margin: '0 10px' }}
-              value={feedReweight.exitWeight}
+              value={feedReweight?.exitWeight}
             />
             <Image
               width={50}

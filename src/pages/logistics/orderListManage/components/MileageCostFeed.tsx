@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-08-13 13:20:39
+ * @LastEditTime: 2024-08-14 11:26:56
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -590,9 +590,9 @@ export default function MileageCost(props: any) {
                 // }`}
                 precision={2}
                 width="100%"
-                value={journeyInfo.fillInMileage}
+                value={journeyInfo.settlementMileage}
                 onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.fillInMileage');
+                  inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
                 }}
               />
               {/* <div
