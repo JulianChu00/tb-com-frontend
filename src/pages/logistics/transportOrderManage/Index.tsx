@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-04-11 14:01:59
+ * @LastEditTime: 2024-08-14 16:24:02
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -70,9 +70,17 @@ const menuList = [
     label: '信息已上传',
   },
   {
-    key: '2',
-    label: '信息已确认',
+    key: '3',
+    label: '承运商已初审',
   },
+  {
+    key: '2',
+    label: '调度已复核',
+  },
+  // {
+  //   key: '2',
+  //   label: '信息已确认',
+  // },
 ];
 function formatCompanyData(data: any) {
   const obj = {};

@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-08-14 11:18:49
+ * @LastEditTime: 2024-08-14 16:02:48
  */
 import { useState, useEffect } from 'react';
 import {
@@ -135,12 +135,16 @@ export default function TransportOrderDetail(props: object) {
         message.error(result.msg);
         return;
       }
-      const { transportGoodsList, transportOrderInfo, mileageAndFeeInfo, orderInfo } = result.data;
+      const { transportGoodsList, transportOrderInfo, mileageAndFeeInfo, orderInfo, feedReweight } =
+        result.data;
       const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
 
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
       const lackQuantitySum = getArraySum(transportGoodsList, 'lackQuantity');
-      const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
+      // const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
+
+      // 复磅有数据 取feedReweight.deviationWeight赋值给transportOrderInfo.lossQuantity
+      const lossQuantitySum = feedReweight ? feedReweight.deviationWeight : 0;
       const gpsFullMileage = localStorage.getItem('journeyInfo.gpsFullMileage');
       const gpsLoadedVehicleMileage = localStorage.getItem('journeyInfo.gpsLoadedVehicleMileage');
       setOrderDetail({
@@ -882,11 +886,12 @@ export default function TransportOrderDetail(props: object) {
       )}
 
       {/* 里程&费用信息 */}
-      {orderDetail?.transportOrderInfo?.orderType == '1' ? (
+      {/* {orderDetail?.transportOrderInfo?.orderType == '1' ? (
         <MileageCostFeed {...orderDetailProps} />
       ) : (
         <MileageCost {...orderDetailProps} />
-      )}
+      )} */}
+      <MileageCost {...orderDetailProps} />
 
       {/* 其他信息 */}
       <OtherMsg {...orderDetailProps} />

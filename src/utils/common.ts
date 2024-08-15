@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-07-08 13:24:44
+ * @LastEditTime: 2024-08-14 16:21:52
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -107,7 +107,8 @@ export const logisticsOrderStatusList = {
 export const infoType = {
   0: '信息待上传',
   1: '信息已上传',
-  2: '信息已确认',
+  2: '调度已复核',
+  3: '承运商已初审',
 };
 // 文件类型
 export const fileTypeList = {

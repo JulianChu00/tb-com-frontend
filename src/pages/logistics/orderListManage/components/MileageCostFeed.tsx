@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-08-14 11:26:56
+ * @LastEditTime: 2024-08-14 16:02:26
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -164,6 +164,7 @@ export default function MileageCost(props: any) {
         setVehicleTrajectoryLoading(false);
       });
   };
+
   const getGps = (params: any, type: string) => {
     const { travelTime, ...restParams } = params;
     if (!travelTime[0]) {
@@ -490,6 +491,12 @@ export default function MileageCost(props: any) {
   const initFreightCom = (value: string) => {
     return <span style={{ paddingLeft: 5 }}>{_.get(detailInfo, value, 0) || 0.0}</span>;
   };
+  // 显示费用颜色
+  const showColor = (newData: string, initData: string) => {
+    const newValue = _.get(detailInfo, newData, 0);
+    const initValue = _.get(detailInfo, initData, 0);
+    return newValue !== initValue ? 'red' : '#000';
+  };
 
   return (
     <>
@@ -800,6 +807,12 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.roadToll');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.roadToll',
+                    'mileageAndFeeInfoInit.freightInfo.roadToll',
+                  ),
+                }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.roadToll')}
             </Descriptions.Item>
@@ -813,6 +826,12 @@ export default function MileageCost(props: any) {
                 value={freightInfo.fuelFee}
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.fuelFee');
+                }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.fuelFee',
+                    'mileageAndFeeInfoInit.freightInfo.fuelFee',
+                  ),
                 }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.fuelFee')}
@@ -838,6 +857,12 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.heavyvehicleCrossingFee');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.heavyvehicleCrossingFee',
+                    'mileageAndFeeInfoInit.freightInfo.heavyvehicleCrossingFee',
+                  ),
+                }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.heavyvehicleCrossingFee')}
             </Descriptions.Item>
@@ -855,6 +880,12 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.washingConsumption');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.washingConsumption',
+                    'mileageAndFeeInfoInit.freightInfo.washingConsumption',
+                  ),
+                }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.washingConsumption')}
             </Descriptions.Item>
@@ -868,6 +899,12 @@ export default function MileageCost(props: any) {
                 value={freightInfo.maintenanceFee}
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.maintenanceFee');
+                }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.maintenanceFee',
+                    'mileageAndFeeInfoInit.freightInfo.maintenanceFee',
+                  ),
                 }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.maintenanceFee')}
@@ -883,6 +920,12 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.mealsupplementFee');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.mealsupplementFee',
+                    'mileageAndFeeInfoInit.freightInfo.mealsupplementFee',
+                  ),
+                }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.mealsupplementFee')}
             </Descriptions.Item>
@@ -896,6 +939,12 @@ export default function MileageCost(props: any) {
                 value={freightInfo.hotelFee}
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.hotelFee');
+                }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.hotelFee',
+                    'mileageAndFeeInfoInit.freightInfo.hotelFee',
+                  ),
                 }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.hotelFee')}
@@ -911,6 +960,12 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.idleFee');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.idleFee',
+                    'mileageAndFeeInfoInit.freightInfo.idleFee',
+                  ),
+                }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.idleFee')}
             </Descriptions.Item>
@@ -924,6 +979,12 @@ export default function MileageCost(props: any) {
                 value={freightInfo.ureaFee}
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.ureaFee');
+                }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.ureaFee',
+                    'mileageAndFeeInfoInit.freightInfo.ureaFee',
+                  ),
                 }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.ureaFee')}
@@ -940,6 +1001,12 @@ export default function MileageCost(props: any) {
                   onChange={(e) => {
                     inputOnChange(e, freightInfo, 'freightInfo.intransitlossFee');
                   }}
+                  style={{
+                    color: showColor(
+                      'mileageAndFeeInfo.freightInfo.intransitlossFee',
+                      'mileageAndFeeInfoInit.freightInfo.intransitlossFee',
+                    ),
+                  }}
                 />
                 {initFreightCom('mileageAndFeeInfoInit.freightInfo.intransitlossFee')}
               </Tooltip>
@@ -954,6 +1021,12 @@ export default function MileageCost(props: any) {
                 value={freightInfo.otherFee}
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.otherFee');
+                }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.otherFee',
+                    'mileageAndFeeInfoInit.freightInfo.otherFee',
+                  ),
                 }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.otherFee')}

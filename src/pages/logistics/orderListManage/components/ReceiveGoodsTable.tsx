@@ -2,12 +2,12 @@
  * @Author: 你的名字
  * @Date: 2024-08-02 13:11:04
  * @LastEditors: Please set LastEditors
- * @LastEditTime: 2024-08-14 10:27:42
+ * @LastEditTime: 2024-08-14 16:12:37
  * @FilePath: \tb-com-frontend\src\pages\logistics\orderListManage\components\ReceiveGoodsTable.tsx
  * @Description:
  */
 import React from 'react';
-import { Input, Popover, Select, Table, Image } from 'antd';
+import { Input, Popover, Select, Table, Image, Tag } from 'antd';
 import { vmpFileUrl } from '@/utils/common';
 import styles from './receiveGoodsTable.less';
 export default function ReceiveGoodsTable(props: any) {
@@ -60,6 +60,20 @@ export default function ReceiveGoodsTable(props: any) {
       title: '运输单',
       dataIndex: 'transportOrderNo',
       key: 'transportOrderNo',
+      render: (text: string) => {
+        return (
+          <>
+            <span style={{ color: '#0071FF' }}>{text}</span>
+            {text === transportOrderInfo.transportOrderNo ? (
+              <Tag color="#0071FF" style={{ marginLeft: 5 }}>
+                当前
+              </Tag>
+            ) : (
+              ''
+            )}
+          </>
+        );
+      },
     },
     {
       title: '收货重量(KG)',
@@ -116,7 +130,7 @@ export default function ReceiveGoodsTable(props: any) {
                 inputChange(value, 'goodsType', record.id);
               }}
             />
-            <span style={{ paddingLeft: 10 }}>100</span>
+            <span style={{ paddingLeft: 10, color: '#999999' }}>{record.goodsTypeUnload}</span>
           </div>
         );
       },
@@ -127,16 +141,20 @@ export default function ReceiveGoodsTable(props: any) {
       key: 'goodsAvgWeight',
       width: '15%',
       render: (text: number, record: any) => {
+        const { goodsAvgWeight, goodsAvgWeightUnload } = record;
         return (
           <div>
             <Input
-              style={{ width: '70%' }}
+              style={{
+                width: '70%',
+                color: goodsAvgWeight !== goodsAvgWeightUnload ? 'red' : '#000',
+              }}
               value={text}
               onChange={(e) => {
                 inputChange(e.target.value, 'goodsAvgWeight', record.id);
               }}
             />
-            <span style={{ paddingLeft: 10 }}>{record.goodsAvgWeightUnload}</span>
+            <span style={{ paddingLeft: 10, color: '#999999' }}>{record.goodsAvgWeightUnload}</span>
           </div>
         );
       },
@@ -212,26 +230,7 @@ export default function ReceiveGoodsTable(props: any) {
         );
       },
     },
-    {
-      title: '耗损数(KG)',
-      dataIndex: 'lossQuantity',
-      key: 'lossQuantity',
-      width: '15%',
-      render: (text: number, record: any) => {
-        return (
-          <div>
-            <Input
-              style={{ width: '70%' }}
-              value={text}
-              onChange={(e) => {
-                inputChange(e.target.value, 'lossQuantity', record.id);
-              }}
-            />
-            <span style={{ paddingLeft: 10 }}>{record.goodsAvgWeightUnload}</span>
-          </div>
-        );
-      },
-    },
+
     {
       title: '备注说明',
       dataIndex: 'remark',
