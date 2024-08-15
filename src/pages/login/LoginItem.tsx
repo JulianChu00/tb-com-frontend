@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2024-08-15 09:06:51
+ * @LastEditTime: 2024-08-15 11:11:14
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
@@ -91,7 +91,7 @@ const Login = (props: any) => {
       password: encryption(data, password),
     };
     secretLogin(params).then((res: any) => {
-      if (res.code === 200) {
+      if (res.code === 200 && res.token) {
         setLoading(false);
         history.push('/index');
         setToken(res.token);
