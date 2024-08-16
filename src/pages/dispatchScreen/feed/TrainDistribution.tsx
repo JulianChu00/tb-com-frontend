@@ -5,6 +5,8 @@ import * as echarts from 'echarts';
 import { money2Thousandth } from '@/utils/utils';
 import { Loading } from '@/components/Loading';
 import { commonTooltip } from '../common';
+import { IMAGE_PATH } from '@/utils/common';
+import NoData from '../components/NoData';
 
 export default function TrainDistribution(props: any) {
   const { trainNumList, loading } = props;
@@ -12,6 +14,7 @@ export default function TrainDistribution(props: any) {
   const trainDistributionRef = useRef(null);
   const chartInstance = useRef(null);
   const initCharts = () => {
+    if (!trainDistributionRef.current) return;
     chartInstance.current = echarts.init(trainDistributionRef.current);
     chartInstance.current.clear();
     const option = {
@@ -141,7 +144,7 @@ export default function TrainDistribution(props: any) {
       ) : dataList.length ? (
         <div className={styles.feedLeftTopWarp} ref={trainDistributionRef}></div>
       ) : (
-        <div className={styles.feedLeftTopWarp} ref={trainDistributionRef}></div>
+        <NoData />
       )}
     </div>
   );

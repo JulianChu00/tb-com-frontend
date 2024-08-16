@@ -3,7 +3,7 @@
  * @Description:实时运单数据
  * @Autor: zsf
  * @Date: 2024-04-22 13:56:51
- * @LastEditTime: 2024-07-10 14:32:35
+ * @LastEditTime: 2024-08-08 16:51:02
  */
 import React, { useRef, useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -16,6 +16,7 @@ import { getDeptOperLog } from '@/services/Screen';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
 import classNames from 'classnames';
+import NoData from '../components/NoData';
 
 const columns = [
   {
@@ -163,24 +164,28 @@ export default function RealTimeWaybill(props: any) {
             </div>
           ))}
         </div>
-        <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
-          <DataCont
-            dataList={dataList}
-            content1Dom={content1Dom}
-            loading={loading}
-            sysOperSource={sysOperSource}
-          />
-          {Array.isArray(dataList) && dataList.length > 8 ? (
+        {dataList.length ? (
+          <div className={styles.realTimeBillTableBody} ref={dataContentDomRef}>
             <DataCont
               dataList={dataList}
               content1Dom={content1Dom}
               loading={loading}
               sysOperSource={sysOperSource}
             />
-          ) : (
-            ''
-          )}
-        </div>
+            {Array.isArray(dataList) && dataList.length > 8 ? (
+              <DataCont
+                dataList={dataList}
+                content1Dom={content1Dom}
+                loading={loading}
+                sysOperSource={sysOperSource}
+              />
+            ) : (
+              ''
+            )}
+          </div>
+        ) : (
+          <NoData />
+        )}
       </div>
     </div>
   );

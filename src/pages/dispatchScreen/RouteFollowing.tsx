@@ -3,7 +3,7 @@
  * @Description:路线/班次跟踪
  * @Autor: zsf
  * @Date: 2024-04-22 16:11:14
- * @LastEditTime: 2024-07-22 19:06:55
+ * @LastEditTime: 2024-08-07 14:24:42
  */
 import React, { useEffect, useRef, useState } from 'react';
 import BoxHeader from './components/BoxHeader';
@@ -109,7 +109,12 @@ export default function RouteFollowing(props: any) {
         queryData={queryData}
       />
       <div className={styles.routeTableBody} ref={dataContentDomRef}>
-        <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+        {Array.isArray(dataList) && dataList.length ? (
+          <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
+        ) : (
+          <NoData />
+        )}
+
         {Array.isArray(dataList) && dataList.length > 4 ? (
           <DataCont dataList={dataList} content1Dom={content1Dom} loading={loading} />
         ) : (
@@ -184,6 +189,14 @@ function DataCont(props: any) {
           </div>
         );
       })}
+    </div>
+  );
+}
+function NoData() {
+  return (
+    <div className={styles.nodataBox}>
+      <img src={`${IMAGE_PATH}/screen/nodata.png`} />
+      <span>暂无数据</span>
     </div>
   );
 }
