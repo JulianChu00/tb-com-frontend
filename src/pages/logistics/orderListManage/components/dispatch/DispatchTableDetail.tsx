@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 11:26:58
- * @LastEditTime: 2023-09-07 09:42:02
+ * @LastEditTime: 2024-08-16 16:49:05
  */
 
 import React, { useState } from 'react';
@@ -76,7 +76,7 @@ export default function DispatchTableDetail(props: any) {
       key: 'timeValue',
       align: 'center',
       render: (text, record) => {
-        return <span>{record.timeRequired == 1 ? text : ''}</span>;
+        return <span>{record.timeRequired == 1 || record.nodeType == 9 ? text : ''}</span>;
       },
     },
     {
@@ -85,7 +85,7 @@ export default function DispatchTableDetail(props: any) {
       key: 'addressValue',
       align: 'center',
       render: (text, record) => {
-        return <span>{record.addressRequired == 1 ? text : ''}</span>;
+        return <span>{record.addressRequired == 1 || record.nodeType == 9 ? text : ''}</span>;
       },
     },
     {
