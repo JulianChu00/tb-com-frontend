@@ -11,6 +11,7 @@ import {
   Space,
   Switch,
   DatePicker,
+  Cascader,
 } from 'antd';
 import { history } from 'umi';
 import React, { useEffect, useRef, useState } from 'react';
@@ -23,8 +24,8 @@ import locale from 'antd/es/date-picker/locale/zh_CN';
 
 import MergeCarTable from './MergeCarTable';
 import { getMergePreOrder, mergeOrder } from '@/services/Logistics';
-import { cloneDeep } from 'lodash';
-import { randomString } from '@/utils/utils';
+import { cloneDeep, flattenDeep } from 'lodash';
+import { hasRole, randomString } from '@/utils/utils';
 import moment from 'moment';
 interface ModalProps {
   isModalOpen: boolean;
@@ -32,7 +33,7 @@ interface ModalProps {
 }
 let loadingTime: string;
 const MergeModal: React.FC<ModalProps> = (prop: any) => {
-  const { isModalOpen, setIsModalOpen } = prop;
+  const { isModalOpen, setIsModalOpen, allLevelLoadingFactory, realLevelLoadingFactory } = prop;
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([1]);
   const [indeterminate, setIndeterminate] = useState(true);
@@ -50,7 +51,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
   const [goodsTotalWeight, setGoodsTotalWeight] = useState(0); // 货物总重
   const [grossWeight, setGrossWeight] = useState(0); // 车辆载重
   const [grossWeightTip, setGrossWeightTip] = useState(false); // 超载提示
-
+  const [loadingFarm, setLoadingFarm] = useState<any>([]);
   // 刷新列表
   const refreshData = () => {
     const formParams = { ...formRef?.current?.getFieldsValue() };
@@ -254,11 +255,16 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     setCurrentRow(row);
     setAdjustOpen(true);
   };
+  const changeLoadingFarm = (option: any, name: string) => {
+    let arr = [];
+    for (let i = 0; i < option.length; i++) {
+      arr.push(option[i][1]);
+    }
+  };
   const columns: ProColumns[] = [
     {
-      title: '',
+      title: '卸货时间',
       key: 'dateRange',
-      // width: 260,
       valueType: 'dateRange',
       hideInTable: true,
       initialValue: [moment().format('YYYY-MM-DD'), moment().add(2, 'days').format('YYYY-MM-DD')],
@@ -268,20 +274,59 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       },
     },
     {
-      title: '',
-      key: 'searchValue',
-      // width: 260,
+      title: '装货场',
+      key: 'loadingFarm',
+      dataIndex: 'loadingFarm',
       hideInTable: true,
-      fieldProps: {
-        style: { width: 260 },
-        placeholder: '请输入关键字搜索预订单',
-        onFocus: () => {
-          if (!checkedList?.length) {
-            message.warning('请勾选上方复选框，至少选择一个维度再搜索，否则搜索无效');
-          }
-        },
+      renderFormItem: () => {
+        return (
+          <Cascader
+            options={allLevelLoadingFactory}
+            onChange={(value, option) => changeLoadingFarm(option, 'loadingFarm')}
+            placeholder="选择或模糊搜索"
+            showSearch
+            changeOnSelect
+            multiple
+            maxTagCount="responsive"
+            showCheckedStrategy="SHOW_CHILD"
+          />
+        );
       },
     },
+    {
+      title: '卸货场',
+      key: 'unloadingFarm',
+      dataIndex: 'unloadingFarm',
+      hideInTable: true,
+      renderFormItem: () => {
+        return (
+          <Cascader
+            options={hasRole('zcnq') ? realLevelLoadingFactory : allLevelLoadingFactory}
+            onChange={(value, option) => changeLoadingFarm(option, 'unloadingFarm')}
+            placeholder="选择或模糊搜索"
+            showSearch
+            changeOnSelect
+            multiple
+            maxTagCount="responsive"
+            showCheckedStrategy="SHOW_CHILD"
+          />
+        );
+      },
+    },
+    // {
+    //   title: '',
+    //   key: 'searchValue',
+    //   hideInTable: true,
+    //   fieldProps: {
+    //     style: { width: 260 },
+    //     placeholder: '请输入关键字搜索预订单',
+    //     onFocus: () => {
+    //       if (!checkedList?.length) {
+    //         message.warning('请勾选上方复选框，至少选择一个维度再搜索，否则搜索无效');
+    //       }
+    //     },
+    //   },
+    // },
     {
       title: (
         <span>
@@ -412,7 +457,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
         title="合单操作"
         visible={isModalOpen}
         destroyOnClose={true}
-        width={1000}
+        width="80%"
         footer={
           <Space size="large">
             <Button onClick={handleCancel}>取 消</Button>
@@ -439,7 +484,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
         // onOk={handleOk}
         onCancel={handleCancel}
       >
-        <div className={styles.mb20}>
+        {/* <div className={styles.mb20}>
           <div className={styles.mb14}>预订单过滤：</div>
           <Row>
             <Col span={6}>
@@ -473,7 +518,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
               </Checkbox.Group>
             </Col>
           </Row>
-        </div>
+        </div> */}
         <div>
           <Space>
             已选择预订单：
