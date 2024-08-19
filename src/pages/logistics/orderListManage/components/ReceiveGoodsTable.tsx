@@ -2,14 +2,15 @@
  * @Author: 你的名字
  * @Date: 2024-08-02 13:11:04
  * @LastEditors: Please set LastEditors
- * @LastEditTime: 2024-08-14 16:12:37
+ * @LastEditTime: 2024-08-19 18:28:35
  * @FilePath: \tb-com-frontend\src\pages\logistics\orderListManage\components\ReceiveGoodsTable.tsx
  * @Description:
  */
-import React from 'react';
-import { Input, Popover, Select, Table, Image, Tag } from 'antd';
+import React, { useState } from 'react';
+import { Input, Popover, Select, Table, Image, Tag, Badge } from 'antd';
 import { vmpFileUrl } from '@/utils/common';
 import styles from './receiveGoodsTable.less';
+import ImagePreview from '@/components/ImagePreview';
 export default function ReceiveGoodsTable(props: any) {
   const { detailInfo, allPigType, allFeedType, updateOrderDetail } = props;
   const {
@@ -20,6 +21,16 @@ export default function ReceiveGoodsTable(props: any) {
     feedReweightDetail,
     transportOrderInfo,
   } = detailInfo;
+  const [imgVisible, setVisible] = useState(false);
+  const [imgIds, setImgIds] = useState([]);
+
+  const entranceWeightAttachement = feedReweight?.entranceWeightAttachement
+    ? feedReweight?.entranceWeightAttachement.split(';')
+    : [];
+  const exitWeightAttachement = feedReweight?.exitWeightAttachement
+    ? feedReweight?.exitWeightAttachement.split(';')
+    : [];
+
   // 复磅总和
   const totalWeight = feedReweightDetail
     ? feedReweightDetail.reduce((pre, cur) => {
@@ -191,11 +202,27 @@ export default function ReceiveGoodsTable(props: any) {
               style={{ width: '50%', margin: '0 10px' }}
               value={feedReweight?.entranceWeight}
             />
-            <Image
-              width={50}
-              height={32}
-              src={`${vmpFileUrl}/api/sysFileInfo/preview-file?id=${feedReweight?.entranceWeightAttachement}`}
-            />
+            {entranceWeightAttachement.length ? (
+              <Badge
+                size="small"
+                count={entranceWeightAttachement.length > 1 ? entranceWeightAttachement.length : 0}
+              >
+                <Image
+                  width={50}
+                  height={32}
+                  preview={{ visible: false }}
+                  onClick={() => {
+                    setImgIds(entranceWeightAttachement);
+                    setTimeout(() => {
+                      setVisible(true);
+                    }, 100);
+                  }}
+                  src={`${vmpFileUrl}/api/sysFileInfo/preview-file?id=${entranceWeightAttachement[0]}`}
+                />
+              </Badge>
+            ) : (
+              ''
+            )}
           </div>
         );
       },
@@ -221,11 +248,27 @@ export default function ReceiveGoodsTable(props: any) {
               style={{ width: '50%', margin: '0 10px' }}
               value={feedReweight?.exitWeight}
             />
-            <Image
-              width={50}
-              height={32}
-              src={`${vmpFileUrl}/api/sysFileInfo/preview-file?id=${feedReweight?.exitWeightAttachement}`}
-            />
+            {exitWeightAttachement.length ? (
+              <Badge
+                size="small"
+                count={exitWeightAttachement.length > 1 ? exitWeightAttachement.length : 0}
+              >
+                <Image
+                  preview={{ visible: false }}
+                  onClick={() => {
+                    setImgIds(exitWeightAttachement);
+                    setTimeout(() => {
+                      setVisible(true);
+                    }, 100);
+                  }}
+                  width={50}
+                  height={32}
+                  src={`${vmpFileUrl}/api/sysFileInfo/preview-file?id=${exitWeightAttachement[0]}`}
+                />
+              </Badge>
+            ) : (
+              ''
+            )}
           </div>
         );
       },
@@ -253,6 +296,16 @@ export default function ReceiveGoodsTable(props: any) {
   ];
   return (
     <>
+      {imgVisible ? (
+        <ImagePreview
+          imgVisible={imgVisible}
+          setImgVisible={setVisible}
+          imgIds={imgIds}
+          previewUrl={`${vmpFileUrl}/api/sysFileInfo/preview-file`}
+        />
+      ) : (
+        ''
+      )}
       <Table
         dataSource={transportGoodsList}
         rowKey="id"

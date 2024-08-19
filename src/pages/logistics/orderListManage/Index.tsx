@@ -1652,6 +1652,8 @@ export default function OrderListManage(props: any) {
   const mergeModalProps = {
     isModalOpen,
     setIsModalOpen,
+    allLevelLoadingFactory,
+    realLevelLoadingFactory,
   };
   const weekPlanModalProps = {
     weekPlanModal,
