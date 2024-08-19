@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-04-11 14:01:59
+ * @LastEditTime: 2024-08-15 14:46:41
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -70,9 +70,17 @@ const menuList = [
     label: '信息已上传',
   },
   {
-    key: '2',
-    label: '信息已确认',
+    key: '3',
+    label: '承运商已初审',
   },
+  {
+    key: '2',
+    label: '调度已复核',
+  },
+  // {
+  //   key: '2',
+  //   label: '信息已确认',
+  // },
 ];
 function formatCompanyData(data: any) {
   const obj = {};
@@ -103,6 +111,12 @@ export default function Index(props: any) {
   const [operationStatus, setOperationStatus] = useState('all'); //运输已完成--状态切换
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [realLevelLoadingFactory, setRealLevelLoadingFactory] = useState<any>([]);
+  const [transportOperatoStatus, setTransportOperatoStatus] = useState<any>([
+    {
+      dictValue: 'all',
+      dictLabel: '全部',
+    },
+  ]); //状态集合
   const [abnormalVisible, setAbnormalVisible] = useState(false);
   const [curRow, setCurRow] = useState({});
   const [errMsg, setErrMsg] = useState(''); // 关联猪场报错信息
@@ -385,8 +399,14 @@ export default function Index(props: any) {
     getAllFactory();
     getRelFarm();
     getCompanyList();
+    getListByDict();
   }, []);
-
+  // 获取已完成-状态字典
+  const getListByDict = () => {
+    const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+    const { transport_operation_status = [] } = allDicts;
+    setTransportOperatoStatus([...transportOperatoStatus, ...transport_operation_status]);
+  };
   // 缓存组件激活时触发
   useActivate(() => {
     if (!sessionStorage.getItem('alive')) reset();
@@ -426,16 +446,16 @@ export default function Index(props: any) {
   };
   const statusMenu = (
     <div className={styles.dropDownMenu}>
-      {menuList.map((it) => {
+      {transportOperatoStatus.map((it) => {
         return (
           <Button
-            type={operationStatus == it.key ? 'link' : 'text'}
-            key={it.key}
+            type={operationStatus == it.dictValue ? 'link' : 'text'}
+            key={it.dictValue}
             onClick={(e) => {
-              handleChangeStatus(e, it.key);
+              handleChangeStatus(e, it.dictValue);
             }}
           >
-            {it.label}
+            {it.dictLabel}
           </Button>
         );
       })}

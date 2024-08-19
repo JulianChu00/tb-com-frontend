@@ -63,14 +63,104 @@ export default function DispatchPage(props: any) {
 
   const updateData = (value: any, key: any) => {
     const obj = { ...orderDetail, [key]: value };
-    obj.orderNode.forEach((val: any) => {
-      if (val.orderNodeName === '洗消点') {
-        val.nodeRequired = obj.orderInfo.orderType == '2' ? 1 : 0;
+    const orderNode = obj.orderNode;
+    const orderType = obj.orderInfo.orderType; //1:饲料 其他猪只
+    const orderVehicle = obj.orderVehicle; //车辆信息
+    const kaiwuIndex = orderVehicle.findIndex((item) => item.manageCompanyCode == 100);
+    let new_orderNode = defaultOrderData.orderNode;
+    // 编辑的是节点数据
+    if (key === 'orderNode') {
+      new_orderNode = orderNode.map((item) => {
+        if (item.orderNodeName === '洗消点') {
+          return {
+            ...item,
+            nodeRequired: obj.orderInfo.orderType == '2' ? 1 : 0,
+          };
+        } else {
+          return {
+            ...item,
+          };
+        }
+      });
+    } else {
+      // 饲料订单  开物物流 carrierId=100 不要采样点、洗消点
+      // 饲料订单 非开物物流 只需要打钩装卸货点 且不需要码表
+      // 猪只订单不变
+      if (orderType == '1') {
+        if (kaiwuIndex > -1) {
+          new_orderNode = orderNode
+            .filter((item) => !['采样点', '洗消点'].includes(item.orderNodeName))
+            .map((item) => {
+              // 起点、终点的货物不需要
+              if (['1', '6'].includes(item.orderNodeCode)) {
+                return {
+                  ...item,
+                  nodeRequired: 1,
+                  timeRequired: 1,
+                  addressRequired: 1,
+                  orderGoodsRequired: 0,
+                  attachmentRequired: 1,
+                  mileageRequired: 1,
+                };
+              } else {
+                return {
+                  ...item,
+                  nodeRequired: 1,
+                  timeRequired: 1,
+                  addressRequired: 1,
+                  orderGoodsRequired: 1,
+                  attachmentRequired: 1,
+                  mileageRequired: 1,
+                };
+              }
+            });
+        } else {
+          new_orderNode = defaultOrderData.orderNode.map((item) => {
+            if (['4', '5'].includes(item.orderNodeCode)) {
+              return {
+                ...item,
+                nodeRequired: 1,
+                timeRequired: 1,
+                addressRequired: 1,
+                orderGoodsRequired: 1,
+                attachmentRequired: 1,
+                mileageRequired: 0,
+              };
+            } else {
+              return {
+                ...item,
+                nodeRequired: 0,
+                timeRequired: 0,
+                addressRequired: 0,
+                orderGoodsRequired: 0,
+                attachmentRequired: 0,
+                mileageRequired: 0,
+              };
+            }
+          });
+        }
+      } else {
+        new_orderNode = defaultOrderData.orderNode.map((item) => {
+          if (item.orderNodeName === '洗消点') {
+            return {
+              ...item,
+              nodeRequired: 1,
+            };
+          } else {
+            return {
+              ...item,
+            };
+          }
+        });
       }
+    }
+
+    setOrderDetail({
+      ...obj,
+      orderNode: new_orderNode,
     });
-    console.log(obj,'obj')
-    setOrderDetail(obj);
   };
+
   // 获取所有装卸货厂
   const getAllFactory = () => {
     getAllLevelLoadingFactory().then((res: any) => {

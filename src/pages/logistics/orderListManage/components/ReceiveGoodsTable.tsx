@@ -1,0 +1,284 @@
+/*
+ * @Author: 你的名字
+ * @Date: 2024-08-02 13:11:04
+ * @LastEditors: Please set LastEditors
+ * @LastEditTime: 2024-08-14 16:12:37
+ * @FilePath: \tb-com-frontend\src\pages\logistics\orderListManage\components\ReceiveGoodsTable.tsx
+ * @Description:
+ */
+import React from 'react';
+import { Input, Popover, Select, Table, Image, Tag } from 'antd';
+import { vmpFileUrl } from '@/utils/common';
+import styles from './receiveGoodsTable.less';
+export default function ReceiveGoodsTable(props: any) {
+  const { detailInfo, allPigType, allFeedType, updateOrderDetail } = props;
+  const {
+    orderInfo: { orderType, orderNo } = {},
+    oneToMultiUnloadList = [],
+    transportGoodsList,
+    feedReweight,
+    feedReweightDetail,
+    transportOrderInfo,
+  } = detailInfo;
+  // 复磅总和
+  const totalWeight = feedReweightDetail
+    ? feedReweightDetail.reduce((pre, cur) => {
+        return pre + cur.totalWeight;
+      }, 0)
+    : 0;
+
+  const isFeedOrder = orderType == '1'; // 饲料订单
+  const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
+
+  // 找出当前运输单的签收数据
+  const signData = feedReweightDetail
+    ? feedReweightDetail.find((it) => it.transportOrderNo === transportOrderInfo.transportOrderNo)
+    : null;
+
+  let allGoodsType = isPigOrder ? allPigType : isFeedOrder ? allFeedType : [];
+  // 输入操作
+  const inputChange = (val: any, name: string, id: number) => {
+    const newTransportGoodsList = transportGoodsList.map((item) => {
+      if (item.id === id) {
+        return {
+          ...item,
+          [name]: val,
+        };
+      } else {
+        return {
+          ...item,
+        };
+      }
+    });
+    updateOrderDetail({
+      transportGoodsList: newTransportGoodsList,
+    });
+  };
+
+  const columns2 = [
+    {
+      title: '运输单',
+      dataIndex: 'transportOrderNo',
+      key: 'transportOrderNo',
+      render: (text: string) => {
+        return (
+          <>
+            <span style={{ color: '#0071FF' }}>{text}</span>
+            {text === transportOrderInfo.transportOrderNo ? (
+              <Tag color="#0071FF" style={{ marginLeft: 5 }}>
+                当前
+              </Tag>
+            ) : (
+              ''
+            )}
+          </>
+        );
+      },
+    },
+    {
+      title: '收货重量(KG)',
+      dataIndex: 'totalWeight',
+      key: 'totalWeight',
+    },
+    {
+      title: '签收人',
+      dataIndex: 'nodeRemark',
+      key: 'nodeRemark',
+    },
+    {
+      title: '签收时间/地点',
+      dataIndex: 'addressValue',
+      key: 'addressValue',
+      render: (text: string, record: any) => {
+        return (
+          <>
+            <div>{record.timeValue}</div>
+            <div>{record.addressValue}</div>
+          </>
+        );
+      },
+    },
+  ];
+  const content = (
+    <Table
+      dataSource={feedReweightDetail}
+      rowKey="id"
+      columns={columns2}
+      pagination={false}
+      size="small"
+      bordered
+    />
+  );
+
+  const columns = [
+    {
+      title: '货物名称/类型',
+      dataIndex: 'goodsType',
+      key: 'goodsType',
+      width: '15%',
+      render: (text: string, record: any) => {
+        return (
+          <div>
+            <Select
+              value={text}
+              showSearch
+              placeholder="请选择"
+              options={allGoodsType}
+              fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+              style={{ width: '70%' }}
+              onChange={(value) => {
+                inputChange(value, 'goodsType', record.id);
+              }}
+            />
+            <span style={{ paddingLeft: 10, color: '#999999' }}>{record.goodsTypeUnload}</span>
+          </div>
+        );
+      },
+    },
+    {
+      title: '收货重量(KG)',
+      dataIndex: 'goodsAvgWeight',
+      key: 'goodsAvgWeight',
+      width: '15%',
+      render: (text: number, record: any) => {
+        const { goodsAvgWeight, goodsAvgWeightUnload } = record;
+        return (
+          <div>
+            <Input
+              style={{
+                width: '70%',
+                color: goodsAvgWeight !== goodsAvgWeightUnload ? 'red' : '#000',
+              }}
+              value={text}
+              onChange={(e) => {
+                inputChange(e.target.value, 'goodsAvgWeight', record.id);
+              }}
+            />
+            <span style={{ paddingLeft: 10, color: '#999999' }}>{record.goodsAvgWeightUnload}</span>
+          </div>
+        );
+      },
+    },
+    {
+      title: (
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <span>收货复磅重量(KG)</span>
+          <Popover
+            content={content}
+            title={<div>收货复磅重量(KG):{totalWeight}</div>}
+            trigger="click"
+          >
+            <span style={{ color: '#0071FF', cursor: 'pointer' }}>全部运输单</span>
+          </Popover>
+        </div>
+      ),
+      dataIndex: 'bbb',
+      key: 'bbb',
+      colSpan: 2,
+      width: '20%',
+      onCell: (_, index) => {
+        if (index === 0) {
+          return { rowSpan: transportGoodsList.length };
+        }
+        return { rowSpan: 0 };
+      },
+      render: () => {
+        return (
+          <div>
+            <span>进场重量</span>
+            <Input
+              disabled
+              style={{ width: '50%', margin: '0 10px' }}
+              value={feedReweight?.entranceWeight}
+            />
+            <Image
+              width={50}
+              height={32}
+              src={`${vmpFileUrl}/api/sysFileInfo/preview-file?id=${feedReweight?.entranceWeightAttachement}`}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      title: 'Phone',
+      colSpan: 0,
+      dataIndex: 'ee',
+      key: 'ee',
+      width: '20%',
+      onCell: (_, index) => {
+        if (index === 0) {
+          return { rowSpan: transportGoodsList.length };
+        }
+        return { rowSpan: 0 };
+      },
+      render: () => {
+        return (
+          <div>
+            <span>出场重量</span>
+            <Input
+              disabled
+              style={{ width: '50%', margin: '0 10px' }}
+              value={feedReweight?.exitWeight}
+            />
+            <Image
+              width={50}
+              height={32}
+              src={`${vmpFileUrl}/api/sysFileInfo/preview-file?id=${feedReweight?.exitWeightAttachement}`}
+            />
+          </div>
+        );
+      },
+    },
+
+    {
+      title: '备注说明',
+      dataIndex: 'remark',
+      key: 'remark',
+      width: '15%',
+      render: (text: number, record: any) => {
+        return (
+          <div>
+            <Input
+              style={{ width: '70%' }}
+              value={text}
+              onChange={(e) => {
+                inputChange(e.target.value, 'remark', record.id);
+              }}
+            />
+          </div>
+        );
+      },
+    },
+  ];
+  return (
+    <>
+      <Table
+        dataSource={transportGoodsList}
+        rowKey="id"
+        columns={columns}
+        pagination={false}
+        size="small"
+        bordered
+      />
+      <div className={styles.signTitle}>
+        <span>签收信息</span>
+        <span className={styles.remarkInfo}>提示：【收货复磅重量】可以对多个运输单合并复磅</span>
+      </div>
+      <div className={styles.signTable}>
+        <div className={styles.signTime}>
+          <span className={styles.signLabel}>签收时间：</span>
+          <span>{signData?.timeValue}</span>
+        </div>
+        <div className={styles.signTime}>
+          <span className={styles.signLabel}>签收人：</span>
+          <span>{signData?.nodeRemark}</span>
+        </div>
+        <div className={styles.signAddr}>
+          <span className={styles.signLabel}>签收地址：</span>
+          <span>{signData?.addressValue}</span>
+        </div>
+      </div>
+    </>
+  );
+}

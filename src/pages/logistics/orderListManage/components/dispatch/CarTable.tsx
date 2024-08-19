@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-12-28 17:46:27
- * @LastEditTime: 2024-04-01 09:56:15
+ * @LastEditTime: 2024-08-12 17:06:42
  */
 /*
  * @fileTile:
@@ -535,21 +535,21 @@ export default function CarTable(props: any) {
   };
   // 指派承运商
   const handleAssign = (e: any) => {
-    updateOrderDetail({
-      orderInfo: {
-        ...orderInfo,
-        carrierFlag: e.target.checked ? 1 : 0,
-      },
-    });
+    const newOrderInfo = {
+      ...orderInfo,
+      carrierFlag: e.target.checked ? 1 : 0,
+      carrierId: e.target.checked ? orderInfo.carrierId : '',
+      carrierName: e.target.checked ? orderInfo.carrierName : '',
+    };
+    updateData(newOrderInfo, 'orderInfo');
   };
   const handleChangeCarrier = (val: any) => {
-    updateOrderDetail({
-      orderInfo: {
-        ...orderInfo,
-        carrierId: val.value,
-        carrierName: val.label,
-      },
-    });
+    const newOrderInfo = {
+      ...orderInfo,
+      carrierId: val.value,
+      carrierName: val.label,
+    };
+    updateData(newOrderInfo, 'orderInfo');
   };
   const dataColumns = [
     {

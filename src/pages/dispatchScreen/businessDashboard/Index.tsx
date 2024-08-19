@@ -3,7 +3,7 @@
  * @Description:""
  * @Autor: zsf
  * @Date: 2024-04-18 13:13:12
- * @LastEditTime: 2024-08-02 11:15:40
+ * @LastEditTime: 2024-08-15 13:20:59
  */
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
@@ -160,6 +160,7 @@ export default function Index() {
               maxTagCount={1}
               maxTagTextLength={4}
               placeholder="切换组织"
+              popupClassName={styles.selectPopup}
               getPopupContainer={() => document.getElementById('carrierSelect')} //不然全屏模式下打不开
             >
               {Array.isArray(deptList)
@@ -186,6 +187,7 @@ export default function Index() {
               onChange={handleChangeDate}
               onOpenChange={handleOpenChange}
               format={'YYYY/MM/DD'}
+              popupClassName={styles.datePickerPopup}
               getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
             />
           </div>

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:10:49
- * @LastEditTime: 2024-07-05 10:12:23
+ * @LastEditTime: 2024-08-14 16:15:34
  */
 import { useRef, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message, Space, Tag } from 'antd';
@@ -327,6 +327,7 @@ export default function OtherMsg(props: any) {
           onChange={(e) => {
             inputOnChange(e.target.value, 'transportInfo');
           }}
+          style={{ marginBottom: 10 }}
         />
         {errorFiles ? (
           <Image.PreviewGroup>

@@ -3,7 +3,7 @@
  * @Description:业务数据汇总
  * @Autor: zsf
  * @Date: 2024-06-14 09:30:46
- * @LastEditTime: 2024-08-02 11:26:56
+ * @LastEditTime: 2024-08-15 13:17:16
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -127,6 +127,7 @@ export default function DataSummaryIndex(props: any) {
               maxTagCount={1}
               maxTagTextLength={4}
               placeholder="切换组织"
+              popupClassName={styles.selectPopup}
               getPopupContainer={() => document.getElementById('carrierSelect')} //不然全屏模式下打不开
             >
               {Array.isArray(deptList)
@@ -150,6 +151,7 @@ export default function DataSummaryIndex(props: any) {
                 onOpenChange={handleOpenChange}
                 format={'YYYY-MM'}
                 picker="month"
+                popupClassName={styles.datePickerPopup}
                 getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
               />
             ) : (
@@ -161,6 +163,7 @@ export default function DataSummaryIndex(props: any) {
                 onChange={handleChangeDate}
                 onOpenChange={handleOpenChange}
                 format={'YYYY/MM/DD'}
+                popupClassName={styles.datePickerPopup}
                 getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
               />
             )}

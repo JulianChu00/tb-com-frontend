@@ -61,13 +61,10 @@
     cursor: pointer;
   }
   .collaspeIcon2 {
-    position: absolute;
+    margin-left: 10px;
     color: #0fc2ff;
     transform: rotate(180deg);
     cursor: pointer;
-    .px2vw(right, 10);
-    .px2vh(top, 4);
-
     .px2vw(width, 20);
   }
   .collaspeIcon3 {
@@ -77,6 +74,36 @@
     transform: rotate(-90deg);
     cursor: pointer;
   }
+  .typeTagWarp {
+    position: absolute;
+    display: flex;
+    .px2vw(right, 10);
+    .typeTag {
+      margin-left: 10px;
+      color: #51c2ff;
+      text-align: center;
+      border: 1px solid #2990ff;
+      border-radius: 3px;
+      cursor: pointer;
+      .px2vh(height, 28);
+      .px2vh(line-height, 28);
+      .px2font(14);
+      .px2vw(width, 40);
+    }
+    .typeTagSelect {
+      margin-left: 10px;
+      color: #fff;
+      text-align: center;
+      background: #0044ff;
+      border-radius: 3px;
+      cursor: pointer;
+      .px2vh(height, 28);
+      .px2vh(line-height, 28);
+      .px2font(14);
+      .px2vw(width, 40);
+    }
+  }
+
   .realTimeTag1 {
     position: absolute;
     box-sizing: border-box;
@@ -270,9 +297,11 @@
     :global(.ant-select-clear:hover) {
       color: #6cccff;
     }
-    :global(.ant-select-single:not(.ant-select-customize-input)
-        .ant-select-selector
-        .ant-select-selection-search-input) {
+    :global(
+        .ant-select-single:not(.ant-select-customize-input)
+          .ant-select-selector
+          .ant-select-selection-search-input
+      ) {
       height: 24px;
     }
     :global(.ant-select-single .ant-select-selector .ant-select-selection-item) {
