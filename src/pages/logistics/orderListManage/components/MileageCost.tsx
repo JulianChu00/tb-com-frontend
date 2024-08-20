@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-08-14 16:01:11
+ * @LastEditTime: 2024-08-20 15:38:47
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -494,7 +494,7 @@ export default function MileageCost(props: any) {
   const showColor = (newData: string, initData: string) => {
     const newValue = _.get(detailInfo, newData, 0);
     const initValue = _.get(detailInfo, initData, 0);
-    return newValue !== initValue ? 'red' : '#000';
+    return Number(newValue) !== Number(initValue) ? 'red' : '#000';
   };
   return (
     <>

@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-08-14 16:02:48
+ * @LastEditTime: 2024-08-20 15:05:08
  */
 import { useState, useEffect } from 'react';
 import {
@@ -777,6 +777,18 @@ export default function TransportOrderDetail(props: object) {
       console.log(error);
     }
   };
+  // 展示确认信息按钮
+  const showConfirmBtn = () => {
+    if (orderDetail?.transportOrderInfo?.orderType == '1') {
+      return (
+        ['3', '4'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus == '3'
+      );
+    } else {
+      return (
+        ['3', '4'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2'
+      );
+    }
+  };
   const viewSettle = () => {
     setSettleLoading(true);
     querySettleByTransportOrderNo({ transportOrderNo })
@@ -931,16 +943,15 @@ export default function TransportOrderDetail(props: object) {
         ) : (
           <></>
         )}
-        {['3', '4'].includes(orderStatusObj.orderStatus) &&
-        orderStatusObj.operationStatus != '2' ? (
+        {/*饲料单子orderDetail.transportOrderInfo.orderType==1&& operationStatus==3  */}
+        {showConfirmBtn() ? (
           <Button type="primary" disabled={hasRole('zcnq')} onClick={confirmMsg}>
             确认信息
           </Button>
         ) : (
           <></>
         )}
-        {['3', '4'].includes(orderStatusObj.orderStatus) &&
-        orderStatusObj.operationStatus != '2' ? (
+        {showConfirmBtn() ? (
           <Button type="primary" disabled={hasRole('zcnq')} onClick={save}>
             保存信息
           </Button>
