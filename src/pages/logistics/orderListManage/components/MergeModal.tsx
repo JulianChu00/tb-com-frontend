@@ -18,7 +18,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import styles from './MergeModal.less';
 import type { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { CheckboxValueType } from 'antd/es/checkbox/Group';
-import type { ProColumns, ProFormInstance } from '@ant-design/pro-components';
+import type { ActionType, ProColumns, ProFormInstance } from '@ant-design/pro-components';
 import { ProTable } from '@ant-design/pro-components';
 import locale from 'antd/es/date-picker/locale/zh_CN';
 
@@ -33,6 +33,8 @@ interface ModalProps {
 }
 let loadingTime: string;
 const MergeModal: React.FC<ModalProps> = (prop: any) => {
+  const tableRef = useRef<ActionType>();
+
   const { isModalOpen, setIsModalOpen, allLevelLoadingFactory, realLevelLoadingFactory } = prop;
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([1]);
@@ -51,7 +53,11 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
   const [goodsTotalWeight, setGoodsTotalWeight] = useState(0); // 货物总重
   const [grossWeight, setGrossWeight] = useState(0); // 车辆载重
   const [grossWeightTip, setGrossWeightTip] = useState(false); // 超载提示
-  const [loadingFarm, setLoadingFarm] = useState<any>([]);
+  const [farmParams, setFarmParams] = useState<any>({
+    loadingFarmIdList: [],
+    unloadingFarmIdList: [],
+  });
+
   // 刷新列表
   const refreshData = () => {
     const formParams = { ...formRef?.current?.getFieldsValue() };
@@ -188,11 +194,20 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
   };
   // 重置查询
   const reset = () => {
+    tableRef?.current?.reset();
     setSelectedRowKeys([]);
     setSelectedRows([]);
+    setFarmParams({
+      loadingFarmIdList: [],
+      unloadingFarmIdList: [],
+    });
     getList({
+      startDate: moment().format('YYYY-MM-DD'),
+      endDate: moment().add(2, 'days').format('YYYY-MM-DD'),
+      loadingFarmIdList: [],
+      unloadingFarmIdList: [],
       mergeStatus: switchFlag ? 1 : null,
-      searchTypeList: checkedList?.length ? checkedList : null,
+      // searchTypeList: checkedList?.length ? checkedList : null,
     });
   };
   const handleAdjustCancel = () => {
@@ -202,13 +217,15 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
   const submit = (params: any) => {
     setSelectedRowKeys([]);
     setSelectedRows([]);
-    const { dateRange, searchValue } = params;
+    const { dateRange, searchValue, goodsTypeList } = params;
     getList({
+      ...farmParams,
+      goodsTypeList,
       startDate: dateRange?.[0],
       endDate: dateRange?.[1],
       searchValue,
       mergeStatus: switchFlag ? 1 : null,
-      searchTypeList: checkedList?.length ? checkedList : null,
+      // searchTypeList: checkedList?.length ? checkedList : null,
     });
   };
   // 选择车辆后回调
@@ -260,7 +277,21 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     for (let i = 0; i < option.length; i++) {
       arr.push(option[i][1]);
     }
+    const value = arr.map((it) => it.value);
+    setFarmParams({
+      ...farmParams,
+      [name]: value,
+    });
   };
+  // 格式化数据成valueEnum格式
+  const formatDept = (deptLists: [][]) => {
+    const result = {};
+    deptLists.forEach((item: any) => {
+      result[item.dictValue] = item.dictLabel;
+    });
+    return result;
+  };
+  // goodsTypeOptions
   const columns: ProColumns[] = [
     {
       title: '卸货时间',
@@ -275,14 +306,14 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     },
     {
       title: '装货场',
-      key: 'loadingFarm',
-      dataIndex: 'loadingFarm',
+      key: 'loadingFarmIdList',
+      dataIndex: 'loadingFarmIdList',
       hideInTable: true,
       renderFormItem: () => {
         return (
           <Cascader
             options={allLevelLoadingFactory}
-            onChange={(value, option) => changeLoadingFarm(option, 'loadingFarm')}
+            onChange={(value, option) => changeLoadingFarm(option, 'loadingFarmIdList')}
             placeholder="选择或模糊搜索"
             showSearch
             changeOnSelect
@@ -295,14 +326,14 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     },
     {
       title: '卸货场',
-      key: 'unloadingFarm',
-      dataIndex: 'unloadingFarm',
+      key: 'unloadingFarmIdList',
+      dataIndex: 'unloadingFarmIdList',
       hideInTable: true,
       renderFormItem: () => {
         return (
           <Cascader
             options={hasRole('zcnq') ? realLevelLoadingFactory : allLevelLoadingFactory}
-            onChange={(value, option) => changeLoadingFarm(option, 'unloadingFarm')}
+            onChange={(value, option) => changeLoadingFarm(option, 'unloadingFarmIdList')}
             placeholder="选择或模糊搜索"
             showSearch
             changeOnSelect
@@ -311,6 +342,18 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
             showCheckedStrategy="SHOW_CHILD"
           />
         );
+      },
+    },
+    {
+      title: '货物类型',
+      ellipsis: true,
+      hideInTable: true,
+      key: 'goodsTypeList',
+      valueType: 'select',
+      valueEnum: formatDept(goodsTypeOptions),
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 2,
       },
     },
     // {
@@ -528,7 +571,12 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
           <ProTable
             columns={columns}
             formRef={formRef}
+            actionRef={tableRef}
             rowKey="randomId"
+            search={{
+              defaultCollapsed: false,
+              span: 6,
+            }}
             style={{
               border: '1px solid #eee',
               borderRadius: 4,
