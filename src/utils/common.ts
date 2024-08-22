@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-08-14 16:21:52
+ * @LastEditTime: 2024-08-22 12:30:19
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -19,7 +19,7 @@ const redirectUrlMap = {
 };
 // 车辆附件预览接口
 const fileUrlMap = {
-  localhost: 'http://10.35.2.85:5566',
+  localhost: 'http://10.35.2.86:5566',
   dev: 'http://10.35.2.85:5566',
   test: 'http://10.35.2.86:5566',
   prod: 'https://vmp.tianbang.com',

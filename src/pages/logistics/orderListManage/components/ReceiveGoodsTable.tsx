@@ -2,7 +2,7 @@
  * @Author: 你的名字
  * @Date: 2024-08-02 13:11:04
  * @LastEditors: Please set LastEditors
- * @LastEditTime: 2024-08-19 18:28:35
+ * @LastEditTime: 2024-08-22 12:29:47
  * @FilePath: \tb-com-frontend\src\pages\logistics\orderListManage\components\ReceiveGoodsTable.tsx
  * @Description:
  */
@@ -25,10 +25,10 @@ export default function ReceiveGoodsTable(props: any) {
   const [imgIds, setImgIds] = useState([]);
 
   const entranceWeightAttachement = feedReweight?.entranceWeightAttachement
-    ? feedReweight?.entranceWeightAttachement.split(';')
+    ? feedReweight?.entranceWeightAttachement.split(',')
     : [];
   const exitWeightAttachement = feedReweight?.exitWeightAttachement
-    ? feedReweight?.exitWeightAttachement.split(';')
+    ? feedReweight?.exitWeightAttachement.split(',')
     : [];
 
   // 复磅总和
