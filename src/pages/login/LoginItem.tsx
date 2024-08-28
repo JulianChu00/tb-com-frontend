@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2024-08-28 18:53:36
+ * @LastEditTime: 2024-08-28 18:57:42
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
@@ -48,8 +48,8 @@ const Login = (props: any) => {
       dd.runtime.permission.requestAuthCode({
         corpId: CORPID,
         onSuccess: function (result) {
-          alert(dd.env.platform);
           if (dd.env.platform === 'android' || dd.env.platform === 'ios') {
+            // 手机点开消息跳转运输单详情页
             getDingTalkUserFn(result.code, transportOrderNo);
             return;
           }
