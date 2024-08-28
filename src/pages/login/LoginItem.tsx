@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2024-08-28 10:21:07
+ * @LastEditTime: 2024-08-28 18:30:53
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
@@ -48,7 +48,7 @@ const Login = (props: any) => {
       dd.runtime.permission.requestAuthCode({
         corpId: CORPID,
         onSuccess: function (result) {
-          alert(result.code);
+          alert(transportOrderNo);
           if (dd.env.platform === 'android' || dd.env.platform === 'ios') {
             return;
           }
