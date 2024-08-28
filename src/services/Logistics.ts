@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 08:42:03
- * @LastEditTime: 2024-06-28 09:42:20
+ * @LastEditTime: 2024-08-27 14:57:18
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -71,6 +71,10 @@ export const editOrder = async (data: any) => {
 // 订单&调度-调度安排
 export const orderSchedule = async (data: any) => {
   return await apiPost(`/logistics/order/orderSchedule`, data);
+};
+// 订单&调度-特殊订单调度
+export const createSpecialOrderSchedule = async (data: any) => {
+  return await apiPost(`/logistics/order/createOrderSchedule`, data);
 };
 // 订单&调度-取消订单
 export const cancelOrder = async (data: any) => {
