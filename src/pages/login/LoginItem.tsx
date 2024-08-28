@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2024-08-28 18:30:53
+ * @LastEditTime: 2024-08-28 18:53:36
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
@@ -48,8 +48,9 @@ const Login = (props: any) => {
       dd.runtime.permission.requestAuthCode({
         corpId: CORPID,
         onSuccess: function (result) {
-          alert(transportOrderNo);
+          alert(dd.env.platform);
           if (dd.env.platform === 'android' || dd.env.platform === 'ios') {
+            getDingTalkUserFn(result.code, transportOrderNo);
             return;
           }
           dd.biz.util.openLink({
