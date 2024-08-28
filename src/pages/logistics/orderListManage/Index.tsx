@@ -12,6 +12,8 @@ import {
   Input,
   Transfer,
   Popconfirm,
+  Spin,
+  Select,
 } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
@@ -77,6 +79,9 @@ import { differenceBy, merge, uniq } from 'lodash';
 import WeekPlan from './components/WeekPlan';
 import type { TransferItem } from 'antd/lib/transfer';
 const { Panel } = Collapse;
+let timeout: ReturnType<typeof setTimeout> | null;
+let currentValue: string;
+
 interface DataType {
   key: React.Key;
   name: string;
@@ -125,7 +130,10 @@ export default function OrderListManage(props: any) {
   const [expandedRowKeys, setExpandedRowKeys] = useState([]);
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
-
+  const [specialOrderVisible, setSpecialOrderVisible] = useState(false);
+  const [specialOrder, setSpecialOrder] = useState('');
+  const [options, setOptions] = useState([]);
+  const [fetching, setFetching] = useState(false);
   // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
@@ -158,6 +166,11 @@ export default function OrderListManage(props: any) {
       query: { from: 'orderList' },
     });
   };
+  // 特殊订单
+  const toSpecialOrder = () => {
+    setSpecialOrderVisible(true);
+  };
+
   // 格式化数据成valueEnum格式
   const formatDept = (deptLists: [][]) => {
     const result = {};
@@ -312,6 +325,20 @@ export default function OrderListManage(props: any) {
         dataIndex: 'orderNo',
         hideInTable: hideColumns('orderNo'),
         renderText: (text: any, record: any) => {
+          if (record.parentOrderNo) {
+            return (
+              <Tooltip title={record.parentOrderNo}>
+                <span
+                  style={{
+                    color: record.preOrderFlag == 1 ? '#1890ff' : 'inherit',
+                    textDecoration: record.parentOrderNo ? 'underline' : 'none',
+                  }}
+                >
+                  {text}
+                </span>
+              </Tooltip>
+            );
+          }
           return (
             <span
               style={{
@@ -1012,13 +1039,45 @@ export default function OrderListManage(props: any) {
                 &nbsp;
               </>
             ) : null}
-            <span
-              style={{
-                color: record.preOrderFlag == 1 ? '#1890ff' : 'inherit',
-              }}
-            >
-              {text}
-            </span>
+            {record.parentOrderNo ? (
+              <Tooltip
+                title={
+                  <span
+                    onClick={() => {
+                      // 使用navigator.clipboard.writeText()方法复制文本
+                      window.navigator.clipboard
+                        .writeText(record.parentOrderNo)
+                        .then(function () {
+                          message.success('文本已复制到剪贴板');
+                        })
+                        .catch(function (err) {
+                          message.error('复制失败: ', err);
+                        });
+                    }}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    {record.parentOrderNo} 复制
+                  </span>
+                }
+              >
+                <span
+                  style={{
+                    color: '#1890ff',
+                    textDecoration: 'underline',
+                  }}
+                >
+                  {text}
+                </span>
+              </Tooltip>
+            ) : (
+              <span
+                style={{
+                  color: record.preOrderFlag == 1 ? '#1890ff' : 'inherit',
+                }}
+              >
+                {text}
+              </span>
+            )}
           </>
         );
       },
@@ -1595,6 +1654,48 @@ export default function OrderListManage(props: any) {
         setCancelLoading(false);
       });
   };
+  const handleSearch = (query: string) => {
+    if (query) {
+      setFetching(true);
+      fetch(query, (dataList: any) => {
+        setOptions(dataList);
+        // row.options = dataList;
+        setFetching(false);
+      });
+    } else {
+      setOptions([]);
+    }
+  };
+  const fetch = (keyword: string, callback: any) => {
+    if (timeout) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+    currentValue = keyword;
+    const fake = () => {
+      getOrderList({
+        orderNo: keyword,
+        pageNum: 1,
+        pageSize: 20,
+        orderType: 1, //饲料单子
+      })
+        .then((res: any) => {
+          if (res.data && res.data.length) {
+            if (currentValue === keyword) {
+              const newData = res.data;
+              callback(newData || []);
+            }
+          } else {
+            message.error(res.msg);
+            callback([]);
+          }
+        })
+        .finally(() => {
+          setFetching(false);
+        });
+    };
+    timeout = setTimeout(fake, 500);
+  };
   const delProps = {
     title: (
       <>
@@ -1818,7 +1919,6 @@ export default function OrderListManage(props: any) {
       message.success(res.msg);
     });
   };
-
   return (
     <GridContent>
       {uploadModalVisible ? <UploadFileModal {...uploadProps} /> : ''}
@@ -1868,6 +1968,45 @@ export default function OrderListManage(props: any) {
           maxLength={50}
           onChange={(e) => setRollbackReason(e?.target?.value)}
         />
+      </Modal>
+      {/* 特殊订单弹窗 */}
+      <Modal
+        title="操作提示"
+        destroyOnClose={true}
+        visible={specialOrderVisible}
+        centered={true}
+        confirmLoading={confirmLoading}
+        onOk={() => {
+          setSpecialOrderVisible(false);
+
+          history.push({
+            pathname: '/logistics/order/dispatch',
+            query: { orderNo: specialOrder, from: 'orderList', preOrderFlag: 2 },
+          });
+        }}
+        onCancel={() => {
+          setSpecialOrderVisible(false);
+        }}
+      >
+        <Select
+          style={{ width: '100%' }}
+          placeholder="请输入订单号模糊查询后选择进行关联"
+          showSearch
+          autoFocus
+          allowClear={false}
+          defaultActiveFirstOption={false}
+          showArrow={false}
+          filterOption={(input, option) =>
+            (option?.orderNo ?? '').toLowerCase().includes(input.toLowerCase())
+          }
+          onSearch={(value) => handleSearch(value)}
+          onChange={(value, option) => setSpecialOrder(value)}
+          notFoundContent={fetching ? <Spin size="small" /> : null}
+          fieldNames={{ label: 'orderNo', value: 'orderNo' }}
+          options={options}
+        />
+        <div>适用场景：无饲料计划情况下，转料或者料塔装不下时</div>
+        <div style={{ color: 'red' }}>*特殊订单需要关联已有订单才可继续，请勿关联错误！！</div>
       </Modal>
       {/* 补充信息弹窗 */}
       <Modal
@@ -2007,6 +2146,14 @@ export default function OrderListManage(props: any) {
           </Space>
         }
         toolBarRender={() => [
+          <Button
+            key="specil"
+            style={{ background: '#87d068', color: '#fff' }}
+            disabled={hasRole('zcnq')}
+            onClick={toSpecialOrder}
+          >
+            特殊订单
+          </Button>,
           <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateOrder}>
             新增订单
           </Button>,

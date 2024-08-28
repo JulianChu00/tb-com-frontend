@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-08-15 14:46:41
+ * @LastEditTime: 2024-08-27 15:59:46
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -632,8 +632,49 @@ export default function Index(props: any) {
                   <div className={styles.orderType}>{orderTypeListSimp[row.orderType]}</div>
                   <Space size={20} className={styles.title}>
                     <div>
-                      运单号【
-                      {transportOrderNo || '-'}】, 期望卸货日期【
+                      {row.parentOrderNo ? (
+                        <Tooltip
+                          title={
+                            <span
+                              onClick={() => {
+                                // 使用navigator.clipboard.writeText()方法复制文本
+                                window.navigator.clipboard
+                                  .writeText(row.parentOrderNo)
+                                  .then(function () {
+                                    message.success('文本已复制到剪贴板');
+                                  })
+                                  .catch(function (err) {
+                                    message.error('复制失败: ', err);
+                                  });
+                              }}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              {row.parentOrderNo} 复制
+                            </span>
+                          }
+                        >
+                          <span
+                            style={{
+                              color: '#1890ff',
+                              textDecoration: 'underline',
+                            }}
+                          >
+                            运单号【
+                            {transportOrderNo || '-'}】,
+                          </span>
+                        </Tooltip>
+                      ) : (
+                        <span
+                          style={{
+                            color: '#1890ff',
+                            textDecoration: 'underline',
+                          }}
+                        >
+                          运单号【
+                          {transportOrderNo || '-'}】,
+                        </span>
+                      )}
+                      期望卸货日期【
                       {loadingTime?.split(' ')?.[0] || '-'}】, 装货日期【
                       {unLoadingTime?.split(' ')?.[0] || '-'}】
                     </div>

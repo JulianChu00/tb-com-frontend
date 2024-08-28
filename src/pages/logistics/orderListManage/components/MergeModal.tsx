@@ -300,8 +300,19 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       hideInTable: true,
       initialValue: [moment().format('YYYY-MM-DD'), moment().add(2, 'days').format('YYYY-MM-DD')],
       fieldProps: {
-        style: { width: 260 },
         placeholder: ['卸货开始日期', '卸货结束日期'],
+      },
+    },
+    {
+      title: '货物类型',
+      ellipsis: true,
+      hideInTable: true,
+      key: 'goodsTypeList',
+      valueType: 'select',
+      valueEnum: formatDept(goodsTypeOptions),
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 2,
       },
     },
     {
@@ -344,18 +355,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
         );
       },
     },
-    {
-      title: '货物类型',
-      ellipsis: true,
-      hideInTable: true,
-      key: 'goodsTypeList',
-      valueType: 'select',
-      valueEnum: formatDept(goodsTypeOptions),
-      fieldProps: {
-        mode: 'multiple',
-        maxTagCount: 2,
-      },
-    },
+
     // {
     //   title: '',
     //   key: 'searchValue',
@@ -575,7 +575,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
             rowKey="randomId"
             search={{
               defaultCollapsed: false,
-              span: 6,
+              span: 8,
             }}
             style={{
               border: '1px solid #eee',
