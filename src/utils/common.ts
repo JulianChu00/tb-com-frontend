@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-08-28 10:30:25
+ * @LastEditTime: 2024-08-28 18:46:18
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -13,8 +13,8 @@ import { iframeSrcObj } from '@/utils/iframeUrl';
 export const APPID = 'dingfhvorjzyfb2rdpna';
 
 const redirectUrlMap = {
-  dev: 'http://tbwlmanagetest.tianbang.com/#/login',
-  test: 'http://tbwlmanagedev.tianbang.com/#/login',
+  test: 'http://tbwlmanagetest.tianbang.com/#/login',
+  dev: 'http://tbwlmanagedev.tianbang.com/#/login',
   prod: 'https://tbwlmanage.tianbang.com/#/login',
 };
 // 车辆附件预览接口
