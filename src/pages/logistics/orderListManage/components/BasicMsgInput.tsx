@@ -194,7 +194,7 @@ export default function BasicMsgInput(props: any) {
                 status={!editable || orderInfo.unloadingPlace ? '' : 'error'}
               />
             </td>
-            <td>{orderType == 1 ? '收货人姓名' : '卸货点联系人'}</td>
+            <td>收货人姓名</td>
             <td>
               <Input
                 disabled={!editable}
@@ -211,7 +211,7 @@ export default function BasicMsgInput(props: any) {
             </td>
           </tr>
           <tr>
-            <td>{orderType == 1 ? '收货人联系方式' : '卸货点联系方式'}</td>
+            <td>收货人联系方式</td>
             <td>
               <Input
                 disabled={!editable}

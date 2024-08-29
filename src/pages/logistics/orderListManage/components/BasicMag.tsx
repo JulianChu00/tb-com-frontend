@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2024-02-23 10:35:59
+ * @LastEditTime: 2024-08-29 14:28:45
  */
 import React, { Fragment, useState } from 'react';
 import { message } from 'antd';
@@ -11,6 +11,7 @@ import type { Moment } from 'moment';
 import { selectByFarmCode } from '@/services/Common';
 import OrderHeaderType from './OrderHeaderType';
 import BasicMsgInput from './BasicMsgInput';
+import { getFarmerContactPerson } from '@/services/Logistics';
 interface BasicMagProps {
   detailInfo: object;
   updateData: (value: any, key: string) => void;
@@ -25,7 +26,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     getLoadingFarmOptions,
     getUnloadingFarmOptions,
     allLevelLoadingFactory,
-    orderStatusObj
+    orderStatusObj,
   } = props;
   const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
   const { orderType = null } = orderInfo;
@@ -159,6 +160,19 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       return;
     }
     const currentFarm: any = option?.slice(-1)?.[0];
+
+    const desc = currentFarm.desc;
+    const deptName = desc.split('/')[0];
+    const farmer = desc.split('/')[1];
+    // 根据卸货场查收货人
+    let res: any = await getFarmerContactPerson({
+      deptName,
+      farmer,
+    });
+    let unloadingPointContact =
+      res.code === 200 && res.data && res.data.length ? res.data[0].farmer : '';
+    let unloadingPointTelephone =
+      res.code === 200 && res.data && res.data.length ? res.data[0].farmerPhone : '';
     // 2023-11-16 校验取消
     // const isAdd = !!currentFarm?.value?.includes('_add');
     // if (isAdd) {
@@ -189,6 +203,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
         updateData(
           {
             ...orderInfo,
+            unloadingPointContact,
+            unloadingPointTelephone,
             unloadingFarmId: currentFarm?.value,
             unloadingFarm: currentFarm?.label,
             freightAttributionId: result?.depId,
@@ -206,6 +222,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       updateData(
         {
           ...orderInfo,
+          unloadingPointContact,
+          unloadingPointTelephone,
           unloadingFarmId: currentFarm?.value,
           unloadingFarm: currentFarm?.label,
           unloadingFarmDesc: option?.reduce((a: any, b: any) => {
@@ -270,7 +288,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     from,
     inputTransportOrderInfo,
     allLevelLoadingFactory,
-    orderStatusObj
+    orderStatusObj,
   };
   return (
     <Fragment>
