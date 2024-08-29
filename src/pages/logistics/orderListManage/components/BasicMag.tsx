@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2024-08-29 14:28:45
+ * @LastEditTime: 2024-08-29 16:51:38
  */
 import React, { Fragment, useState } from 'react';
 import { message } from 'antd';
@@ -162,8 +162,8 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     const currentFarm: any = option?.slice(-1)?.[0];
 
     const desc = currentFarm.desc;
-    const deptName = desc.split('/')[0];
-    const farmer = desc.split('/')[1];
+    const deptName = desc ? desc.split('/')[0] : '';
+    const farmer = desc ? desc.split('/')[1] : '';
     // 根据卸货场查收货人
     let res: any = await getFarmerContactPerson({
       deptName,
