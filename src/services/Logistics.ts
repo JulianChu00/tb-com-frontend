@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 08:42:03
- * @LastEditTime: 2024-08-27 14:57:18
+ * @LastEditTime: 2024-08-29 13:54:45
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -411,4 +411,8 @@ export const editBaseInfo = async (data: any) => {
 // 通过名称或者工号查询sap责任人对应编码信息
 export const getSapResponsiblePerson = async (data: any) => {
   return await apiGet(`/logistics/carrier/getSapResponsiblePerson`, data);
+};
+// 通过卸货场查对应的收货人、 手机号
+export const getFarmerContactPerson = async (data: any) => {
+  return await apiGet(`/logistics/breedingUnit/getFarmerContactPerson`, data);
 };
