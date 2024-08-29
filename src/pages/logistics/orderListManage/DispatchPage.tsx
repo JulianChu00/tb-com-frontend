@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-08-29 16:17:41
+ * @LastEditTime: 2024-08-29 16:50:38
  */
 import { useState, useEffect, useRef } from 'react';
 import { ApartmentOutlined, LeftOutlined, WarningOutlined } from '@ant-design/icons';
@@ -627,7 +627,10 @@ export default function DispatchPage(props: object) {
       if (preOrderFlag == 2) {
         result = await createSpecialOrderSchedule({
           ...params,
-          preOrderFlag,
+          orderInfo: {
+            ...params.orderInfo,
+            preOrderFlag,
+          },
         });
       } else {
         // 一车多卸，一车多派的订单取消再调度时，需要去重车辆信息
