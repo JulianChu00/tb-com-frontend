@@ -120,6 +120,10 @@ export const createOrderSchedule = async (params: any) => {
 export const getMergePreOrder = async (params: any) => {
   return await apiPost(`/logistics/feedPreOrder/getMergePreOrder`, params);
 };
+// 查询待合并预定单
+export const getMergePreOrderNew = async (params: any) => {
+  return await apiPost(`/logistics/feedPreOrder/getMergePreOrderNew`, params);
+};
 // 合并预定单
 export const mergeOrder = async (params: any) => {
   return await apiPost(`/logistics/feedPreOrder/mergeOrder`, params);
