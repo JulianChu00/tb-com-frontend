@@ -667,7 +667,6 @@ export default function Index(props: any) {
                         <span
                           style={{
                             color: '#1890ff',
-                            textDecoration: 'underline',
                           }}
                         >
                           运单号【
