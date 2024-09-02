@@ -23,7 +23,7 @@ import { ProTable } from '@ant-design/pro-components';
 import locale from 'antd/es/date-picker/locale/zh_CN';
 
 import MergeCarTable from './MergeCarTable';
-import { getMergePreOrder, mergeOrder } from '@/services/Logistics';
+import { getMergePreOrder, mergeOrder, getMergePreOrderNew } from '@/services/Logistics';
 import { cloneDeep, flattenDeep } from 'lodash';
 import { hasRole, randomString } from '@/utils/utils';
 import moment from 'moment';
@@ -178,7 +178,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
   // 查询待合并预订单列表
   const getList = (params: any) => {
     setLoading(true);
-    getMergePreOrder(params)
+    getMergePreOrderNew(params)
       .then((res: any) => {
         if (res.code == 200) {
           res.data?.forEach((it: any, idx: any) => {
