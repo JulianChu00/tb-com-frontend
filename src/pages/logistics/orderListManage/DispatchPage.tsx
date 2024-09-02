@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-02-27 13:20:06
+ * @LastEditTime: 2024-08-29 16:50:38
  */
 import { useState, useEffect, useRef } from 'react';
 import { ApartmentOutlined, LeftOutlined, WarningOutlined } from '@ant-design/icons';
@@ -25,6 +25,7 @@ import {
   queryGroupTransportGoods,
   temporaryTransfer,
   editBaseInfo,
+  createSpecialOrderSchedule,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
@@ -65,7 +66,7 @@ export default function DispatchPage(props: object) {
       ?.some((val) =>
         ['ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl', 'jnddqddjs', 'sddqddjs'].includes(val),
       );
-  const { orderNo, from, focus, dispatcher } = props.location.query; // url传递的参数
+  const { orderNo, from, focus, dispatcher, preOrderFlag } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
@@ -121,6 +122,7 @@ export default function DispatchPage(props: object) {
       message.error(result.msg);
       return;
     }
+
     // 是否可编辑
     const editable =
       ['1', '2', '4'].includes(result.data.orderInfo?.orderStatus) ||
@@ -145,6 +147,27 @@ export default function DispatchPage(props: object) {
 
       result.data.orderInfo.unloadingFarmDesc = path;
     }
+
+    // 特殊订单处理
+    result.data.orderInfo.unloadingFarm =
+      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingFarm;
+    result.data.orderInfo.unloadingFarmDesc =
+      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingFarmDesc;
+    result.data.orderInfo.unloadingFarmId =
+      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingFarmId;
+    result.data.orderInfo.unloadingPlace =
+      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingPlace;
+    result.data.orderInfo.unloadingPointContact =
+      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingPointContact;
+    result.data.orderInfo.unloadingPointTelephone =
+      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingPointTelephone;
+    result.data.orderGoods = result.data.orderGoods.map((item: any) => {
+      return {
+        ...item,
+        goodsAvgWeight: preOrderFlag == 2 ? 0 : item.goodsAvgWeight,
+      };
+    });
+
     // 可编辑  且装货时间为空时 给默认值：当天早上6点
     if (editable) {
       const unloadingTime = result.data.orderInfo?.unloadingTime || ''; //卸货日期
@@ -202,15 +225,125 @@ export default function DispatchPage(props: object) {
 
   const updateData = (value: any, key: any) => {
     const obj = { ...orderDetail, [key]: value };
-    if (obj.orderInfo.orderType == '2') {
-      obj.orderNode.forEach((val: any) => {
-        if (val.orderNodeName === '洗消点') {
-          val.nodeRequired = 1;
+    const orderNode = obj.orderNode;
+    const orderInfo = obj.orderInfo;
+    const orderType = obj.orderInfo.orderType; //1:饲料 其他猪只
+    const orderVehicle = obj.orderVehicle; //车辆信息
+    const kaiwuIndex = orderVehicle.findIndex((item) => item.manageCompanyCode == 100);
+    let new_orderNode = defaultOrderData.orderNode;
+
+    // 编辑的是节点数据
+    if (key === 'orderNode') {
+      new_orderNode = orderNode.map((item) => {
+        if (item.orderNodeName === '洗消点') {
+          return {
+            ...item,
+            nodeRequired: obj.orderInfo.orderType == '2' ? 1 : 0,
+          };
+        } else {
+          return {
+            ...item,
+          };
         }
       });
+    } else {
+      // 饲料订单  开物物流 carrierId=100 不要采样点、洗消点
+      // 饲料订单 非开物物流 只需要打钩装卸货点 且不需要码表
+      // 猪只订单不变
+
+      // 勾选指派承运商 并且选了开物物流的
+      let carrierFlag = orderInfo.carrierFlag;
+      let carrierId = orderInfo.carrierId;
+      if (key === 'orderInfo') {
+        carrierFlag = value.carrierFlag;
+        carrierId = value.carrierId;
+      }
+      if (orderType == '1') {
+        // 勾选指派承运商并且选了开物物流的  或者直接调度 从车辆信息里判断是否选择开物
+        if (kaiwuIndex > -1 || (carrierFlag && carrierId == 100)) {
+          new_orderNode = orderNode
+            .filter((item) => !['采样点', '洗消点'].includes(item.orderNodeName))
+            .map((item) => {
+              // 起点、终点的货物不需要
+              if (['1', '6'].includes(item.orderNodeCode)) {
+                return {
+                  ...item,
+                  nodeRequired: 1,
+                  timeRequired: 1,
+                  addressRequired: 1,
+                  orderGoodsRequired: 0,
+                  attachmentRequired: 1,
+                  mileageRequired: 1,
+                };
+              } else {
+                return {
+                  ...item,
+                  nodeRequired: 1,
+                  timeRequired: 1,
+                  addressRequired: 1,
+                  orderGoodsRequired: 1,
+                  attachmentRequired: 1,
+                  mileageRequired: 1,
+                };
+              }
+            });
+        } else {
+          new_orderNode = defaultOrderData.orderNode.map((item) => {
+            if (['4', '5'].includes(item.orderNodeCode)) {
+              return {
+                ...item,
+                nodeRequired: 1,
+                timeRequired: 1,
+                addressRequired: 1,
+                orderGoodsRequired: 1,
+                attachmentRequired: 1,
+                mileageRequired: 0,
+              };
+            } else {
+              return {
+                ...item,
+                nodeRequired: 0,
+                timeRequired: 0,
+                addressRequired: 0,
+                orderGoodsRequired: 0,
+                attachmentRequired: 0,
+                mileageRequired: 0,
+              };
+            }
+          });
+        }
+      } else {
+        new_orderNode = defaultOrderData.orderNode.map((item) => {
+          if (item.orderNodeName === '洗消点') {
+            return {
+              ...item,
+              nodeRequired: 1,
+            };
+          } else {
+            return {
+              ...item,
+            };
+          }
+        });
+      }
     }
-    setOrderDetail(obj);
+
+    setOrderDetail({
+      ...obj,
+      orderNode: new_orderNode,
+    });
   };
+  // const updateData = (value: any, key: any) => {
+  //   const obj = { ...orderDetail, [key]: value };
+  //   if (obj.orderInfo.orderType == '2') {
+  //     obj.orderNode.forEach((val: any) => {
+  //       if (val.orderNodeName === '洗消点') {
+  //         val.nodeRequired = 1;
+  //       }
+  //     });
+  //   }
+  //   setOrderDetail(obj);
+  // };
   // 获取所有装卸货厂
   const getAllFactory = () => {
     getAllLevelLoadingFactory().then((res: any) => {
@@ -488,9 +621,23 @@ export default function DispatchPage(props: object) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
       const params = handleParams(orderDetail);
-      // 一车多卸，一车多派的订单取消再调度时，需要去重车辆信息
-      params.orderVehicle = uniqBy(params.orderVehicle, 'carNo');
-      const result: any = await orderSchedule(params);
+      let result: any = null;
+
+      // 特殊订单的调度---相当于创建订单
+      if (preOrderFlag == 2) {
+        result = await createSpecialOrderSchedule({
+          ...params,
+          orderInfo: {
+            ...params.orderInfo,
+            preOrderFlag,
+          },
+        });
+      } else {
+        // 一车多卸，一车多派的订单取消再调度时，需要去重车辆信息
+        params.orderVehicle = uniqBy(params.orderVehicle, 'carNo');
+        result = await orderSchedule(params);
+      }
+
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -962,7 +1109,6 @@ export default function DispatchPage(props: object) {
       const { carrierFlag, carrierId } = orderInfo;
       if (carrierFlag && !carrierId) {
         return reject('请选择承运商');
-
       }
       // 生猪类运输订单以及天邦自营车辆需要判断起点和终点的时间、地点和里程是否勾选
       // 生猪转运运输订单洗消点必选
@@ -1242,7 +1388,8 @@ export default function DispatchPage(props: object) {
 
         {/* 按钮组 */}
         <Space size={20} className={styles.btnGroup}>
-          {orderDetail?.backOrder == 1 ? (
+          {/* 不能是特殊订单 */}
+          {orderDetail?.backOrder == 1 && preOrderFlag != 2 ? (
             <Button
               type="primary"
               onClick={() => {
@@ -1253,7 +1400,8 @@ export default function DispatchPage(props: object) {
             </Button>
           ) : null}
           {['1', '4'].includes(orderStatusObj.orderStatus) &&
-          !orderDetail?.orderInfo?.carrierFlag ? (
+          !orderDetail?.orderInfo?.carrierFlag &&
+          preOrderFlag != 2 ? (
             <Button
               type="primary"
               onClick={() => {
@@ -1266,7 +1414,8 @@ export default function DispatchPage(props: object) {
           ) : null}
           {orderStatusObj.orderStatus &&
           !['1', '4'].includes(orderStatusObj.orderStatus) &&
-          ['1', '2', '3'].includes(String(orderDetail?.orderInfo?.dispatchType)) ? (
+          ['1', '2', '3'].includes(String(orderDetail?.orderInfo?.dispatchType)) &&
+          preOrderFlag != 2 ? (
             <Button
               type="primary"
               loading={viewLoading}
@@ -1278,7 +1427,7 @@ export default function DispatchPage(props: object) {
               查看多车多派
             </Button>
           ) : null}
-          {orderStatusObj.orderStatus == '2' ? (
+          {orderStatusObj.orderStatus == '2' && preOrderFlag != 2 ? (
             <Button
               type="primary"
               onClick={() => {
@@ -1288,8 +1437,10 @@ export default function DispatchPage(props: object) {
               临时换车
             </Button>
           ) : null}
-          {['1', '4'].includes(orderStatusObj.orderStatus) &&
-          !orderDetail?.orderInfo?.carrierFlag ? (
+          {/* 判断状态且未指派承运商 或者特殊订单 */}
+          {(['1', '4'].includes(orderStatusObj.orderStatus) &&
+            !orderDetail?.orderInfo?.carrierFlag) ||
+          preOrderFlag == 2 ? (
             <Button
               type="primary"
               onClick={() => {
@@ -1301,7 +1452,8 @@ export default function DispatchPage(props: object) {
           ) : null}
           {((!orderStatusObj.orderStatus && orderDetail?.orderInfo?.mergeStatus != 1) ||
             orderStatusObj.orderStatus == 2) &&
-          orderDetail?.orderInfo?.dispatchType != 3 ? (
+          orderDetail?.orderInfo?.dispatchType != 3 &&
+          preOrderFlag != 2 ? (
             <Button
               type="primary"
               loading={editLoading}
@@ -1313,12 +1465,13 @@ export default function DispatchPage(props: object) {
             </Button>
           ) : null}
           {['1', '4'].includes(orderStatusObj.orderStatus) &&
-          orderDetail?.orderInfo?.carrierFlag ? (
+          orderDetail?.orderInfo?.carrierFlag &&
+          preOrderFlag != 2 ? (
             <Button type="primary" onClick={handleEditBaseInfo}>
               确认订单
             </Button>
           ) : null}
-          {['1', '2'].includes(orderStatusObj.orderStatus) ? (
+          {['1', '2'].includes(orderStatusObj.orderStatus) && preOrderFlag != 2 ? (
             <Button
               type="primary"
               onClick={() => {

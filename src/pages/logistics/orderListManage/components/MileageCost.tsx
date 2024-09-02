@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-02-01 14:07:32
+ * @LastEditTime: 2024-08-20 15:38:47
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -21,6 +21,7 @@ import {
   Space,
   Popover,
 } from 'antd';
+import _ from 'lodash';
 import { history } from 'umi';
 import styles from '../dispatchStyle.less';
 import { setGpsParams } from '@/utils/session';
@@ -485,6 +486,16 @@ export default function MileageCost(props: any) {
     setTrunkRoutePolicyVisible,
     handleConfirmTruck,
   };
+  // 显示初始化费用数据
+  const initFreightCom = (value: string) => {
+    return <span style={{ paddingLeft: 5 }}>{_.get(detailInfo, value, 0) || 0.0}</span>;
+  };
+  // 显示费用颜色
+  const showColor = (newData: string, initData: string) => {
+    const newValue = _.get(detailInfo, newData, 0);
+    const initValue = _.get(detailInfo, initData, 0);
+    return Number(newValue) !== Number(initValue) ? 'red' : '#000';
+  };
   return (
     <>
       {trunkRoutePolicyVisible ? <TrunkRoutePolicyModal {...trunkRoutePolicyModalProps} /> : ''}
@@ -553,7 +564,7 @@ export default function MileageCost(props: any) {
               // disabled={
               //   isDisabled
               // }
-              disabled
+              disabled={isDisabled}
               value={transportOrderInfo.lossQuantity}
               min={0}
               maxLength={50}
@@ -1113,7 +1124,14 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.roadToll');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.roadToll',
+                    'mileageAndFeeInfoInit.freightInfo.roadToll',
+                  ),
+                }}
               />
+              {initFreightCom('mileageAndFeeInfoInit.freightInfo.roadToll')}
             </Descriptions.Item>
             <Descriptions.Item label="垫付油费" className={styles.rowStyle}>
               <InputNumber
@@ -1126,7 +1144,14 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.fuelFee');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.fuelFee',
+                    'mileageAndFeeInfoInit.freightInfo.fuelFee',
+                  ),
+                }}
               />
+              {initFreightCom('mileageAndFeeInfoInit.freightInfo.fuelFee')}
             </Descriptions.Item>
             <Descriptions.Item
               label={
@@ -1149,7 +1174,14 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.heavyvehicleCrossingFee');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.heavyvehicleCrossingFee',
+                    'mileageAndFeeInfoInit.freightInfo.heavyvehicleCrossingFee',
+                  ),
+                }}
               />
+              {initFreightCom('mileageAndFeeInfoInit.freightInfo.heavyvehicleCrossingFee')}
             </Descriptions.Item>
             <Descriptions.Item label="" className={styles.rowStyle}>
               <></>
@@ -1165,7 +1197,14 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.washingConsumption');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.washingConsumption',
+                    'mileageAndFeeInfoInit.freightInfo.washingConsumption',
+                  ),
+                }}
               />
+              {initFreightCom('mileageAndFeeInfoInit.freightInfo.washingConsumption')}
             </Descriptions.Item>
             <Descriptions.Item label="维修费" className={styles.rowStyle}>
               <InputNumber
@@ -1178,7 +1217,14 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.maintenanceFee');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.maintenanceFee',
+                    'mileageAndFeeInfoInit.freightInfo.maintenanceFee',
+                  ),
+                }}
               />
+              {initFreightCom('mileageAndFeeInfoInit.freightInfo.maintenanceFee')}
             </Descriptions.Item>
             <Descriptions.Item label="餐补费" className={styles.rowStyle}>
               <InputNumber
@@ -1204,7 +1250,14 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.hotelFee');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.hotelFee',
+                    'mileageAndFeeInfoInit.freightInfo.hotelFee',
+                  ),
+                }}
               />
+              {initFreightCom('mileageAndFeeInfoInit.freightInfo.hotelFee')}
             </Descriptions.Item>
             <Descriptions.Item label="闲置（隔离）费" className={styles.rowStyle}>
               <InputNumber
@@ -1217,7 +1270,14 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.idleFee');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.idleFee',
+                    'mileageAndFeeInfoInit.freightInfo.idleFee',
+                  ),
+                }}
               />
+              {initFreightCom('mileageAndFeeInfoInit.freightInfo.idleFee')}
             </Descriptions.Item>
             <Descriptions.Item label="尿素费" className={styles.rowStyle}>
               <InputNumber
@@ -1230,7 +1290,14 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.ureaFee');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.ureaFee',
+                    'mileageAndFeeInfoInit.freightInfo.ureaFee',
+                  ),
+                }}
               />
+              {initFreightCom('mileageAndFeeInfoInit.freightInfo.ureaFee')}
             </Descriptions.Item>
             <Descriptions.Item label="罚款" className={styles.rowStyle}>
               <Tooltip title="罚款请输入负数【减号】，例如-20">
@@ -1244,7 +1311,14 @@ export default function MileageCost(props: any) {
                   onChange={(e) => {
                     inputOnChange(e, freightInfo, 'freightInfo.intransitlossFee');
                   }}
+                  style={{
+                    color: showColor(
+                      'mileageAndFeeInfo.freightInfo.intransitlossFee',
+                      'mileageAndFeeInfoInit.freightInfo.intransitlossFee',
+                    ),
+                  }}
                 />
+                {initFreightCom('mileageAndFeeInfoInit.freightInfo.intransitlossFee')}
               </Tooltip>
             </Descriptions.Item>
             <Descriptions.Item label="其他费用" className={styles.rowStyle}>
@@ -1258,7 +1332,14 @@ export default function MileageCost(props: any) {
                 onChange={(e) => {
                   inputOnChange(e, freightInfo, 'freightInfo.otherFee');
                 }}
+                style={{
+                  color: showColor(
+                    'mileageAndFeeInfo.freightInfo.otherFee',
+                    'mileageAndFeeInfoInit.freightInfo.otherFee',
+                  ),
+                }}
               />
+              {initFreightCom('mileageAndFeeInfoInit.freightInfo.otherFee')}
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input

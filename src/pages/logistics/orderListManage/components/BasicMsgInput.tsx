@@ -32,7 +32,7 @@ export default function BasicMsgInput(props: any) {
     orderStatusObj,
   } = props;
   const phoneReg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
-  const { belongRegionId = null, carrierFlag } = orderInfo;
+  const { belongRegionId = null, carrierFlag, orderType } = orderInfo;
   // const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [allCompany, setAllCompany] = useState([]);
   const [allRegions, setAllRegions] = useState([]); // 所有归属大区
@@ -194,7 +194,7 @@ export default function BasicMsgInput(props: any) {
                 status={!editable || orderInfo.unloadingPlace ? '' : 'error'}
               />
             </td>
-            <td>卸货点联系人</td>
+            <td>收货人姓名</td>
             <td>
               <Input
                 disabled={!editable}
@@ -211,7 +211,7 @@ export default function BasicMsgInput(props: any) {
             </td>
           </tr>
           <tr>
-            <td>卸货点联系方式</td>
+            <td>收货人联系方式</td>
             <td>
               <Input
                 disabled={!editable}

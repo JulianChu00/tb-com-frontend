@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-07-01 13:54:07
+ * @LastEditTime: 2024-08-20 15:05:08
  */
 import { useState, useEffect } from 'react';
 import {
@@ -20,6 +20,7 @@ import BasicMag from '../orderListManage/components/BasicMag';
 import MileageCost from '../orderListManage/components/MileageCost';
 import GoodsTable from '../orderListManage/components/GoodsTable';
 import GoodsTableChecked from '../orderListManage/components/GoodsTableChecked';
+import ReceiveGoodsTable from '../orderListManage/components/ReceiveGoodsTable';
 import OtherMsg from '../orderListManage/components/OtherMsg';
 import DispatchIndex from '../orderListManage/components/dispatch/Index';
 import CancelModel from './CancelModel';
@@ -47,6 +48,7 @@ import { getAllLevelLoadingFactory } from '@/services/Common';
 import TimeLine from '../orderListManage/components/TimeLine';
 import { hasRole } from '@/utils/utils';
 import { MAX_LENGTH } from '@/utils/common';
+import MileageCostFeed from '../orderListManage/components/MileageCostFeed';
 const { TextArea } = Input;
 const { confirm } = Modal;
 const getArraySum = (arr: any, filed: string) => {
@@ -133,12 +135,16 @@ export default function TransportOrderDetail(props: object) {
         message.error(result.msg);
         return;
       }
-      const { transportGoodsList, transportOrderInfo, mileageAndFeeInfo, orderInfo } = result.data;
+      const { transportGoodsList, transportOrderInfo, mileageAndFeeInfo, orderInfo, feedReweight } =
+        result.data;
       const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
 
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
       const lackQuantitySum = getArraySum(transportGoodsList, 'lackQuantity');
-      const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
+      // const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
+
+      // 复磅有数据 取feedReweight.deviationWeight赋值给transportOrderInfo.lossQuantity
+      const lossQuantitySum = feedReweight ? feedReweight.deviationWeight : 0;
       const gpsFullMileage = localStorage.getItem('journeyInfo.gpsFullMileage');
       const gpsLoadedVehicleMileage = localStorage.getItem('journeyInfo.gpsLoadedVehicleMileage');
       setOrderDetail({
@@ -161,10 +167,18 @@ export default function TransportOrderDetail(props: object) {
           lossQuantity: lossQuantitySum,
           lackQuantity: lackQuantitySum,
           deathQuantity: deathQuantitySum,
-          sapPerson:   transportOrderInfo.status == '5' ||
-          transportOrderInfo.operationStatus == '2'?(transportOrderInfo.sapPerson?transportOrderInfo.sapPerson:''): nickName, //默认责任人是当前登录人
-          sapPersonCode: transportOrderInfo.status == '5' ||
-          transportOrderInfo.operationStatus == '2'?(transportOrderInfo.sapPersonCode?transportOrderInfo.sapPersonCode:''): userName,
+          sapPerson:
+            transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+              ? transportOrderInfo.sapPerson
+                ? transportOrderInfo.sapPerson
+                : ''
+              : nickName, //默认责任人是当前登录人
+          sapPersonCode:
+            transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+              ? transportOrderInfo.sapPersonCode
+                ? transportOrderInfo.sapPersonCode
+                : ''
+              : userName,
         },
         mileageAndFeeInfo: {
           ...mileageAndFeeInfo,
@@ -557,9 +571,15 @@ export default function TransportOrderDetail(props: object) {
 
   const validateFn = async () => {
     try {
-      const result = await validateData();
+      const { transportOrderInfo } = orderDetail;
+
+      const { orderType } = transportOrderInfo;
+      const isFeedOrder = orderType == '1'; // 饲料订单
+      if (!isFeedOrder) {
+        await validateData();
+      }
+
       // 校验责任人是不是存在sap
-      const transportOrderInfo = orderDetail.transportOrderInfo;
       const sapPerson = transportOrderInfo.sapPerson;
       const isSapPerson = transportOrderInfo.isSapPerson; //是否选择过责任人
 
@@ -757,6 +777,18 @@ export default function TransportOrderDetail(props: object) {
       console.log(error);
     }
   };
+  // 展示确认信息按钮
+  const showConfirmBtn = () => {
+    if (orderDetail?.transportOrderInfo?.orderType == '1') {
+      return (
+        ['3', '4'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus == '3'
+      );
+    } else {
+      return (
+        ['3', '4'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2'
+      );
+    }
+  };
   const viewSettle = () => {
     setSettleLoading(true);
     querySettleByTransportOrderNo({ transportOrderNo })
@@ -858,9 +890,20 @@ export default function TransportOrderDetail(props: object) {
       <BasicMag {...basicProps} />
       {/* 货物信息 */}
       <GoodsTable {...goodsProps} />
-      <GoodsTableChecked {...goodsTableCheckedProps} />
+      {/* 饲料订单显示收货表格 */}
+      {orderDetail?.transportOrderInfo?.orderType == '1' ? (
+        <ReceiveGoodsTable {...goodsTableCheckedProps} />
+      ) : (
+        <GoodsTableChecked {...goodsTableCheckedProps} />
+      )}
+
       {/* 里程&费用信息 */}
-      {JSON.stringify(orderDetail) !== '{}' ? <MileageCost {...orderDetailProps} /> : ''}
+      {/* {orderDetail?.transportOrderInfo?.orderType == '1' ? (
+        <MileageCostFeed {...orderDetailProps} />
+      ) : (
+        <MileageCost {...orderDetailProps} />
+      )} */}
+      <MileageCost {...orderDetailProps} />
 
       {/* 其他信息 */}
       <OtherMsg {...orderDetailProps} />
@@ -900,16 +943,15 @@ export default function TransportOrderDetail(props: object) {
         ) : (
           <></>
         )}
-        {['3', '4'].includes(orderStatusObj.orderStatus) &&
-        orderStatusObj.operationStatus != '2' ? (
+        {/*饲料单子orderDetail.transportOrderInfo.orderType==1&& operationStatus==3  */}
+        {showConfirmBtn() ? (
           <Button type="primary" disabled={hasRole('zcnq')} onClick={confirmMsg}>
             确认信息
           </Button>
         ) : (
           <></>
         )}
-        {['3', '4'].includes(orderStatusObj.orderStatus) &&
-        orderStatusObj.operationStatus != '2' ? (
+        {showConfirmBtn() ? (
           <Button type="primary" disabled={hasRole('zcnq')} onClick={save}>
             保存信息
           </Button>

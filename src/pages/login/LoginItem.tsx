@@ -2,7 +2,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2024-08-15 11:11:14
+ * @LastEditTime: 2024-08-29 16:22:00
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
@@ -18,7 +18,7 @@ import * as dd from 'dingtalk-jsapi';
 import { getUserIdByCode } from '@/services/User';
 
 const Login = (props: any) => {
-  const { username } = history.location.query;
+  const { username, orderNo } = history.location.query;
   const { initialState, setInitialState } = useModel('@@initialState');
   const [loading, setLoading] = useState(false);
   const [beginClientX, setBeginClientX] = useState(0);
@@ -36,9 +36,9 @@ const Login = (props: any) => {
   const dingLogin = () => {
     // 非钉钉环境打开
     if (dd.env.platform === 'notInDingTalk') {
-      const { authCode } = history.location.query;
+      const { authCode, orderNo } = history.location.query;
       if (authCode) {
-        getDingTalkUserFn(authCode);
+        getDingTalkUserFn(authCode, orderNo);
       }
       return;
     }
@@ -49,10 +49,12 @@ const Login = (props: any) => {
         corpId: CORPID,
         onSuccess: function (result) {
           if (dd.env.platform === 'android' || dd.env.platform === 'ios') {
+            // 手机点开消息跳转运输单详情页
+            getDingTalkUserFn(result.code, orderNo);
             return;
           }
           dd.biz.util.openLink({
-            url: `${REDIRECT_URI}?authCode=${result.code}`, //要打开链接的地址
+            url: `${REDIRECT_URI}?authCode=${result.code}&orderNo=${orderNo}`, //要打开链接的地址
             onSuccess: function (res) {
               dd.biz.navigation.close();
             },
@@ -60,12 +62,13 @@ const Login = (props: any) => {
           });
         },
         onFail: function (err) {
+          alert(JSON.stringify(err));
           message.info(err);
         },
       });
     });
   };
-  const getDingTalkUserFn = (code: string) => {
+  const getDingTalkUserFn = (code: string, orderNo: string | undefined) => {
     getUserIdByCode({ code }).then((res: any) => {
       if (res.code !== 200) {
         message.error(res.msg || '登录失败');
@@ -74,7 +77,11 @@ const Login = (props: any) => {
         return;
       }
       setLoading(false);
-      history.push('/index');
+      if (orderNo) {
+        history.push(`/logistics/order/dispatch?from=orderList&orderNo=${orderNo}`);
+      } else {
+        history.push('/index');
+      }
       setToken(res.token);
       message.success('登录成功');
       sessionStorage.setItem('isLogin', 'isLogin');

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 08:42:03
- * @LastEditTime: 2024-06-28 09:42:20
+ * @LastEditTime: 2024-08-29 13:54:45
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -71,6 +71,10 @@ export const editOrder = async (data: any) => {
 // 订单&调度-调度安排
 export const orderSchedule = async (data: any) => {
   return await apiPost(`/logistics/order/orderSchedule`, data);
+};
+// 订单&调度-特殊订单调度
+export const createSpecialOrderSchedule = async (data: any) => {
+  return await apiPost(`/logistics/order/createOrderSchedule`, data);
 };
 // 订单&调度-取消订单
 export const cancelOrder = async (data: any) => {
@@ -407,4 +411,8 @@ export const editBaseInfo = async (data: any) => {
 // 通过名称或者工号查询sap责任人对应编码信息
 export const getSapResponsiblePerson = async (data: any) => {
   return await apiGet(`/logistics/carrier/getSapResponsiblePerson`, data);
+};
+// 通过卸货场查对应的收货人、 手机号
+export const getFarmerContactPerson = async (data: any) => {
+  return await apiGet(`/logistics/breedingUnit/getFarmerContactPerson`, data);
 };

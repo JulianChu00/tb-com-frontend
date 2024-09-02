@@ -112,6 +112,7 @@ export default function PigTransport(props: any) {
             onChange={handleChangeDate}
             format={'YYYY-MM'}
             picker="month"
+            popupClassName={styles.datePickerPopup}
             getPopupContainer={() => document.getElementById('rangePicker')} //不然全屏模式下打不开
           />
           <Button

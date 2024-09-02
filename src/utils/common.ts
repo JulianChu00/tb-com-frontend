@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-07-08 13:24:44
+ * @LastEditTime: 2024-08-28 18:46:18
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -13,16 +13,25 @@ import { iframeSrcObj } from '@/utils/iframeUrl';
 export const APPID = 'dingfhvorjzyfb2rdpna';
 
 const redirectUrlMap = {
-  dev: 'http://test.tw.tianbang.com/#/login',
-  test: 'http://uat.tw.tianbang.com/#/login',
+  test: 'http://tbwlmanagetest.tianbang.com/#/login',
+  dev: 'http://tbwlmanagedev.tianbang.com/#/login',
   prod: 'https://tbwlmanage.tianbang.com/#/login',
 };
-
+// 车辆附件预览接口
+const fileUrlMap = {
+  localhost: 'http://10.35.2.86:5566',
+  dev: 'http://10.35.2.85:5566',
+  test: 'http://10.35.2.86:5566',
+  prod: 'https://vmp.tianbang.com',
+  sgProd: 'https://vmp.scigene.cn',
+};
 const corpMap = {
   dev: 'ding30003c04a231ba73ffe93478753d9884', //天邦Java测试公司
   test: 'ding30003c04a231ba73ffe93478753d9884', //天邦Java测试公司
   prod: 'ding3e586e63f936448b', //天邦股份
 };
+export const vmpFileUrl = fileUrlMap[dingEnv]; //车辆
+
 // 预警中心-食品设备统计-环宇易流页面
 export const deviceSumUrl = 'http://www.hye6.com?name=tbgf&pass=tbgf168';
 // 钉钉应用打开浏览器跳转地址
@@ -98,7 +107,8 @@ export const logisticsOrderStatusList = {
 export const infoType = {
   0: '信息待上传',
   1: '信息已上传',
-  2: '信息已确认',
+  2: '调度已复核',
+  3: '承运商已初审',
 };
 // 文件类型
 export const fileTypeList = {
