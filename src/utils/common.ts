@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-08-28 18:46:18
+ * @LastEditTime: 2024-09-02 15:39:54
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -33,7 +33,7 @@ const corpMap = {
 export const vmpFileUrl = fileUrlMap[dingEnv]; //车辆
 
 // 预警中心-食品设备统计-环宇易流页面
-export const deviceSumUrl = 'http://www.hye6.com?name=tbgf&pass=tbgf168';
+export const deviceSumUrl = 'http://www.hye6.com?name=tbgf&pass=a4c87f5d242550efa9547cf1c1c2453b';
 // 钉钉应用打开浏览器跳转地址
 export const REDIRECT_URI = redirectUrlMap[dingEnv];
 // 钉钉应用组织id
