@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-07-01 13:50:11
+ * @LastEditTime: 2024-09-04 15:50:55
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -78,11 +78,17 @@ export default function Index() {
 
   const columns = [
     {
+      title: '账期',
+      ellipsis: true,
+      dataIndex: 'settleMonth',
+      width: 100,
+      fixed: 'left',
+    },
+    {
       title: '成本中心/编码',
       dataIndex: 'costCenter',
       key: 'costCenter',
       width: 120,
-      fixed: 'left',
       formItemProps: { label: '成本中心' },
       renderText: (text: any, record: any) => {
         return (
@@ -283,6 +289,22 @@ export default function Index() {
         }
         return '';
       },
+    },
+    {
+      title: '当前节点',
+      dataIndex: 'oaNodeName',
+      key: 'oaNodeName',
+      width: 100,
+      align: 'center',
+      search: false,
+    },
+    {
+      title: '当前操作者',
+      dataIndex: 'oaNodeOperator',
+      key: 'oaNodeOperator',
+      width: 100,
+      align: 'center',
+      search: false,
     },
     {
       title: '操作',

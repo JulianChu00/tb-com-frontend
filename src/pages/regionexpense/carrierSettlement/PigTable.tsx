@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-06-28 15:59:52
+ * @LastEditTime: 2024-09-06 10:48:04
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -74,6 +74,7 @@ import { SettleQuery } from '@/components/SettleQuery';
 import type { DataType } from '@/type';
 import type { TransferItem } from 'antd/lib/transfer';
 import { getAllLevelLoadingFactory } from '@/services/Common';
+import CustomIcon from '@/utils/CustomIcon';
 
 const align = 'center';
 
@@ -479,10 +480,11 @@ function PigTable(props: any, ref: any) {
   };
   useEffect(() => {
     if (from) {
-      settleQueryForm?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo,
+      settleQueryForm?.setFieldsValue({
+        stateDesc: stateCodeList?.split(','),
+        settleNo,
         settleTime: settleNo ? [] : [moment().startOf('month'), moment()],
-
-       });
+      });
 
       // formRef?.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
       replaceRouteUrl();
@@ -2107,7 +2109,7 @@ function PigTable(props: any, ref: any) {
       ],
     },
     {
-      title: '合计(元)',
+      title: '预结算金额',
       dataIndex: 'total',
       key: 'total',
       width: 100,
@@ -2128,6 +2130,28 @@ function PigTable(props: any, ref: any) {
               {text}
             </span>
           </Tooltip>
+        );
+      },
+    },
+    {
+      title: '结算金额',
+      dataIndex: 'specialAmount',
+      key: 'specialAmount',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'specialAmount'),
+      render: (text: number, record: DataType) => {
+        const specialAmount = record.specialAmount ? Number(record.specialAmount) : 0;
+        const total = record.total ? Number(record.total) : 0;
+        return (
+          <span style={{ color: specialAmount > total ? '#FF0000' : '#FF0000' }}>
+            {text}
+            <CustomIcon
+              type={specialAmount == 0 ? '' : specialAmount > 0 ? 'icon-up' : 'icon-Down'}
+              style={{ transform: specialAmount > 0 ? 'rotate(180deg)' : 'rotate(0deg)' }}
+            />
+          </span>
         );
       },
     },
@@ -2664,7 +2688,7 @@ function PigTable(props: any, ref: any) {
     setUnloadingFarm,
     setLoadingFarm,
     refreshData,
-    settleNo
+    settleNo,
   };
   return (
     <GridContent>

@@ -3,11 +3,11 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-06-28 15:57:16
+ * @LastEditTime: 2024-09-06 11:10:22
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Form, InputRef } from 'antd';
+import { Button, Form, InputRef } from 'antd';
 import {
   Popconfirm,
   Modal,
@@ -38,12 +38,7 @@ import {
   replaceRouteUrl,
 } from '@/utils/utils';
 
-import {
-  useCallbackState,
-  exportData,
-  getCurrentDate,
-  getResidueHeightByDOMRect,
-} from '@/utils/utils';
+import { useCallbackState, exportData } from '@/utils/utils';
 import {
   customerFeedList,
   customerFeedCompositeSubmit,
@@ -67,17 +62,22 @@ import {
 } from '../util';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
-import ManualCalculationModal from '../components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
-import { customerFeedDisplayColumns, DATE_RANGE, SETTLE_EXPORT_CARRIER_FEED } from '@/utils/common';
+import {
+  customerFeedDisplayColumns,
+  DATE_RANGE,
+  IMAGE_PATH,
+  SETTLE_EXPORT_CARRIER_FEED,
+} from '@/utils/common';
 import { LoadingG } from '@/components/Loading';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
-import { differenceBy, differenceWith, filter } from 'lodash';
+import { differenceBy, differenceWith, filter, set } from 'lodash';
 import type { DataType } from '@/type';
 import { SettleQuery } from '@/components/SettleQuery';
 import type { TransferItem } from 'antd/lib/transfer';
-
+import SpecialCalculationModal from '../components/SpecialCalculationModal';
+import ApplyFileModal from '../components/ApplyFileModal';
 const align = 'center';
 
 // 格式化字典接口数据成valueEnum格式（对象格式）
@@ -151,6 +151,9 @@ function FeedTable(props: any, ref: any) {
   const [open, setOpen] = useState(false);
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
   const [loadingFarm, setLoadingFarm] = useState<any>([]);
+  const [previewFileVisible, setPreviewFileVisible] = useState(false);
+  const [applyData, setApplyData] = useState({});
+  const [btnLoading, setBtnLoading] = useState(false);
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -813,14 +816,14 @@ function FeedTable(props: any, ref: any) {
   // 手动修改保存
   const handleManuallyModify = async (values: any) => {
     const { tonnageFreight, total, rentalFee } = values;
+    setBtnLoading(true);
+
     try {
       await customerFeedSapSave({
         settleModifyInfoList: [{ ...selectRowItem, rentalFee }] as any,
       });
       const params = {
-        rentalFee,
-        tonnageFreight,
-        total,
+        ...values,
         id: selectRowItem.id,
       };
       customerFeedManuallyModify({ ...params }).then((res: any) => {
@@ -829,8 +832,10 @@ function FeedTable(props: any, ref: any) {
           refreshData();
           setSelectRowItem({});
           setManualCalculationVisible(false);
+          setBtnLoading(false);
         } else {
           message.error(res.msg || '保存失败');
+          setBtnLoading(false);
         }
       });
     } catch (error) {
@@ -1086,6 +1091,15 @@ function FeedTable(props: any, ref: any) {
       setOptions([]);
     }
   };
+
+  // 预览审核依据
+  const handlePreviewFile = (fileIds: any, reason: string) => {
+    setPreviewFileVisible(true);
+    setApplyData({
+      fileIds,
+      reason,
+    });
+  };
   const columns = [
     {
       title: '账期',
@@ -1313,7 +1327,6 @@ function FeedTable(props: any, ref: any) {
       hideInTable: hideColumns(displayColumns, 'freightAttributionIdList'),
       sorter: (a: any, b: any) => compareFunc(a.freightAttributionName, b.freightAttributionName),
       render: (text: string, record: any) => {
-        console.log(record, 'record');
         // 综合部和财务部能修改
         const isZHBChange = isZHBCheck && record.id === editRowkey; //综合部
         const isCWBChange = isCWBCheck && record.id === editRowkey; //综合部
@@ -1737,7 +1750,7 @@ function FeedTable(props: any, ref: any) {
       ],
     },
     {
-      title: '合计(元)',
+      title: '预结算金额',
       dataIndex: 'total',
       key: 'total',
       width: 100,
@@ -1759,6 +1772,58 @@ function FeedTable(props: any, ref: any) {
             </span>
           </Tooltip>
         );
+      },
+    },
+    {
+      title: '结算金额',
+      dataIndex: 'specialAmount',
+      key: 'specialAmount',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'specialAmount'),
+      render: (text: number, record: DataType) => {
+        const specialAmount = record.specialAmount ? Number(record.specialAmount) : 0;
+        const total = record.total ? Number(record.total) : 0;
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ color: specialAmount > total ? '#FF0000' : '#32B515' }}>{text}</span>
+            {specialAmount == total ? (
+              ''
+            ) : specialAmount > total ? (
+              <img src={`${IMAGE_PATH}/arrow-up.PNG`} style={{ width: 12 }} />
+            ) : (
+              <img src={`${IMAGE_PATH}/arrow-down.png`} style={{ width: 12 }} />
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      title: '审核依据',
+      dataIndex: 'applyFiles',
+      key: 'applyFiles',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'applyFiles'),
+      render: (text: number, record: DataType) => {
+        const applyFiles = record.applyFiles;
+        const applyReason = record.applyReason;
+        if (applyFiles) {
+          return (
+            <Button
+              type="link"
+              block
+              onClick={() => {
+                handlePreviewFile(applyFiles, applyReason);
+              }}
+            >
+              查看依据
+            </Button>
+          );
+        }
+        return '-';
       },
     },
     {
@@ -2143,7 +2208,7 @@ function FeedTable(props: any, ref: any) {
                     handlesetManualCalculation(record);
                   }}
                 >
-                  人工计算
+                  特殊结算
                 </div>
               ) : (
                 ''
@@ -2276,8 +2341,21 @@ function FeedTable(props: any, ref: any) {
     setManualCalculationVisible,
     setSelectRowItem,
     handleManuallyModify,
-    formLabel: '吨位运费',
-    formName: 'tonnageFreight',
+    btnLoading,
+    freightList: [
+      {
+        label: '重车过桥过路费',
+        value: 'heavyVehicleToll',
+      },
+      {
+        label: '吨位运费',
+        value: 'tonnageFreight',
+      },
+      {
+        label: '罚款',
+        value: 'lossPenalty',
+      },
+    ],
   };
   const settleQueryProps = {
     type: 'feedCustomer',
@@ -2298,6 +2376,11 @@ function FeedTable(props: any, ref: any) {
     setLoadingFarm,
     refreshData,
     settleNo,
+  };
+  const applyFileProps = {
+    previewFileVisible,
+    applyData,
+    setPreviewFileVisible,
   };
   return (
     <GridContent>
@@ -2321,9 +2404,10 @@ function FeedTable(props: any, ref: any) {
         }}
       />
       <LoadingG show={resetLoading} tip="重算中，请稍后" />
+      {previewFileVisible ? <ApplyFileModal {...applyFileProps} /> : ''}
       {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
-      {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
+      {manualCalculationVisible ? <SpecialCalculationModal {...manualCalculationProps} /> : ''}
       {/* 选择成本中心 */}
       <Modal
         title="选择成本中心"

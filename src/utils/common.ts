@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-09-02 15:39:54
+ * @LastEditTime: 2024-09-06 10:45:11
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -845,9 +845,15 @@ export const carrierPigDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
   },
   {
     key: 'remark',
@@ -1048,9 +1054,21 @@ export const carrierFeedDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
+  },
+  {
+    key: 'applyFiles',
+    title: '审核依据',
+    description: '',
+    exportTitle: '审核依据',
   },
   {
     key: 'remark',
@@ -1268,9 +1286,15 @@ export const customerPigDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
   },
   {
     key: 'remark',
@@ -1439,9 +1463,21 @@ export const customerFeedDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
+  },
+  {
+    key: 'applyFiles',
+    title: '审核依据',
+    description: '',
+    exportTitle: '审核依据',
   },
   {
     key: 'remark',
@@ -1664,9 +1700,15 @@ export const regionCarrierPigDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
   },
   {
     key: 'remark',
@@ -1853,9 +1895,21 @@ export const regionCarrierFeedDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
+  },
+  {
+    key: 'applyFiles',
+    title: '审核依据',
+    description: '',
+    exportTitle: '审核依据',
   },
   {
     key: 'remark',
@@ -2066,9 +2120,15 @@ export const regionCenterPigDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
   },
   {
     key: 'remark',
@@ -2983,7 +3043,8 @@ export const SETTLE_EXPORT_PIG_COMMON = [
   '租赁费（包月）',
   '其他费用',
   '里程运费',
-  '合计运费',
+  '预结算金额',
+  '结算金额',
   '备注',
 ];
 /** 客户-饲料 */
@@ -3056,7 +3117,9 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
   '罚款',
   '租赁费（包月）',
   '吨位运费',
-  '合计运费',
+  '预结算金额',
+  '结算金额',
+  '审核依据',
   '备注',
   '装货点（猪场/饲料厂名字）',
   '卸货点（猪场名字）',

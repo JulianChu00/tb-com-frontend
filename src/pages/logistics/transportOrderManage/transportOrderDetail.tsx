@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-08-20 15:05:08
+ * @LastEditTime: 2024-09-06 10:22:48
  */
 import { useState, useEffect } from 'react';
 import {
@@ -898,12 +898,12 @@ export default function TransportOrderDetail(props: object) {
       )}
 
       {/* 里程&费用信息 */}
-      {/* {orderDetail?.transportOrderInfo?.orderType == '1' ? (
+      {orderDetail?.transportOrderInfo?.orderType == '1' ? (
         <MileageCostFeed {...orderDetailProps} />
       ) : (
         <MileageCost {...orderDetailProps} />
-      )} */}
-      <MileageCost {...orderDetailProps} />
+      )}
+      {/* <MileageCost {...orderDetailProps} /> */}
 
       {/* 其他信息 */}
       <OtherMsg {...orderDetailProps} />

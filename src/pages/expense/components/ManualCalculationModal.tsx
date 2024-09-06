@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-23 13:27:30
- * @LastEditTime: 2022-11-23 18:17:36
+ * @LastEditTime: 2024-09-06 10:56:58
  */
 
 import React from 'react';
@@ -35,7 +35,10 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
     setSelectRowItem({});
   };
   const handleFinish = (values: any) => {
-    handleManuallyModify(values);
+    handleManuallyModify({
+      ...values,
+      total: selectRowItem.total,
+    });
   };
 
   return (
@@ -105,7 +108,11 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
         >
           <InputNumber style={{ width: '100%' }} precision={2} addonAfter="元" />
         </Form.Item>
-        <Form.Item label="合计" name="total" rules={[{ required: true, message: '请输入' }]}>
+        <Form.Item
+          label="合计"
+          name="specialAmount"
+          rules={[{ required: true, message: '请输入' }]}
+        >
           <InputNumber style={{ width: '100%' }} precision={2} addonAfter="元" />
         </Form.Item>
         <Form.Item style={{ color: 'red' }}>
