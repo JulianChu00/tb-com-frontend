@@ -13,7 +13,7 @@ import {
   Space,
   Tag,
 } from 'antd';
-import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import {
   deleteRowById,
   deleteRowByIdApply,
@@ -67,6 +67,7 @@ const editColumnsData = [
     value: 'calcDesc',
   },
 ];
+const { confirm } = Modal;
 const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
@@ -788,6 +789,29 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     setUpdateVisible(true);
     setSubmitData(params);
   };
+  // 点击新增出现提示弹窗
+  const showNoticeModal = () => {
+    confirm({
+      title: '操作提示',
+      icon: <ExclamationCircleOutlined />,
+      content: (
+        <div>
+          <div>当前业务操作已关闭，请移至OA系统申请新增计费规则！</div>
+          <div style={{ color: 'red' }}>
+            *申请审批通过后，系统会自动处理对应计费项，务必使用规定模式进行
+            操作，否则会导致同步失败。批量修改可导入！
+          </div>
+          <div style={{ color: '#007AFF', textDecoration: 'underline' }}>下载饲料计费规则模板</div>
+        </div>
+      ),
+      onOk() {
+        console.log('OK');
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
+  };
   const addRow = () => {
     const newLine = {
       id: Date.now() + 'add',
@@ -875,7 +899,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           </Form.Item>
         </Form>
         <Space style={{ marginBottom: 10 }}>
-          <Button type="primary" onClick={addRow}>
+          <Button type="primary" onClick={showNoticeModal}>
             新增一行
           </Button>
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>

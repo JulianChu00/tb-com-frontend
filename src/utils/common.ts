@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-09-06 10:45:11
+ * @LastEditTime: 2024-09-06 16:11:21
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -450,18 +450,18 @@ export const defaultOrderData = {
 };
 /**消息列表提醒文案 */
 export const mapList = {
-  sys_order_unschedule: {
-    message: '您有新的订单未调度，请及时进行调度处理！',
-    handleText: '去处理',
-    pathname: '/logistics/order/list',
-    query: { from: 'message' },
-  },
-  sys_torder_timeout_unreceive: {
-    message: '您有已派遣的运输单需要司机接单，当前司机已超过2小时未接单，请及时联系司机接单!',
-    handleText: '去处理',
-    pathname: '/logistics/transportOrder/list',
-    query: { status: 1, from: 'message' },
-  },
+  // sys_order_unschedule: {
+  //   message: '您有新的订单未调度，请及时进行调度处理！',
+  //   handleText: '去处理',
+  //   pathname: '/logistics/order/list',
+  //   query: { from: 'message' },
+  // },
+  // sys_torder_timeout_unreceive: {
+  //   message: '您有已派遣的运输单需要司机接单，当前司机已超过2小时未接单，请及时联系司机接单!',
+  //   handleText: '去处理',
+  //   pathname: '/logistics/transportOrder/list',
+  //   query: { status: 1, from: 'message' },
+  // },
   sys_torder_timeout_unstart: {
     message: '您有已派遣的运输单需要司机发车，当前司机已超过2小时未发车，请及时联系司机发车!',
     handleText: '去处理',
@@ -498,12 +498,12 @@ export const mapList = {
     },
     query: { stateCodeList: '3', activeKey: '0', from: 'message' },
   },
-  sys_porder_change: {
-    message: '您有饲料预订单发生变化，请及时查看进行处理！',
-    handleText: '去处理',
-    pathname: '/logistics/order/dispatch',
-    query: { from: 'orderList' },
-  },
+  // sys_porder_change: {
+  //   message: '您有饲料预订单发生变化，请及时查看进行处理！',
+  //   handleText: '去处理',
+  //   pathname: '/logistics/order/dispatch',
+  //   query: { from: 'orderList' },
+  // },
   sys_porder_cancel: {
     message: '您有饲料预定单临时取消，请及时查看进行处理！',
     handleText: '去处理',
@@ -530,6 +530,11 @@ export const mapList = {
     message: '您所属大区有新的计费规则的修改申请，请点击查看详情！',
     handleText: '去查看',
     pathname: '/basic/audit',
+  },
+  sys_settle_rule_item: {
+    message: '',
+    handleText: '去查看',
+    showModal: true,
   },
 };
 /**关联菜单 */
