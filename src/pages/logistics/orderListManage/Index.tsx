@@ -2149,7 +2149,6 @@ export default function OrderListManage(props: any) {
           <Button
             key="specil"
             style={{ background: '#87d068', color: '#fff' }}
-            disabled={hasRole('zcnq')}
             onClick={toSpecialOrder}
           >
             特殊订单
