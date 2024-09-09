@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-09-02 15:39:54
+ * @LastEditTime: 2024-09-06 16:11:21
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -450,18 +450,18 @@ export const defaultOrderData = {
 };
 /**消息列表提醒文案 */
 export const mapList = {
-  sys_order_unschedule: {
-    message: '您有新的订单未调度，请及时进行调度处理！',
-    handleText: '去处理',
-    pathname: '/logistics/order/list',
-    query: { from: 'message' },
-  },
-  sys_torder_timeout_unreceive: {
-    message: '您有已派遣的运输单需要司机接单，当前司机已超过2小时未接单，请及时联系司机接单!',
-    handleText: '去处理',
-    pathname: '/logistics/transportOrder/list',
-    query: { status: 1, from: 'message' },
-  },
+  // sys_order_unschedule: {
+  //   message: '您有新的订单未调度，请及时进行调度处理！',
+  //   handleText: '去处理',
+  //   pathname: '/logistics/order/list',
+  //   query: { from: 'message' },
+  // },
+  // sys_torder_timeout_unreceive: {
+  //   message: '您有已派遣的运输单需要司机接单，当前司机已超过2小时未接单，请及时联系司机接单!',
+  //   handleText: '去处理',
+  //   pathname: '/logistics/transportOrder/list',
+  //   query: { status: 1, from: 'message' },
+  // },
   sys_torder_timeout_unstart: {
     message: '您有已派遣的运输单需要司机发车，当前司机已超过2小时未发车，请及时联系司机发车!',
     handleText: '去处理',
@@ -498,12 +498,12 @@ export const mapList = {
     },
     query: { stateCodeList: '3', activeKey: '0', from: 'message' },
   },
-  sys_porder_change: {
-    message: '您有饲料预订单发生变化，请及时查看进行处理！',
-    handleText: '去处理',
-    pathname: '/logistics/order/dispatch',
-    query: { from: 'orderList' },
-  },
+  // sys_porder_change: {
+  //   message: '您有饲料预订单发生变化，请及时查看进行处理！',
+  //   handleText: '去处理',
+  //   pathname: '/logistics/order/dispatch',
+  //   query: { from: 'orderList' },
+  // },
   sys_porder_cancel: {
     message: '您有饲料预定单临时取消，请及时查看进行处理！',
     handleText: '去处理',
@@ -530,6 +530,11 @@ export const mapList = {
     message: '您所属大区有新的计费规则的修改申请，请点击查看详情！',
     handleText: '去查看',
     pathname: '/basic/audit',
+  },
+  sys_settle_rule_item: {
+    message: '',
+    handleText: '去查看',
+    showModal: true,
   },
 };
 /**关联菜单 */
@@ -845,9 +850,15 @@ export const carrierPigDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
   },
   {
     key: 'remark',
@@ -1048,9 +1059,21 @@ export const carrierFeedDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
+  },
+  {
+    key: 'applyFiles',
+    title: '审核依据',
+    description: '',
+    exportTitle: '审核依据',
   },
   {
     key: 'remark',
@@ -1268,9 +1291,15 @@ export const customerPigDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
   },
   {
     key: 'remark',
@@ -1439,9 +1468,21 @@ export const customerFeedDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
+  },
+  {
+    key: 'applyFiles',
+    title: '审核依据',
+    description: '',
+    exportTitle: '审核依据',
   },
   {
     key: 'remark',
@@ -1664,9 +1705,15 @@ export const regionCarrierPigDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
   },
   {
     key: 'remark',
@@ -1853,9 +1900,21 @@ export const regionCarrierFeedDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
+  },
+  {
+    key: 'applyFiles',
+    title: '审核依据',
+    description: '',
+    exportTitle: '审核依据',
   },
   {
     key: 'remark',
@@ -2066,9 +2125,15 @@ export const regionCenterPigDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
   },
   {
     key: 'remark',
@@ -2983,7 +3048,8 @@ export const SETTLE_EXPORT_PIG_COMMON = [
   '租赁费（包月）',
   '其他费用',
   '里程运费',
-  '合计运费',
+  '预结算金额',
+  '结算金额',
   '备注',
 ];
 /** 客户-饲料 */
@@ -3056,7 +3122,9 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
   '罚款',
   '租赁费（包月）',
   '吨位运费',
-  '合计运费',
+  '预结算金额',
+  '结算金额',
+  '审核依据',
   '备注',
   '装货点（猪场/饲料厂名字）',
   '卸货点（猪场名字）',

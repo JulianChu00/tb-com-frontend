@@ -2,11 +2,11 @@ import { updateMsgStatus } from '@/services/System';
 import { mapList } from '@/utils/common';
 import { openNewRoute } from '@/utils/utils';
 import { RightOutlined } from '@ant-design/icons';
-import { Avatar, Button, Divider, Empty, List, notification, Skeleton, Space } from 'antd';
+import { Modal, Button, Divider, Empty, List, notification, Skeleton, Space } from 'antd';
 import { merge } from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { history } from 'umi';
-
+const { warning } = Modal;
 interface DataType {
   gender: string;
   name: {
@@ -39,6 +39,35 @@ const App: React.FC = (props: any) => {
   const [list, setList] = useState([]);
 
   const toOrderDetail = (item: any) => {
+    // sys_settle_rule_item消息 出现弹窗
+    if (item.showModal) {
+      const dataMsg = JSON.parse(item.noticeData).dataMsg;
+      const msgList = dataMsg.split('\n');
+
+      warning({
+        title: '规则修改详情',
+        width: 800,
+        content: (
+          <>
+            {msgList.map((msg, index) => {
+              return (
+                <div>
+                  {index + 1}、{msg}
+                </div>
+              );
+            })}
+          </>
+        ),
+        zIndex: 1040,
+        onOk() {
+          console.log('OK');
+        },
+        onCancel() {
+          console.log('Cancel');
+        },
+      });
+      return;
+    }
     const { noticeCode, noticeInfoId, noticeData } = item;
 
     updateMsgStatus(noticeInfoId).then((res: any) => {
@@ -80,7 +109,7 @@ const App: React.FC = (props: any) => {
       setList(data);
     }
   }, [data]);
-
+  console.log(list, 'list');
   return (
     <>
       {list?.length ? (
@@ -101,7 +130,7 @@ const App: React.FC = (props: any) => {
                 </Space>,
               ]}
             >
-              <List.Item.Meta title={item.message} />
+              <List.Item.Meta title={item.showModal ? item.remark : item.message} />
             </List.Item>
           )}
         />

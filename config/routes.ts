@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:17
- * @LastEditTime: 2024-07-01 09:23:40
+ * @LastEditTime: 2024-09-09 11:15:58
  */
 export default [
   {
@@ -515,6 +515,11 @@ export default [
         path: '/systemManage/operationLog',
         name: '操作日志',
         component: './system/operationLog/Index',
+      },
+      {
+        path: '/systemManage/signerManage',
+        name: '签收人管理',
+        component: './system/signerManage/Index',
       },
     ],
   },

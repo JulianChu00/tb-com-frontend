@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-08-14 16:02:26
+ * @LastEditTime: 2024-09-06 10:29:18
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -586,88 +586,54 @@ export default function MileageCost(props: any) {
           <Descriptions title="里程信息" bordered column={1}>
             <Descriptions.Item label="结算运距" className={styles.rowStyle}>
               <InputNumber
-                disabled={isDisabled}
+                disabled={true}
                 min={0}
                 maxLength={50}
-                // className={`${
-                //   isDisabled ||
-                //   (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
-                //     ? ''
-                //     : styles.error
-                // }`}
                 precision={2}
                 width="100%"
-                value={journeyInfo.settlementMileage}
-                onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
-                }}
+                value={journeyInfo.referMileage}
               />
-              {/* <div
-                style={{
-                  fontSize: 10,
-                  color: '#ff4d4f',
-                  display:
-                    isDisabled ||
-                    (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
-                      ? 'none'
-                      : 'block',
-                }}
-              >
-                必填且大于零
-              </div> */}
             </Descriptions.Item>
             <Descriptions.Item label="吨公里运价(元/吨*公里)" className={styles.rowStyle}>
               <InputNumber
                 min={0}
                 maxLength={50}
                 precision={2}
-                disabled={isDisabled}
+                disabled={true}
                 width="100%"
-                // className={`${
-                //   isDisabled ||
-                //   (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
-                //     ? ''
-                //     : styles.error
-                // }`}
-                value={journeyInfo.navigationMileage}
-                onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.navigationMileage');
-                }}
+                value={journeyInfo.referPrice}
               />
-              {/* <div
-                style={{
-                  fontSize: 10,
-                  color: '#ff4d4f',
-                  display:
-                    isDisabled ||
-                    (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
-                      ? 'none'
-                      : 'block',
-                }}
-              >
-                必填且大于零
-              </div> */}
             </Descriptions.Item>
             <Descriptions.Item label="吨运价(元/吨)" className={styles.rowStyle}>
               <InputNumber
                 min={0}
                 maxLength={50}
+                disabled={true}
+                width="100%"
+                precision={2}
+                value={journeyInfo.unitPrice}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="*重车里程(KM)" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
                 disabled={isDisabled}
                 width="100%"
-                // className={`${
-                //   isDisabled ||
-                //   (journeyInfo.loadedVehicleMileage !== null &&
-                //     journeyInfo.loadedVehicleMileage > 0)
-                //     ? ''
-                //     : styles.error
-                // }`}
+                className={`${
+                  isDisabled ||
+                  (journeyInfo.loadedVehicleMileage !== null &&
+                    journeyInfo.loadedVehicleMileage > 0)
+                    ? ''
+                    : styles.error
+                }`}
                 precision={2}
                 value={journeyInfo.loadedVehicleMileage}
                 onChange={(e) => {
                   inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleMileage');
                 }}
               />
-              {/* <div
+              <div
                 style={{
                   fontSize: 10,
                   color: '#ff4d4f',
@@ -680,33 +646,13 @@ export default function MileageCost(props: any) {
                 }}
               >
                 必填且大于零
-              </div> */}
-            </Descriptions.Item>
-            <Descriptions.Item label="重车里程(KM)" className={styles.rowStyle}>
-              <InputNumber
-                min={0}
-                maxLength={50}
-                disabled={isDisabled}
-                width="100%"
-                // className={`${
-                //   isDisabled ||
-                //   (journeyInfo.loadedVehicleNavigationMileage !== null &&
-                //     journeyInfo.loadedVehicleNavigationMileage > 0)
-                //     ? ''
-                //     : styles.error
-                // }`}
-                precision={2}
-                value={journeyInfo.loadedVehicleNavigationMileage}
-                onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleNavigationMileage');
-                }}
-              />
+              </div>
             </Descriptions.Item>
 
             <Descriptions.Item
               label={
                 <>
-                  <span>GPS重车里程</span>
+                  <span>*GPS重车里程</span>
                   <br />
                   <Button
                     type="link"
@@ -769,8 +715,8 @@ export default function MileageCost(props: any) {
               </div>
             </Descriptions.Item>
 
-            <Descriptions.Item label="预结算金额-吨位运费(元)">
-              <span>4578</span>
+            <Descriptions.Item label="预结算金额-吨位运费(元)" className={styles.rowStyle}>
+              <Input maxLength={50} value={transportOrderInfo.preSettleAmount} disabled={true} />
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input

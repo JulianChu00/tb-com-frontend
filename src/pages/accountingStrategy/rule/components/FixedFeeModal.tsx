@@ -16,6 +16,7 @@ interface modalProps {
   currentRow: object;
   fixedFeeModalVisible: boolean;
   setFixedFeeModalVisible: (val: boolean) => void;
+  isShowAction: (val: string) => boolean;
 }
 const editColumnsData = [
   {
@@ -31,7 +32,7 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
   const [uploadVisible, setUpdateVisible] = useState(false);
   const [submitData, setSubmitData] = useState({}); //提交审核的数据
 
-  const { fixedFeeModalVisible, setFixedFeeModalVisible, currentRow } = props;
+  const { fixedFeeModalVisible, setFixedFeeModalVisible, currentRow, isShowAction } = props;
   // 计费开关切换
   const billingSwitch = () => {
     updateMainRowSwitchRules(feeSwitchparams)
@@ -182,10 +183,14 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
           </Space>
         ) : (
           <Space style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.approvalStatus === '审核中' ? (
-              ''
+            {isShowAction(currentRow.deptName) ? (
+              record.approvalStatus === '审核中' ? (
+                ''
+              ) : (
+                <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+              )
             ) : (
-              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+              '-'
             )}
           </Space>
         );

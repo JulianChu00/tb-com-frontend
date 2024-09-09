@@ -5,6 +5,7 @@ import { UploadOutlined } from '@ant-design/icons';
 import { getDriverBindInfo } from '@/services/Basic';
 import { addFuelCard, editFuelCard, queryOtherCard } from '@/services/CarCenter';
 import { isEmpty } from 'lodash';
+import { getToken } from '@/utils/session';
 
 interface addFromProps {
   addFormVisible: boolean;
@@ -159,6 +160,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
         message.error('图片大小不超过50M!');
       }
       return isLt50M;
+    },
+    headers: {
+      Authorization: getToken(),
     },
     action: '/fileStorage/batchUploadFileId',
     name: 'files',

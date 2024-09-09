@@ -19,6 +19,7 @@ import { DATE_RANGE } from '@/utils/common';
 import { addEtcCard, editEtcCard, getEtcCardDetail, queryEtcOtherCard } from '@/services/CarCenter';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
+import { getToken } from '@/utils/session';
 const { RangePicker } = DatePicker;
 
 interface addFromProps {
@@ -177,10 +178,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
     return e?.fileList;
   };
   const onValuesChange = (changedValues: any, allValues: any, type?: string) => {
-    const { plateNumber} = allValues;
+    const { plateNumber } = allValues;
     for (let key in changedValues) {
       if (['plateNumber'].includes(key)) {
-        queryCardList(plateNumber,'edit');
+        queryCardList(plateNumber, 'edit');
       }
     }
   };
@@ -204,6 +205,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
         message.error('图片大小不超过50M!');
       }
       return isLt50M;
+    },
+    headers: {
+      Authorization: getToken(),
     },
     action: '/fileStorage/batchUploadFileId',
     name: 'files',

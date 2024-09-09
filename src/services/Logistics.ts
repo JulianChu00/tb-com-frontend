@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 08:42:03
- * @LastEditTime: 2024-08-29 13:54:45
+ * @LastEditTime: 2024-09-06 08:18:02
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -419,4 +419,8 @@ export const getSapResponsiblePerson = async (data: any) => {
 // 通过卸货场查对应的收货人、 手机号
 export const getFarmerContactPerson = async (data: any) => {
   return await apiGet(`/logistics/breedingUnit/getFarmerContactPerson`, data);
+};
+// 根据文件短id查完整数据
+export const getUploadFileListByIds = async (data: any) => {
+  return await apiGet(`/logistics/fileUploadBase/getUploadFileListByIds`, data);
 };

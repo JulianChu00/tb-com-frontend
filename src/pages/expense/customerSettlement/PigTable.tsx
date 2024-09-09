@@ -71,6 +71,7 @@ import { SettleQuery } from '@/components/SettleQuery';
 import Draggable from 'react-draggable';
 import type { DraggableData, DraggableEvent } from 'react-draggable';
 import { SearchOutlined } from '@ant-design/icons';
+import CustomIcon from '@/utils/CustomIcon';
 
 const align = 'center';
 
@@ -1940,7 +1941,7 @@ function PigTable(props: any, ref: any) {
       ],
     },
     {
-      title: '合计(元)',
+      title: '预结算金额',
       dataIndex: 'total',
       key: 'total',
       width: 100,
@@ -1961,6 +1962,28 @@ function PigTable(props: any, ref: any) {
               {text}
             </span>
           </Tooltip>
+        );
+      },
+    },
+    {
+      title: '结算金额',
+      dataIndex: 'specialAmount',
+      key: 'specialAmount',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'specialAmount'),
+      render: (text: number, record: DataType) => {
+        const specialAmount = record.specialAmount ? Number(record.specialAmount) : 0;
+        const total = record.total ? Number(record.total) : 0;
+        return (
+          <span style={{ color: specialAmount > total ? '#FF0000' : '#FF0000' }}>
+            {text}
+            <CustomIcon
+              type={specialAmount == 0 ? '' : specialAmount > 0 ? 'icon-up' : 'icon-Down'}
+              style={{ transform: specialAmount > 0 ? 'rotate(180deg)' : 'rotate(0deg)' }}
+            />
+          </span>
         );
       },
     },

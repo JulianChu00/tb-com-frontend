@@ -30,11 +30,16 @@ const queryParamsMap = [
     value: '',
   },
   {
+    label: '账期',
+    name: 'settleMonth',
+    value: [],
+  },
+  {
     label: '付款申请单',
     name: 'paymentNo',
     value: '',
   },
- 
+
   {
     label: '运费归属',
     name: 'paymentUnit',
@@ -299,6 +304,24 @@ export const QueryDrawer = ({ open, setOpen, handleReset, queryDrawerForm, refre
             </Col>
           </Row>
           <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="settleMonth" label="账期">
+                <DatePicker.RangePicker
+                  style={{ width: '100%' }}
+                  picker="month"
+                  format="YYYY-MM"
+                  ranges={{ ...DATE_RANGE }}
+                  onChange={(data, dataString) =>
+                    handleQueryString({
+                      title: '账期',
+                      inputType: 'date',
+                      label: '',
+                      data: dataString,
+                    })
+                  }
+                />
+              </Form.Item>
+            </Col>
             <Col span={12}>
               <Form.Item name="paymentNo" label="付款申请单">
                 <Input

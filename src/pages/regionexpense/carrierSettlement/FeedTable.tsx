@@ -3,11 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-07-10 15:39:26
+ * @LastEditTime: 2024-09-06 11:09:59
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
-import { DatePicker, Form, Table } from 'antd';
+import { Button, DatePicker, Form, Table } from 'antd';
 import type { BaseSelectRef } from 'rc-select';
 import { Popconfirm, Modal, Select, Tooltip, message, InputNumber, Spin, Input, Space } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
@@ -29,15 +29,10 @@ import { getRolesAuthority } from '@/utils/utils';
 import { DEFAULT_ROLE } from '../common';
 import { LoadingG } from '@/components/Loading';
 
-import {
-  useCallbackState,
-  exportData,
-  getCurrentDate,
-  getResidueHeightByDOMRect,
-} from '@/utils/utils';
+import { useCallbackState, exportData } from '@/utils/utils';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../../expense/components/NodeMsgModal';
-import ManualCalculationModal from '../../expense/components/ManualCalculationModal';
+import SpecialCalculationModal from '../../expense/components/SpecialCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../../expense/components/TableAction';
 import PaginationIndex from '../../expense/components/PaginationIndex';
 import { getCarrierList } from '@/services/Basic';
@@ -72,6 +67,7 @@ import type { DataType } from '@/type';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import { TransferItem } from 'antd/lib/transfer';
 import { SettleQuery } from '@/components/SettleQuery';
+import ApplyFileModal from '../../expense/components/ApplyFileModal';
 
 const align = 'center';
 
@@ -159,6 +155,9 @@ function FeedTable(props: any, ref: any) {
   const [displayColumns, setDisplayColumns] = useState<TransferItem[]>([]); // 展示列
   const [targetKeys, setTargetKeys] = useState([]);
   const [open, setOpen] = useState(false);
+  const [btnLoading, setBtnLoading] = useState(false);
+  const [previewFileVisible, setPreviewFileVisible] = useState(false);
+  const [applyData, setApplyData] = useState({});
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -890,6 +889,8 @@ function FeedTable(props: any, ref: any) {
   };
   // 手动修改保存
   const handleManuallyModify = (values: any) => {
+    setBtnLoading(true);
+
     const params = {
       ...values,
       id: selectRowItem.id,
@@ -900,8 +901,10 @@ function FeedTable(props: any, ref: any) {
         refreshData();
         setSelectRowItem({});
         setManualCalculationVisible(false);
+        setBtnLoading(false);
       } else {
         message.error(res.msg || '保存失败');
+        setBtnLoading(false);
       }
     });
   };
@@ -1202,6 +1205,14 @@ function FeedTable(props: any, ref: any) {
   // 选择卸货场
   const changeUnloadingFarm = (values: any, option: any) => {
     setUnloadingFarm(option);
+  };
+  // 预览审核依据
+  const handlePreviewFile = (fileIds: any, reason: string) => {
+    setPreviewFileVisible(true);
+    setApplyData({
+      fileIds,
+      reason,
+    });
   };
   const columns = [
     {
@@ -2017,7 +2028,7 @@ function FeedTable(props: any, ref: any) {
       ],
     },
     {
-      title: '合计',
+      title: '预结算金额',
       dataIndex: 'total',
       key: 'total',
       width: 100,
@@ -2039,6 +2050,58 @@ function FeedTable(props: any, ref: any) {
             </span>
           </Tooltip>
         );
+      },
+    },
+    {
+      title: '结算金额',
+      dataIndex: 'specialAmount',
+      key: 'specialAmount',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'specialAmount'),
+      render: (text: number, record: DataType) => {
+        const specialAmount = record.specialAmount ? Number(record.specialAmount) : 0;
+        const total = record.total ? Number(record.total) : 0;
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ color: specialAmount > total ? '#FF0000' : '#32B515' }}>{text}</span>
+            {specialAmount == total ? (
+              ''
+            ) : specialAmount > total ? (
+              <img src={`${IMAGE_PATH}/arrow-up.PNG`} style={{ width: 12 }} />
+            ) : (
+              <img src={`${IMAGE_PATH}/arrow-down.png`} style={{ width: 12 }} />
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      title: '审核依据',
+      dataIndex: 'applyFiles',
+      key: 'applyFiles',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'applyFiles'),
+      render: (text: number, record: DataType) => {
+        const applyFiles = record.applyFiles;
+        const applyReason = record.applyReason;
+        if (applyFiles) {
+          return (
+            <Button
+              type="link"
+              block
+              onClick={() => {
+                handlePreviewFile(applyFiles, applyReason);
+              }}
+            >
+              查看依据
+            </Button>
+          );
+        }
+        return '-';
       },
     },
     {
@@ -2330,7 +2393,7 @@ function FeedTable(props: any, ref: any) {
                     handlesetManualCalculation(record);
                   }}
                 >
-                  人工计算
+                  特殊结算
                 </div>
               ) : (
                 ''
@@ -2468,8 +2531,32 @@ function FeedTable(props: any, ref: any) {
     selectRowItem,
     setSelectRowItem,
     handleManuallyModify,
-    formLabel: '吨位运费',
-    formName: 'tonnageFreight',
+    freightList: [
+      {
+        label: '垫付过路费',
+        value: 'tollInAdvance',
+      },
+      {
+        label: '垫付油费',
+        value: 'fuelInAdvance',
+      },
+      {
+        label: '过路费',
+        value: 'tollFee',
+      },
+      {
+        label: '油费',
+        value: 'fuelFee',
+      },
+      {
+        label: '罚款',
+        value: 'lossPenalty',
+      },
+      {
+        label: '吨位运费',
+        value: 'tonnageFreight',
+      },
+    ],
   };
   const settleQueryProps = {
     type: 'regionFeedCarrier',
@@ -2489,7 +2576,13 @@ function FeedTable(props: any, ref: any) {
     setUnloadingFarm,
     setLoadingFarm,
     refreshData,
-    settleNo
+    settleNo,
+  };
+  const applyFileProps = {
+    previewFileVisible,
+    applyData,
+    setPreviewFileVisible,
+    btnLoading,
   };
   return (
     <GridContent>
@@ -2514,12 +2607,15 @@ function FeedTable(props: any, ref: any) {
       />
       <LoadingG show={resetLoading} tip="重算中，请稍后" />
 
+      {/* 审核依据 */}
+      {previewFileVisible ? <ApplyFileModal {...applyFileProps} /> : ''}
+
       {/* 导入 */}
       {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
       {/* 节点信息 */}
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
       {/* 人工计算 */}
-      {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
+      {manualCalculationVisible ? <SpecialCalculationModal {...manualCalculationProps} /> : ''}
       {/* 选择成本中心 */}
       {/* 抽屉筛选 */}
       <SettleQuery {...settleQueryProps} />
