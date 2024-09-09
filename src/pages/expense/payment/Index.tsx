@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-09-04 15:50:55
+ * @LastEditTime: 2024-09-09 14:17:00
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -678,7 +678,7 @@ export default function Index() {
         request={(params) => {
           const { pageSize, current } = params;
           const formParams = queryDrawerForm?.getFieldsValue();
-          const { createTime, dataStatus, auditStatus, ...rest } = formParams;
+          const { createTime, dataStatus, auditStatus, settleMonth, ...rest } = formParams;
           const newParams = {
             pageNum: current,
             pageSize,
@@ -687,11 +687,17 @@ export default function Index() {
             auditStatus: auditStatus == 0 ? '' : auditStatus,
             startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
             endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
+            settleMonthStart:
+              Array.isArray(settleMonth) && settleMonth.length
+                ? moment(settleMonth[0]).format('YYYY-MM')
+                : '',
+            settleMonthEnd:
+              Array.isArray(settleMonth) && settleMonth.length
+                ? moment(settleMonth[1]).format('YYYY-MM')
+                : '',
             ...rest,
           };
-          console.log(rest, 'rest');
           setLoading(true);
-          console.log(newParams, 'newParams');
           return getPaymentList(newParams);
         }}
       ></ProTable>

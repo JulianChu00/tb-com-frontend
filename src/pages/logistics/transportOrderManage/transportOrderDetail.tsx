@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-09-06 14:39:26
+ * @LastEditTime: 2024-09-06 16:58:34
  */
 import { useState, useEffect } from 'react';
 import {
@@ -562,10 +562,10 @@ export default function TransportOrderDetail(props: object) {
 
     const deptId = _.get(userInfo, 'dept.deptId', '');
     // 如果是非物流中心且车辆为自营的  禁止操作
-    if (deptId !== 356 && !carAttributeCode.length) {
-      message.warn('您没有权限，禁止操作');
-      return;
-    }
+    // if (deptId !== 356 && !carAttributeCode.length) {
+    //   message.warn('您没有权限，禁止操作');
+    //   return;
+    // }
     validateFn();
   };
 

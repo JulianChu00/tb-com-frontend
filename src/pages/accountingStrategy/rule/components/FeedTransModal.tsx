@@ -39,6 +39,7 @@ interface modalProps {
   isShowCarrierName?: boolean;
   allLevelLoadingFactory: any;
   setFeedTransModal: (val: boolean) => void;
+  isShowAction: (val: string) => boolean;
 }
 const QUERY_PARAMS = {
   loadingFarm: '',
@@ -95,6 +96,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     currentRow,
     allLevelLoadingFactory,
     isShowCarrierName,
+    isShowAction,
   } = props;
   const [carrierList, setCarrierList] = useState([]); //承运商下拉
   const [queryParams, setQueryParams] = useState({
@@ -405,15 +407,19 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.approvalStatus === '审核中' ? (
-              ''
+            {isShowAction(currentRow.deptName) ? (
+              record.approvalStatus === '审核中' ? (
+                ''
+              ) : (
+                <EditOutlined
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    action?.startEditable?.(record.id);
+                  }}
+                />
+              )
             ) : (
-              <EditOutlined
-                style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  action?.startEditable?.(record.id);
-                }}
-              />
+              '-'
             )}
             {/* <Popconfirm
               title="删除此行?"

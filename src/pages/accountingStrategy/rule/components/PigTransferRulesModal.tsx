@@ -13,6 +13,7 @@ interface modalProps {
   currentRow: object;
   pigTransferModal: boolean;
   setPigTransferTransModal: (val: boolean) => void;
+  isShowAction: (val: string) => boolean;
 }
 const editColumnsData = [
   {
@@ -64,7 +65,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
   const [initTableData, setInitTableData] = useState([]);
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
-  const { pigTransferModal, setPigTransferTransModal, currentRow } = props;
+  const { pigTransferModal, setPigTransferTransModal, currentRow, isShowAction } = props;
   const [uploadVisible, setUpdateVisible] = useState(false);
   const actionRef = useRef<ActionType>();
   const [submitData, setSubmitData] = useState(null); //提交审核的数据
@@ -346,18 +347,22 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.approvalStatus === '审核中' ? (
-              ''
+            {isShowAction(currentRow.deptName) ? (
+              record.approvalStatus === '审核中' ? (
+                ''
+              ) : (
+                <EditOutlined
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    action?.startEditable?.(record.id);
+                  }}
+                />
+              )
             ) : (
-              <EditOutlined
-                style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  action?.startEditable?.(record.id);
-                }}
-              />
+              '-'
             )}
 
-            <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
+            {/* <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} /> */}
           </div>
         );
       },
@@ -423,8 +428,9 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
           after: ['minValue', 'maxValue'].includes(cur)
             ? `(${rowData.minValue},${rowData.maxValue}]`
             : rowData[cur],
-          name:  ['minValue', 'maxValue'].includes(cur)
-          ? '运输区间':editColumnsData.find((it) => it.value === cur)?.title,
+          name: ['minValue', 'maxValue'].includes(cur)
+            ? '运输区间'
+            : editColumnsData.find((it) => it.value === cur)?.title,
         });
       }
       return pre;
