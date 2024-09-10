@@ -3,7 +3,7 @@
  * @Description: 
  * @Autor: zsf
  * @Date: 2024-06-07 15:51:50
- * @LastEditTime: 2024-08-15 13:35:00
+ * @LastEditTime: 2024-09-09 17:05:32
  */
 /*
  * @fileTile: 
@@ -1301,6 +1301,14 @@
   .px2vw(margin-right, 13);
 }
 .datePickerPopup {
+  :global(
+      .ant-picker-cell:hover:not(.ant-picker-cell-selected):not(.ant-picker-cell-range-start):not(
+          .ant-picker-cell-range-end
+        ):not(.ant-picker-cell-range-hover-start):not(.ant-picker-cell-range-hover-end)
+        .ant-picker-cell-inner
+    ) {
+    background: #1890ff !important;
+  }
   // 改写日期选择框
   :global(.ant-picker-panel-container) {
     box-sizing: border-box;
