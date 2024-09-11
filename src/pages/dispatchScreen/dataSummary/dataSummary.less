@@ -948,7 +948,7 @@
         display: flex;
         justify-content: space-between;
         box-sizing: border-box;
-        width: 500px;
+        width: 520px;
         height: 45px;
         color: #428dc3;
         background: rgba(0, 60, 130, 0.6);
@@ -1250,6 +1250,14 @@
   }
   :global(.ant-picker-cell) {
     color: rgba(170, 170, 170, 0.5);
+  }
+  :global(
+      .ant-picker-cell:hover:not(.ant-picker-cell-selected):not(.ant-picker-cell-range-start):not(
+          .ant-picker-cell-range-end
+        ):not(.ant-picker-cell-range-hover-start):not(.ant-picker-cell-range-hover-end)
+        .ant-picker-cell-inner
+    ) {
+    background: #1890ff !important;
   }
 }
 

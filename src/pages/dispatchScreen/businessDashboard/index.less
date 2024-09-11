@@ -938,7 +938,14 @@
 }
 .datePickerPopup {
   background: rgba(7, 39, 95, 1) !important;
-
+  :global(
+      .ant-picker-cell:hover:not(.ant-picker-cell-selected):not(.ant-picker-cell-range-start):not(
+          .ant-picker-cell-range-end
+        ):not(.ant-picker-cell-range-hover-start):not(.ant-picker-cell-range-hover-end)
+        .ant-picker-cell-inner
+    ) {
+    background: #1890ff !important;
+  }
   // 改写日期选择框
   :global(.ant-picker-panel-container) {
     box-sizing: border-box;

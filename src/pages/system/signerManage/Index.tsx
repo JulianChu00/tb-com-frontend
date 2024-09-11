@@ -3,29 +3,27 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2024-09-09 16:32:09
+ * @LastEditTime: 2024-09-10 16:36:23
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Modal, message, Popconfirm } from 'antd';
-import { ExclamationCircleOutlined } from '@ant-design/icons';
-import {
-  Users,
-  UsersDelete,
-  getInfoByUserId,
-  getDictByType,
-  forceLogout,
-  resetPwd,
-} from '@/services/System';
+import { Button } from 'antd';
+import { getFarmerCustodianList } from '@/services/System';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
-import moment from 'moment';
 import { PAGE_PROPS } from '@/utils/common';
-import { getOwnRoleRegionList, getSecondLevelFarm } from '@/services/Common';
-import { getFullPath } from '@/utils/utils';
+import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
 import AddForm from './AddForm';
-
-const { confirm } = Modal;
+const typeList = [
+  {
+    value: 1,
+    label: '养户',
+  },
+  {
+    value: 2,
+    label: '技术员',
+  },
+];
 
 interface EditItem {
   userId: number;
@@ -44,48 +42,30 @@ export default function UserManage() {
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   // 显示loading加载
   const [loading, setLoading] = useState(false);
-  const [userRoleApi, setUserRoleApi] = useState([]);
-  const [rolesApi, setRolesApi] = useState([]);
-  const [userTypeList, setUserTypeList] = useState({});
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState<any>([]);
-  const [farmList, setFarmList] = useState<any>([]);
-  const [curRow, setCurRow] = useState({});
-  const [farmValue, setFarmValue] = useState([]);
-  const [confirmLoading, setConfirmLoading] = useState(false);
+
   const [deptList, setDeptList] = useState([]); //组织&部门列表
 
-  const [editItem, setEditItem] = useState<EditItem>({
-    userId: 0,
-    userName: '',
-    nickName: '',
-    phonenumber: '',
-    sex: '',
-    createTime: '',
-    status: '',
-    remark: '',
-    password: '',
-    email: '',
-  }); //编辑数据
+  const [editItem, setEditItem] = useState({}); //编辑数据
+  const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
 
-  const showModal = (row: any) => {
-    setCurRow(row);
-    setIsModalOpen(true);
-    if (!row.sysUserFarmRels?.length) return;
-    const values: any = [],
-      options: any = [];
-    row.sysUserFarmRels.forEach((val: any) => {
-      const fullOption = getFullPath(allLevelLoadingFactory, val.farmCode);
-      options.push(fullOption);
-      values.push(fullOption.map((it: any) => it.value));
+  // 获取当前登录人对应角色大区列表
+  const getUserRegionList = () => {
+    getOwnRoleRegionList().then((res: any) => {
+      if (res.code == 200) {
+        const data = res.data.map((it) => {
+          return {
+            ...it,
+            value: it.deptId,
+            label: it.deptName,
+          };
+        });
+        setDeptList(data);
+      }
     });
-    setFarmValue(values);
-    setFarmList(options);
   };
-
   // 获取所有装卸货厂
   const getAllFactory = () => {
-    getSecondLevelFarm().then((res: any) => {
+    getAllLevelLoadingFactory().then((res: any) => {
       if (res.code === 200) {
         setAllLevelLoadingFactory(res.data);
       } else {
@@ -93,109 +73,28 @@ export default function UserManage() {
       }
     });
   };
-  // 获取当前登录人对应角色大区列表
-  const getUserRegionList = () => {
-    getOwnRoleRegionList().then((res: any) => {
-      if (res.code == 200) {
-        setDeptList(res.data || []);
-      }
-    });
-  };
   useEffect(() => {
-    queryDictByType();
-    getAllFactory();
     getUserRegionList();
+    getAllFactory();
   }, []);
 
-  const queryDictByType = () => {
-    getDictByType({ dictType: 'sys_user_type' }).then((res: any) => {
-      if (res.code === 200) {
-        const data = {};
-        for (let i = 0; i < res.data.length; i++) {
-          const it = res.data[i];
-          data[it.dictValue] = it.dictLabel;
-        }
-        setUserTypeList(data);
-      } else {
-        setUserTypeList([]);
-      }
-    });
-  };
   // 刷新列表
   const refreshData = () => {
     ref?.current?.reload(); // 刷新表格数
   };
 
-  // 删除数据
-  const handleDelete = (record: any) => {
-    UsersDelete({ ids: [record.userId] }).then((res: any) => {
-      if (res.code == 200) {
-        message.success('删除成功！');
-        refreshData();
-      } else {
-        message.error(res.msg);
-      }
-    });
-  };
-
-  // 删除数据确认
-  const handleDeleteConfirm = (record: any) => {
-    confirm({
-      title: '确认删除吗?',
-      icon: <ExclamationCircleOutlined />,
-      okText: '是',
-      okType: 'danger',
-      cancelText: '否',
-      onOk() {
-        handleDelete(record);
-      },
-    });
-  };
   // 编辑函数的书写,并且监听userId的改变
   const handleEdit = (record: any) => {
     setEditItem(record);
     setAddFormVisible(true);
   };
   // 强制下线
-  const handelForceLogout = (record: any) => {
-    const { online } = record;
-    forceLogout({ tokenIds: online }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('强制下线成功');
-        refreshData();
-      } else {
-        message.error(res.msg || '强制下线成功');
-      }
-    });
-  };
-  // 重置密码
-  const handleResetPassword = (record: any) => {
-    confirm({
-      title: '确认重置吗?',
-      icon: <ExclamationCircleOutlined />,
-      okText: '是',
-      okType: 'danger',
-      cancelText: '否',
-      onOk() {
-        resetPwd(record)
-          .then((res: any) => {
-            if (res.code == 200) {
-              message.success('重置成功！');
-            } else {
-              message.error(res.msg || '重置失败！');
-            }
-          })
-          .catch(() => {
-            message.error('重置失败！');
-          });
-      },
-    });
-  };
+
   // 格式化数据成valueEnum格式
   const formatDept = (deptLists: [][]) => {
     const result = {};
     deptLists.forEach((item: any) => {
-      result[item.deptId] = item.deptName;
+      result[item.value] = item.label;
     });
     return result;
   };
@@ -216,7 +115,8 @@ export default function UserManage() {
       title: '大区',
       align: 'center',
       ellipsis: true,
-      dataIndex: 'deptNo',
+      dataIndex: 'regionName',
+      key: 'regionIdList',
       valueType: 'select',
       valueEnum: formatDept(deptList),
       fieldProps: {
@@ -228,33 +128,43 @@ export default function UserManage() {
       title: '部门',
       align: 'center',
       ellipsis: true,
-      dataIndex: 'deptNo',
-      search: false,
+      dataIndex: 'deptName',
     },
     {
       title: '养户',
       align: 'center',
       ellipsis: true,
-      dataIndex: 'roleName',
+      dataIndex: 'childDeptName',
     },
     {
-      title: '用户名称 (登录账号)',
+      title: '用户名称 ',
       align: 'center',
       ellipsis: true,
-      dataIndex: 'roleName',
-      formItemProps: { label: '用户名称' },
+      dataIndex: 'farmer',
     },
     {
       title: '手机号',
       align: 'center',
       ellipsis: true,
-      dataIndex: 'roleName',
+      dataIndex: 'farmerPhone',
     },
     {
       title: '类型',
       align: 'center',
       ellipsis: true,
-      dataIndex: 'roleName',
+      dataIndex: 'type',
+      key: 'typeList',
+      valueType: 'select',
+      fieldProps: {
+        mode: 'multiple',
+        maxTagCount: 2,
+      },
+      valueEnum: formatDept(typeList),
+      render: (text: any, record: any) => {
+        const { type } = record;
+        const typeMap = formatDept(typeList);
+        return <span>{typeMap[type]}</span>;
+      },
     },
     {
       title: '状态',
@@ -265,7 +175,15 @@ export default function UserManage() {
         0: { text: '正常' },
         1: { text: '停用' },
       },
-      dataIndex: 'roleName',
+      dataIndex: 'status',
+      render: (text: any, record: any) => {
+        const { state } = record;
+        const stateMap = {
+          0: '正常',
+          1: '停用',
+        };
+        return <span>{stateMap[state]}</span>;
+      },
     },
 
     {
@@ -307,6 +225,19 @@ export default function UserManage() {
             >
               编辑
             </Button>
+            {record.type ? (
+              <Button
+                type="link"
+                onClick={() => {
+                  handleEdit(record);
+                }}
+              >
+                {record.type == 1 ? '关联技术员' : '关联养户'}
+              </Button>
+            ) : (
+              ''
+            )}
+
             {/* <Popconfirm
               placement="top"
               title="确定删除该账号吗"
@@ -330,6 +261,9 @@ export default function UserManage() {
     addFormVisible,
     setAddFormVisible,
     refreshData,
+    deptList,
+    typeList,
+    allLevelLoadingFactory,
   };
   return (
     <GridContent>
@@ -364,22 +298,15 @@ export default function UserManage() {
         }}
         request={(params) => {
           setLoading(true);
-          const { createTime, current, userType } = params;
-          delete params.createTime;
-          delete params.current;
-          delete params.userType;
+          const { current, createTime, ...rest } = params;
+
           const new_params = {
-            ...params,
+            ...rest,
             pageNum: current,
-            userId: params.userId ? params.userId.replace(/\s/g, '') : null,
-            userName: params.userName ? params.userName.replace(/\s/g, '') : null,
-            nickName: params.nickName ? params.nickName.replace(/\s/g, '') : null,
-            phonenumber: params.phonenumber ? params.phonenumber.replace(/\s/g, '') : null,
-            'params%5BbeginTime%5D': createTime ? createTime[0] : null,
-            'params%5BendTime%5D': createTime ? createTime[1] : null,
-            userTypes: Array.isArray(userType) ? userType.toString() : null,
+            startTime: createTime ? createTime[0] : '',
+            endTime: createTime ? createTime[0] : '',
           };
-          return Users(new_params);
+          return getFarmerCustodianList(new_params);
         }}
         pagination={{ ...PAGE_PROPS }}
       />
