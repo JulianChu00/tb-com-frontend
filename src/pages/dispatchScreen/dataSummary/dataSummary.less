@@ -606,12 +606,10 @@
           }
           .rightTableBox {
             width: calc(100% - 600px);
-            height: 100%;
             overflow: hidden;
           }
           .rightFeedTableBox {
             width: calc((100% - 80px) / 2);
-            height: 100%;
             overflow: hidden;
           }
           .rightTableHeader {
@@ -672,8 +670,8 @@
           }
           .rightTableBody {
             position: relative;
-            height: calc(100% - @tableHeader);
             overflow-y: auto;
+            .px2vw(max-height, 420);
             .px2vh(min-height, 200);
             .tableTr {
               .px2vh(height, 40);
