@@ -3,11 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2024-09-09 11:48:17
+ * @LastEditTime: 2024-09-10 17:13:54
  */
 
 import React, { useState, useEffect } from 'react';
-import { Radio, Select, Tree, Modal, Form, Row, Col, Input, message, Button } from 'antd';
+import { Radio, Select, Tree, Modal, Form, Row, Col, Input, message, Button, Cascader } from 'antd';
 import styles from '@/pages/commonStyle.less';
 import { UsersUpdate, UsersAdd } from '@/services/System';
 import UserTreeSelect from '../userManage/treeSelect';
@@ -21,9 +21,9 @@ interface addFromProps {
   setEditItem: (val: any) => void;
   setAddFormVisible: (val: boolean) => void;
   refreshData: () => void;
-  userRoleApi: [];
-  rolesApi: [];
-  userTypeList: any;
+  deptList: [];
+  allLevelLoadingFactory: [];
+  typeList: any;
 }
 
 const getUserType = (typeList: any) => {
@@ -37,8 +37,16 @@ const getUserType = (typeList: any) => {
   return data;
 };
 const AddForm: React.FC<addFromProps> = (props) => {
-  const { refreshData, addFormVisible, setAddFormVisible, editItem, setEditItem, userTypeList } =
-    props;
+  const {
+    refreshData,
+    deptList,
+    addFormVisible,
+    setAddFormVisible,
+    editItem,
+    setEditItem,
+    typeList,
+    allLevelLoadingFactory,
+  } = props;
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
 
@@ -137,20 +145,32 @@ const AddForm: React.FC<addFromProps> = (props) => {
         <Row>
           <Col span={12}>
             <Form.Item label="选择部门" name="deptName" rules={[{ required: true }]}>
-              <UserTreeSelect
-                showSearch={true}
-                placeholder={editItem.dept == null ? '请选择用户的部门' : editItem.dept.deptName}
-                onChange={(val: []) => {
-                  selectDeptId = val[val.length - 1] == undefined ? '' : val[val.length - 1]['id'];
-                }}
+              {/* <Select>
+                {deptList.map((it: any) => {
+                  return (
+                    <Option key={it.deptId} value={it.deptId}>
+                      {it.deptName}
+                    </Option>
+                  );
+                })}
+              </Select> */}
+              <Cascader
+                options={allLevelLoadingFactory}
+                // onChange={(value, option) => changeUnloadingFarm(option)}
+                placeholder="选择或模糊搜索"
+                showSearch
+                changeOnSelect
+                multiple={false}
+                maxTagCount={1}
+                showCheckedStrategy="SHOW_CHILD"
               />
             </Form.Item>
           </Col>
 
           <Col span={12}>
             <Form.Item
-              label="登录账号"
-              name="userName"
+              label="用户名称"
+              name="farmer"
               rules={[
                 {
                   required: true,
@@ -163,23 +183,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
           </Col>
           <Col span={12}>
             <Form.Item
-              label="用户名称"
-              name="nickName"
-              rules={[
-                {
-                  required: true,
-                  message: '不可与已存在名称重复',
-                },
-              ]}
-            >
-              <Input />
-            </Form.Item>
-          </Col>
-
-          <Col span={12}>
-            <Form.Item
               label="手机号"
-              name="phonenumber"
+              name="farmerPhone"
               rules={[
                 {
                   // 手机号码正则匹配式
@@ -195,7 +200,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           </Col>
 
           <Col span={12}>
-            <Form.Item label="状态" name="status">
+            <Form.Item label="状态" name="state">
               <Radio.Group>
                 <Radio value="0">正常</Radio>
                 <Radio value="1">停用</Radio>
@@ -205,7 +210,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           <Col span={12}>
             <Form.Item
               label="用户类型"
-              name="userType"
+              name="type"
               rules={[
                 {
                   required: true,
@@ -213,7 +218,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               ]}
             >
               <Select>
-                {getUserType(userTypeList).map((it: any) => {
+                {typeList.map((it: any) => {
                   return (
                     <Option key={it.value} value={it.value}>
                       {it.label}
