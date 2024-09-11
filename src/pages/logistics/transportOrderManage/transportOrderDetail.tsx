@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-09-10 09:49:22
+ * @LastEditTime: 2024-09-11 09:07:53
  */
 import { useState, useEffect } from 'react';
 import {
@@ -1088,7 +1088,7 @@ export default function TransportOrderDetail(props: object) {
           >
             关闭
           </Button>,
-          orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
+          orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '2' ? (
             <Button
               key="close"
               size="large"
