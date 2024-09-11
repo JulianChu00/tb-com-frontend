@@ -3,7 +3,7 @@
  * @Description: 大区对承运商
  * @Autor: zsf
  * @Date: 2023-05-08 09:37:30
- * @LastEditTime: 2024-05-25 08:25:09
+ * @LastEditTime: 2024-09-11 09:30:22
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -106,7 +106,13 @@ export default function CustomerTab() {
     pageNum: 1,
     pageSize: 20,
   });
-  // 获取字典
+
+  // 展示操作按钮操作
+  const isShowAction = (deptName: string) => {
+    // 非外部客户 全部禁用；外部客户：仅物流中心可以操作
+    if (deptName !== '外部客户') return false;
+    return userInfo.deptId == 356;
+  }; // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
     const { car_sub_attribute = [], car_type = [] } = allDicts;
@@ -868,16 +874,19 @@ export default function CustomerTab() {
     currentRow,
     fixedFeeModalVisible,
     setFixedFeeModalVisible,
+    isShowAction,
   };
   const FeeDescriptionModalProps = {
     currentRow,
     feeDescriptionModalVisible,
     setFeeDescriptionModalVisible,
+    isShowAction,
   };
   const PigTransferRulesModalProps = {
     currentRow,
     pigTransferModal,
     setPigTransferTransModal,
+    isShowAction,
   };
   const feedTransModalRulesModalProps = {
     currentRow,
@@ -885,30 +894,36 @@ export default function CustomerTab() {
     setFeedTransModal,
     allLevelLoadingFactory,
     isShowCarrierName: true,
+    isShowAction,
   };
   const secondPigSlaughterModalRulesModalProps = {
     currentRow,
     secondPigSlaughterTransModal,
     setSecondPigSlaughterTransModal,
+    isShowAction,
   };
   const PigSlaughterTransModalRulesModalProps = {
     currentRow,
     pigSlaughterTransModal,
     setPigSlaughterTransModal,
+    isShowAction,
   };
   const FixedCarModalProps = {
     currentRow,
     fixedCarModal,
     setFixedCarModal,
+    isShowAction,
   };
   const AllRulesModalCopyProps = {
     allRuleVisible,
     setAllRuleVisible,
+    isShowAction,
   };
   const uploadModalProps = {
     uploadVisible,
     setUpdateVisible,
     handleSave,
+    isShowAction,
   };
   return (
     <GridContent>
