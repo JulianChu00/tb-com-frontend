@@ -3,12 +3,12 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2024-09-10 16:36:23
+ * @LastEditTime: 2024-09-11 17:54:25
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Button } from 'antd';
-import { getFarmerCustodianList } from '@/services/System';
+import { Button, message, Modal, Popconfirm, Select, Space } from 'antd';
+import { getFarmerCustodianList, updateSigner, stateChange, deleteSigner } from '@/services/System';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import { PAGE_PROPS } from '@/utils/common';
@@ -25,25 +25,26 @@ const typeList = [
   },
 ];
 
-interface EditItem {
-  userId: number;
-  userName: string;
-  nickName: string;
-  phonenumber: string;
-  sex: string;
-  createTime: string;
-  status: string;
-  remark: string;
-  password: string;
-  email: string;
-}
+const { Option } = Select;
+const actionBtnStyle = {
+  color: '#2586FF',
+  cursor: 'pointer',
+};
+const deleteBtnStyle = {
+  color: '#FF0000',
+  cursor: 'pointer',
+};
+
 export default function UserManage() {
   const ref = useRef<ActionType>();
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
+  const [isModalOpen, setIsModalOpen] = useState(false); //关联
   // 显示loading加载
   const [loading, setLoading] = useState(false);
+  const [confirmLoading, setConfirmLoading] = useState(false);
 
   const [deptList, setDeptList] = useState([]); //组织&部门列表
+  const [relevanceList, setRelevanceList] = useState([]); //关联下拉列表
 
   const [editItem, setEditItem] = useState({}); //编辑数据
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
@@ -85,7 +86,10 @@ export default function UserManage() {
 
   // 编辑函数的书写,并且监听userId的改变
   const handleEdit = (record: any) => {
-    setEditItem(record);
+    setEditItem({
+      ...record,
+      specialFlag: record.specialFlag ? true : false,
+    });
     setAddFormVisible(true);
   };
   // 强制下线
@@ -97,6 +101,73 @@ export default function UserManage() {
       result[item.value] = item.label;
     });
     return result;
+  };
+  // 关联 技术员/养户
+  const handleRelevance = (record: any) => {
+    setEditItem(record);
+    getFarmerCustodianList({
+      pageNum: 1,
+      pageSize: 9999,
+      type: record.type == 1 ? 2 : 1,
+      regionIdList: [record.regionId],
+    }).then((res: any) => {
+      setRelevanceList(res.data);
+      setIsModalOpen(true);
+    });
+  };
+  // 删除
+  const handleDelete = (record: any) => {
+    deleteSigner({
+      id: record.id,
+      type: record.type,
+      regionId: record.regionId,
+    }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('操作成功');
+        refreshData();
+      } else {
+        message.error(res.msg);
+      }
+    });
+  };
+  // 确定关联
+  const handleOk = () => {
+    if (!editItem.relIdList || !editItem.relIdList.length) {
+      message.warn(`请选择关联${editItem.type == 1 ? '技术员' : '养户'}`);
+      return;
+    }
+    updateSigner({ ...editItem }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('操作成功');
+        refreshData();
+        handleCancel();
+      } else {
+        message.error(res.msg || '关联失败');
+      }
+    });
+  };
+  const handleCancel = () => {
+    setIsModalOpen(false);
+  };
+  const handleSelectUser = (val: any) => {
+    setEditItem({
+      ...editItem,
+      relIdList: val,
+    });
+  };
+  // 启用 停用
+  const handleChangeState = (record: any) => {
+    stateChange({
+      id: record.id,
+      state: record.state == 0 ? 1 : 0,
+    }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('操作成功');
+        refreshData();
+      } else {
+        message.error(res.msg);
+      }
+    });
   };
   const columns = [
     {
@@ -209,47 +280,55 @@ export default function UserManage() {
       dataIndex: 'action',
       fixed: 'right',
       align: 'center',
-      width: 200,
+      width: 250,
       search: false,
       render: (text: string, record: any) => {
+        // 0:正常  1：停用
         return (
-          <div>
-            {/* <Button type="link" onClick={() => handleDeleteConfirm(record)}>
-              停用
-            </Button> */}
-            <Button
-              type="link"
-              onClick={() => {
-                handleEdit(record);
-              }}
-            >
-              编辑
-            </Button>
-            {record.type ? (
-              <Button
-                type="link"
-                onClick={() => {
-                  handleEdit(record);
-                }}
-              >
-                {record.type == 1 ? '关联技术员' : '关联养户'}
-              </Button>
-            ) : (
-              ''
-            )}
-
-            {/* <Popconfirm
+          <Space>
+            <Popconfirm
               placement="top"
-              title="确定删除该账号吗"
+              title={`确定${record.state == 0 ? '停用' : '启用'}该账号吗`}
               onConfirm={() => {
-                handelForceLogout(record);
+                handleChangeState(record);
               }}
               okText="确定"
               cancelText="取消"
             >
-              <Button type="link">删除</Button>
-            </Popconfirm> */}
-          </div>
+              <div style={actionBtnStyle}>{record.state == 0 ? '停用' : '启用'}</div>
+            </Popconfirm>
+            <div
+              onClick={() => {
+                handleEdit(record);
+              }}
+              style={actionBtnStyle}
+            >
+              编辑
+            </div>
+            {record.type ? (
+              <div
+                onClick={() => {
+                  handleRelevance(record);
+                }}
+                style={actionBtnStyle}
+              >
+                {record.type == 1 ? '关联技术员' : '关联养户'}
+              </div>
+            ) : (
+              ''
+            )}
+            <Popconfirm
+              placement="top"
+              title="确定删除该账号吗"
+              onConfirm={() => {
+                handleDelete(record);
+              }}
+              okText="确定"
+              cancelText="取消"
+            >
+              <div style={deleteBtnStyle}>删除</div>
+            </Popconfirm>
+          </Space>
         );
       },
     },
@@ -268,7 +347,33 @@ export default function UserManage() {
   return (
     <GridContent>
       {addFormVisible && <AddForm {...addformProps} />}
-
+      <Modal
+        title={editItem.type == 1 ? '关联技术员' : '关联养户'}
+        destroyOnClose={true}
+        visible={isModalOpen}
+        centered={true}
+        confirmLoading={confirmLoading}
+        onOk={handleOk}
+        onCancel={handleCancel}
+      >
+        <p>
+          请关联【{editItem.farmer}】的{editItem.type == 1 ? '技术员' : '养户'}：
+        </p>
+        <Select
+          value={editItem.relIdList}
+          onChange={handleSelectUser}
+          mode="multiple"
+          style={{ width: 300 }}
+        >
+          {relevanceList.map((it) => {
+            return (
+              <Option key={it.id} value={it.id}>
+                {it.farmer}-{it.farmerPhone}({it.regionName})
+              </Option>
+            );
+          })}
+        </Select>
+      </Modal>
       <ProTable
         columns={columns}
         loading={loading}
@@ -281,17 +386,18 @@ export default function UserManage() {
           setLoading(false);
           return item;
         }}
-        // toolBarRender={() => [
-        //   <Button
-        //     key="create"
-        //     type="primary"
-        //     onClick={() => {
-        //       handleEdit({ userId: 0 });
-        //     }}
-        //   >
-        //     新增
-        //   </Button>,
-        // ]}
+        toolBarRender={() => [
+          <Button
+            key="create"
+            type="primary"
+            onClick={() => {
+              setEditItem({ state: 1 });
+              setAddFormVisible(true);
+            }}
+          >
+            新增
+          </Button>,
+        ]}
         search={{
           labelWidth: 110,
           defaultCollapsed: false, //默认是否关闭 false:默认展开

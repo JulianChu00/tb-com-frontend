@@ -3,16 +3,26 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2024-09-10 17:13:54
+ * @LastEditTime: 2024-09-11 17:08:20
  */
 
 import React, { useState, useEffect } from 'react';
-import { Radio, Select, Tree, Modal, Form, Row, Col, Input, message, Button, Cascader } from 'antd';
-import styles from '@/pages/commonStyle.less';
-import { UsersUpdate, UsersAdd } from '@/services/System';
-import UserTreeSelect from '../userManage/treeSelect';
-import { getEncryptKey } from '@/services/User';
-import { encryption } from '@/utils/utils';
+import {
+  Radio,
+  Select,
+  Tree,
+  Modal,
+  Form,
+  Row,
+  Col,
+  Input,
+  message,
+  Button,
+  Cascader,
+  Switch,
+} from 'antd';
+import { addSigner, updateSigner } from '@/services/System';
+import CustomCascader from '@/components/CascaderCustom';
 
 const { Option } = Select;
 interface addFromProps {
@@ -49,42 +59,44 @@ const AddForm: React.FC<addFromProps> = (props) => {
   } = props;
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const [deptParams, setDeptParams] = useState({});
 
   const handleCancel = () => {
     setAddFormVisible(false);
     setEditItem({});
     setLoading(false);
   };
+  const changeUnloadingFarm = (option: any) => {
+    console.log(option, 'option');
+    let params: any = {};
+    if (option.length === 3) {
+      const dept = option[1];
+      const child = option[2];
+      params.deptCode = dept.value;
+      params.deptName = dept.label;
+      params.childDeptCode = child.value;
+      params.childDeptName = child.label;
+    } else if (option == 2) {
+      const dept = option[1];
+      params.deptCode = dept.value;
+      params.deptName = dept.label;
+    }
+    setDeptParams(params);
+  };
   const onFinish = async (values: any) => {
     setLoading(true);
-    const {
-      userName,
-      nickName,
-      phonenumber,
-      sex,
-      status,
-      remark,
-      deptName,
-      // password,
-      email,
-      userType,
-    } = values;
-    let params = {
-      userName,
-      nickName,
-      deptName: deptName[0].label,
-      deptId: deptName[0].id,
-      phonenumber,
-      sex,
-      status,
-      remark,
-      email,
-      userType,
-      // deptId: selectDeptId==''? oldDeptId:parseInt(selectDeptId),
+    const { specialFlag, deptCode, regionId, ...rest } = values;
+    const region = deptList.find((it) => it.deptId === regionId);
+    const params = {
+      ...deptParams,
+      ...rest,
+      specialFlag: specialFlag ? 1 : 0,
+      regionName: region.deptName,
     };
-    const { userId } = editItem;
-    if (userId) {
-      UsersUpdate({ ...params, userId: userId })
+
+    const { id } = editItem;
+    if (id) {
+      updateSigner({ ...params, id })
         .then((res: any) => {
           if (res.code == 200) {
             message.success('编辑成功！');
@@ -98,10 +110,8 @@ const AddForm: React.FC<addFromProps> = (props) => {
           setLoading(false);
         });
     } else {
-      const { data } = await getEncryptKey({});
-      UsersAdd({
+      addSigner({
         ...params,
-        password: encryption(data, phonenumber),
       })
         .then((res: any) => {
           if (res.code == 200) {
@@ -117,11 +127,10 @@ const AddForm: React.FC<addFromProps> = (props) => {
         });
     }
   };
-
   return (
     <Modal
       width={800}
-      title={editItem.userId ? '编辑用户' : '新增用户'}
+      title={editItem.id ? '编辑用户' : '新增用户'}
       footer={null}
       destroyOnClose={true}
       visible={addFormVisible}
@@ -144,25 +153,40 @@ const AddForm: React.FC<addFromProps> = (props) => {
       >
         <Row>
           <Col span={12}>
-            <Form.Item label="选择部门" name="deptName" rules={[{ required: true }]}>
-              {/* <Select>
-                {deptList.map((it: any) => {
+            <Form.Item label="大区" name="regionId" rules={[{ required: true }]}>
+              <Select>
+                {deptList.map((it) => {
                   return (
                     <Option key={it.deptId} value={it.deptId}>
                       {it.deptName}
                     </Option>
                   );
                 })}
-              </Select> */}
-              <Cascader
+              </Select>
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item label="选择部门" name="deptCode" rules={[{ required: true }]}>
+              {/* <Cascader
                 options={allLevelLoadingFactory}
-                // onChange={(value, option) => changeUnloadingFarm(option)}
+                onChange={(value, option) => changeUnloadingFarm(option)}
                 placeholder="选择或模糊搜索"
                 showSearch
                 changeOnSelect
                 multiple={false}
                 maxTagCount={1}
                 showCheckedStrategy="SHOW_CHILD"
+              /> */}
+              <CustomCascader
+                newValue={{
+                  label: editItem.childDeptName ? editItem.childDeptName : editItem.deptName,
+                  value: editItem.childDeptCode ? editItem.childDeptCode : editItem.deptCode,
+                }}
+                options={allLevelLoadingFactory}
+                placeholder="请选择或模糊搜索"
+                addplaceholder="手动录入选项"
+                changeOnSelect
+                onChange={(value, option) => changeUnloadingFarm(option)}
               />
             </Form.Item>
           </Col>
@@ -198,15 +222,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
               <Input />
             </Form.Item>
           </Col>
-
-          <Col span={12}>
-            <Form.Item label="状态" name="state">
-              <Radio.Group>
-                <Radio value="0">正常</Radio>
-                <Radio value="1">停用</Radio>
-              </Radio.Group>
-            </Form.Item>
-          </Col>
           <Col span={12}>
             <Form.Item
               label="用户类型"
@@ -226,6 +241,19 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   );
                 })}
               </Select>
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item label="状态" name="state">
+              <Radio.Group>
+                <Radio value={0}>正常</Radio>
+                <Radio value={1}>停用</Radio>
+              </Radio.Group>
+            </Form.Item>
+          </Col>
+          <Col span={12}>
+            <Form.Item label="是否特殊养户" name="specialFlag" valuePropName="checked">
+              <Switch />
             </Form.Item>
           </Col>
         </Row>
