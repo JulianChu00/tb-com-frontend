@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-09-06 10:29:18
+ * @LastEditTime: 2024-09-12 15:20:18
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -19,7 +19,8 @@ import {
   message,
   Modal,
   Space,
-  Popover,
+  Image,
+  Badge,
 } from 'antd';
 import _ from 'lodash';
 import { history } from 'umi';
@@ -42,6 +43,7 @@ import { getTruckDistanceOnline, getDictDataList, queryRouterPath } from '@/serv
 import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
 import { handleAutoCalc } from '@/services/Logistics';
+import ImagePreview from '@/components/ImagePreview';
 function isFound(arr1: any, arr2: any, isPigOrder: boolean) {
   let found = false;
   // 如果是安徽大区 只能是生猪才能看见
@@ -66,7 +68,9 @@ export default function MileageCost(props: any) {
   const { initialState } = useModel('@@initialState');
   const currentUserDepts = initialState?.currentUser?.depts; //当前登录人角色
   const currentUser = currentUserDepts ? currentUserDepts.map((it) => it.deptId) : [];
-
+  const envHost = sessionStorage.getItem('host');
+  const [imgIds, setImgIds] = useState([]);
+  const [visible, setVisible] = useState(false);
   const rightRole = [356, 103, 203, 105, 202]; //东营、泰荷、物流中心 、江苏大区，安徽大区（只有生猪能看）能看
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
 
@@ -92,6 +96,10 @@ export default function MileageCost(props: any) {
 
   const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
   const freightInfo = mileageAndFeeInfo.freightInfo || {};
+  const { roadTollPic, otherFeePic } = freightInfo;
+  const roadTollPicList: any = roadTollPic ? roadTollPic?.split(';') : [];
+  const otherFeePicList: any = otherFeePic ? otherFeePic?.split(';') : [];
+
   const [closeVisible, setCloseVisible] = useState(journeyInfo.minMileage ? true : false);
   const { orderType } = orderInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
@@ -500,6 +508,11 @@ export default function MileageCost(props: any) {
 
   return (
     <>
+      {visible ? (
+        <ImagePreview imgVisible={visible} setImgVisible={setVisible} imgIds={imgIds} />
+      ) : (
+        ''
+      )}
       {trunkRoutePolicyVisible ? <TrunkRoutePolicyModal {...trunkRoutePolicyModalProps} /> : ''}
       <Divider>里程&费用信息</Divider>
       <Descriptions bordered column={4}>
@@ -761,6 +774,24 @@ export default function MileageCost(props: any) {
                 }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.roadToll')}
+              {roadTollPicList.length ? (
+                <Badge size="small" count={roadTollPicList.length > 1 ? roadTollPicList.length : 0}>
+                  <Image
+                    preview={{ visible: false }}
+                    width={80}
+                    height={50}
+                    src={`${envHost}logistics/fileUploadBase/download?id=${roadTollPicList?.[0]}`}
+                    onClick={() => {
+                      setImgIds(roadTollPicList);
+                      setTimeout(() => {
+                        setVisible(true);
+                      }, 100);
+                    }}
+                  />
+                </Badge>
+              ) : (
+                ''
+              )}
             </Descriptions.Item>
             <Descriptions.Item label="垫付油费" className={styles.rowStyle}>
               <InputNumber

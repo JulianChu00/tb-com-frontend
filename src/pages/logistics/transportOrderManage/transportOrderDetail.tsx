@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-09-11 09:34:14
+ * @LastEditTime: 2024-09-12 15:26:52
  */
 import { useState, useEffect } from 'react';
 import {
@@ -138,7 +138,7 @@ export default function TransportOrderDetail(props: object) {
       const { transportGoodsList, transportOrderInfo, mileageAndFeeInfo, orderInfo, feedReweight } =
         result.data;
       const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
-
+      const orderType = orderInfo.orderType;
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
       const lackQuantitySum = getArraySum(transportGoodsList, 'lackQuantity');
       // const lossQuantitySum = getArraySum(transportGoodsList, 'lossQuantity');
@@ -184,6 +184,9 @@ export default function TransportOrderDetail(props: object) {
           ...mileageAndFeeInfo,
           journeyInfo: {
             ...journeyInfo,
+            // 饲料单子结算里程  默认是结算运距
+            settlementMileage:
+              orderType === '1' ? journeyInfo.referMileage : journeyInfo.settlementMileage,
             gpsFullMileage: gpsFullMileage || journeyInfo.gpsFullMileage || 0,
             gpsLoadedVehicleMileage:
               gpsLoadedVehicleMileage || journeyInfo.gpsLoadedVehicleMileage || 0,
