@@ -2,7 +2,7 @@
  * @Author: 你的名字
  * @Date: 2024-08-02 13:11:04
  * @LastEditors: Please set LastEditors
- * @LastEditTime: 2024-08-22 12:29:47
+ * @LastEditTime: 2024-09-12 11:41:08
  * @FilePath: \tb-com-frontend\src\pages\logistics\orderListManage\components\ReceiveGoodsTable.tsx
  * @Description:
  */
@@ -20,6 +20,7 @@ export default function ReceiveGoodsTable(props: any) {
     feedReweight,
     feedReweightDetail,
     transportOrderInfo,
+    transportOrderNode,
   } = detailInfo;
   const [imgVisible, setVisible] = useState(false);
   const [imgIds, setImgIds] = useState([]);
@@ -41,10 +42,10 @@ export default function ReceiveGoodsTable(props: any) {
   const isFeedOrder = orderType == '1'; // 饲料订单
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
 
-  // 找出当前运输单的签收数据
-  const signData = feedReweightDetail
-    ? feedReweightDetail.find((it) => it.transportOrderNo === transportOrderInfo.transportOrderNo)
-    : null;
+  // 找出当前运输单的卸货点
+  const unloadPoint = transportOrderNode.find((it) => it.nodeType == 2);
+  // 有签收 标记
+  let signData = unloadPoint.otherValue ? unloadPoint : {};
 
   let allGoodsType = isPigOrder ? allPigType : isFeedOrder ? allFeedType : [];
   // 输入操作
