@@ -1843,6 +1843,7 @@ export default function OrderListManage(props: any) {
       return;
     }
     setOrderDetail(result.data);
+
     const map = {
       fill: setFillOpen,
       changeCar: setChangeCarOpen,

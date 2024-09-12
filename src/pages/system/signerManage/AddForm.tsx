@@ -3,14 +3,13 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2024-09-11 17:08:20
+ * @LastEditTime: 2024-09-12 08:55:10
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState,  } from 'react';
 import {
   Radio,
   Select,
-  Tree,
   Modal,
   Form,
   Row,
@@ -18,7 +17,6 @@ import {
   Input,
   message,
   Button,
-  Cascader,
   Switch,
 } from 'antd';
 import { addSigner, updateSigner } from '@/services/System';
@@ -36,16 +34,6 @@ interface addFromProps {
   typeList: any;
 }
 
-const getUserType = (typeList: any) => {
-  let data = [];
-  for (let key in typeList) {
-    data.push({
-      value: key,
-      label: typeList[key],
-    });
-  }
-  return data;
-};
 const AddForm: React.FC<addFromProps> = (props) => {
   const {
     refreshData,
