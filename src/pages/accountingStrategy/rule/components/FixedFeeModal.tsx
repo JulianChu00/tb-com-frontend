@@ -372,9 +372,13 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
           <p style={{ color: 'red', fontSize: '12px', marginTop: '10px' }}>
             *注意：此处仅支持删除，对于整体维护的固定费用项，若当前不需要计算的，关闭后，系统结算时将不考虑下表以外的计费项，请注意！！！
           </p>
-          <Button onClick={handleAudit} type="primary">
-            提交审核
-          </Button>
+          {isShowAction(currentRow.deptName) ? (
+            <Button onClick={handleAudit} type="primary">
+              提交审核
+            </Button>
+          ) : (
+            ''
+          )}
         </Space>
         <Table
           className={styles.proTable}

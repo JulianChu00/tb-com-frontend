@@ -1329,51 +1329,74 @@ function FeedTable(props: any, ref: any) {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
             const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
-            if (record.id === editRowkey) {
-              return (
-                <>
-                  {goodsList.map((item: any, index: number) => {
-                    return (
-                      <div style={{ marginBottom: '6px' }}>
-                        {item.goodsName}&nbsp;&nbsp;
-                        <InputNumber
-                          controls={false}
-                          value={item.avgWeight ? (+item.avgWeight).toFixed(2) : ''}
-                          precision={2}
-                          onChange={(value) => {
-                            changeGoodsInfoJson(item.goodsName, value, record.id);
-                          }}
-                        />
-                      </div>
-                    );
-                  })}
-                </>
-              );
-            } else {
-              return (
-                <>
-                  {goodsList.map((item: any, index: number) => {
-                    return (
-                      <Tooltip
-                        placement="top"
-                        key={index}
-                        title={
-                          <div>
-                            <span>死亡数：【{deathQuantity}头】</span>
-                            <span>缺少数：【{lackQuantity}头】</span>
-                            <div>备注说明:{deathRemark}</div>
-                          </div>
-                        }
-                      >
+            return (
+              <>
+                {goodsList.map((item: any, index: number) => {
+                  return (
+                    <Tooltip
+                      placement="top"
+                      key={index}
+                      title={
                         <div>
-                          {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+                          <span>死亡数：【{deathQuantity}头】</span>
+                          <span>缺少数：【{lackQuantity}头】</span>
+                          <div>备注说明:{deathRemark}</div>
                         </div>
-                      </Tooltip>
-                    );
-                  })}
-                </>
-              );
-            }
+                      }
+                    >
+                      <div>
+                        {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+                      </div>
+                    </Tooltip>
+                  );
+                })}
+              </>
+            );
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <>
+            //       {goodsList.map((item: any, index: number) => {
+            //         return (
+            //           <div style={{ marginBottom: '6px' }}>
+            //             {item.goodsName}&nbsp;&nbsp;
+            //             <InputNumber
+            //               controls={false}
+            //               value={item.avgWeight ? (+item.avgWeight).toFixed(2) : ''}
+            //               precision={2}
+            //               onChange={(value) => {
+            //                 changeGoodsInfoJson(item.goodsName, value, record.id);
+            //               }}
+            //             />
+            //           </div>
+            //         );
+            //       })}
+            //     </>
+            //   );
+            // } else {
+            //   return (
+            //     <>
+            //       {goodsList.map((item: any, index: number) => {
+            //         return (
+            //           <Tooltip
+            //             placement="top"
+            //             key={index}
+            //             title={
+            //               <div>
+            //                 <span>死亡数：【{deathQuantity}头】</span>
+            //                 <span>缺少数：【{lackQuantity}头】</span>
+            //                 <div>备注说明:{deathRemark}</div>
+            //               </div>
+            //             }
+            //           >
+            //             <div>
+            //               {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+            //             </div>
+            //           </Tooltip>
+            //         );
+            //       })}
+            //     </>
+            //   );
+            // }
           },
         },
       ],
@@ -1567,6 +1590,16 @@ function FeedTable(props: any, ref: any) {
             }
             return <span>{text || 0}</span>;
           },
+        },
+        {
+          title: '其他费用',
+          dataIndex: 'otherExpenses',
+          key: 'otherExpenses',
+          width: 90,
+          align: align,
+          search: false,
+          hideInTable: hideColumns(displayColumns, 'otherExpenses'),
+          sorter: (a: any, b: any) => a.otherExpenses - b.otherExpenses,
         },
         {
           title: '吨位运费',
@@ -2072,6 +2105,7 @@ function FeedTable(props: any, ref: any) {
     loadedVehicleNavigationMileage,
     settlementMileage,
     heavyVehicleToll,
+    otherExpenses,
     tonnageFreight,
     rentalFee,
     lossPenalty,
@@ -2103,6 +2137,7 @@ function FeedTable(props: any, ref: any) {
       },
       { value: settlementMileage, hideInTable: hideColumns(displayColumns, 'settlementMileage') },
       { value: heavyVehicleToll, hideInTable: hideColumns(displayColumns, 'heavyVehicleToll') },
+      { value: otherExpenses, hideInTable: hideColumns(displayColumns, 'otherExpenses') },
       { value: tonnageFreight, hideInTable: hideColumns(displayColumns, 'tonnageFreight') },
       { value: rentalFee, hideInTable: hideColumns(displayColumns, 'rentalFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },

@@ -415,9 +415,13 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
               *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
             </span>
           </div>
-          <Button type="primary" onClick={handleAudit}>
-            提交审核
-          </Button>
+          {isShowAction(currentRow.deptName) ? (
+            <Button type="primary" onClick={handleAudit}>
+              提交审核
+            </Button>
+          ) : (
+            ''
+          )}
         </div>
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-09-06 11:09:49
+ * @LastEditTime: 2024-09-14 09:12:19
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Button, Form, InputRef } from 'antd';
@@ -65,7 +65,12 @@ import {
 } from '../util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
-import { carrierFeedDisplayColumns, DATE_RANGE, SETTLE_EXPORT_CARRIER_FEED } from '@/utils/common';
+import {
+  carrierFeedDisplayColumns,
+  DATE_RANGE,
+  IMAGE_PATH,
+  SETTLE_EXPORT_CARRIER_FEED,
+} from '@/utils/common';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
 import { differenceBy, differenceWith, filter } from 'lodash';
 import type { DataType } from '@/type';
@@ -1807,6 +1812,32 @@ function FeedTable(props: any, ref: any) {
           },
         },
         {
+          title: '其他费用',
+          dataIndex: 'otherExpenses',
+          key: 'otherExpenses',
+          width: 90,
+          align: align,
+          search: false,
+          hideInTable: hideColumns(displayColumns, 'otherExpenses'),
+          sorter: (a: any, b: any) => a.otherExpenses - b.otherExpenses,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  style={{ width: '100%' }}
+                  controls={false}
+                  value={text}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'otherExpenses', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
           title: '吨位运费',
           dataIndex: 'tonnageFreight',
           key: 'tonnageFreight',
@@ -2297,6 +2328,7 @@ function FeedTable(props: any, ref: any) {
     heavyVehicleToll,
     tollFee,
     fuelFee,
+    otherExpenses,
     tonnageFreight,
     lossPenalty,
     total,
@@ -2335,6 +2367,7 @@ function FeedTable(props: any, ref: any) {
       { value: tollFee, hideInTable: hideColumns(displayColumns, 'tollFee') },
       { value: fuelFee, hideInTable: hideColumns(displayColumns, 'fuelFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
+      { value: otherExpenses, hideInTable: hideColumns(displayColumns, 'otherExpenses') },
       { value: tonnageFreight, hideInTable: hideColumns(displayColumns, 'tonnageFreight') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },

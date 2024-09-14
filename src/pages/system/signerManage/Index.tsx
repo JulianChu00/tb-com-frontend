@@ -3,11 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2024-09-11 17:54:25
+ * @LastEditTime: 2024-09-13 16:03:17
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Modal, Popconfirm, Select, Space } from 'antd';
+import { Button, message, Modal, Popconfirm, Select, Space, Tag } from 'antd';
 import { getFarmerCustodianList, updateSigner, stateChange, deleteSigner } from '@/services/System';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
@@ -258,6 +258,17 @@ export default function UserManage() {
     },
 
     {
+      title: '是否特殊养户',
+      ellipsis: true,
+      align: 'center',
+      dataIndex: 'createTime',
+      search: false,
+      render: (text: any, record: any) => {
+        // specialFlag 0 否   1 是
+        return record.specialFlag ? <Tag color="#108ee9">是</Tag> : <Tag>否</Tag>;
+      },
+    },
+    {
       title: '创建时间',
       ellipsis: true,
       align: 'center',
@@ -391,7 +402,7 @@ export default function UserManage() {
             key="create"
             type="primary"
             onClick={() => {
-              setEditItem({ state: 1 });
+              setEditItem({ state: 0 });
               setAddFormVisible(true);
             }}
           >

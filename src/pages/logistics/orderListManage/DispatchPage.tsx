@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-08-29 16:50:38
+ * @LastEditTime: 2024-09-14 10:24:19
  */
 import { useState, useEffect, useRef } from 'react';
 import { ApartmentOutlined, LeftOutlined, WarningOutlined } from '@ant-design/icons';
@@ -175,6 +175,7 @@ export default function DispatchPage(props: object) {
         ? moment(new Date(unloadingTime)).format('YYYY-MM-DD 06:00:00')
         : '';
       result.data.orderInfo.loadingTime = result.data.orderInfo.loadingTime || defaultTime;
+      result.data.orderInfo.unloadingTime = result.data.orderInfo.loadingTime || defaultTime;
       // const loadingTime = result.data.orderInfo.loadingTime || defaultTime; //装货日期
       // // 装货时间在当前日期之前  就置空
       // if (moment(loadingTime) <= moment()) {

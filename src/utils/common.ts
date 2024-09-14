@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-09-06 16:11:21
+ * @LastEditTime: 2024-09-14 09:37:21
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -1052,6 +1052,12 @@ export const carrierFeedDisplayColumns = [
     exportTitle: '罚款',
   },
   {
+    key: 'otherExpenses',
+    title: '其他费用',
+    description: '结算数据(单位：元)',
+    exportTitle: '其他费用',
+  },
+  {
     key: 'tonnageFreight',
     title: '吨位运费',
     description: '里程数据',
@@ -1447,6 +1453,13 @@ export const customerFeedDisplayColumns = [
     title: '重车过桥过路费',
     description: '结算数据(单位：元)',
     exportTitle: '重车过桥过路费',
+  },
+
+  {
+    key: 'otherExpenses',
+    title: '其他费用',
+    description: '结算数据(单位：元)',
+    exportTitle: '其他费用',
   },
   {
     key: 'tonnageFreight',
@@ -1893,6 +1906,12 @@ export const regionCarrierFeedDisplayColumns = [
     exportTitle: '罚款',
   },
   {
+    key: 'otherExpenses',
+    title: '其他费用',
+    description: '结算数据(单位：元)',
+    exportTitle: '其他费用',
+  },
+  {
     key: 'tonnageFreight',
     title: '吨位运费',
     description: '里程数据',
@@ -2269,6 +2288,12 @@ export const regionCenterFeedDisplayColumns = [
     title: '重车过桥过路费',
     description: '结算数据(单位：元)',
     exportTitle: '重车过桥过路费',
+  },
+  {
+    key: 'otherExpenses',
+    title: '其他费用',
+    description: '结算数据(单位：元)',
+    exportTitle: '其他费用',
   },
   {
     key: 'tonnageFreight',
@@ -3121,6 +3146,7 @@ export const SETTLE_EXPORT_CARRIER_FEED = [
   '油费',
   '罚款',
   '租赁费（包月）',
+  '其他费用',
   '吨位运费',
   '预结算金额',
   '结算金额',
