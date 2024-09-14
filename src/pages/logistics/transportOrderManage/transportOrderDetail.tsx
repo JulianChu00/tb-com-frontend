@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-09-12 15:44:43
+ * @LastEditTime: 2024-09-14 10:57:56
  */
 import { useState, useEffect } from 'react';
 import {
@@ -184,9 +184,13 @@ export default function TransportOrderDetail(props: object) {
           ...mileageAndFeeInfo,
           journeyInfo: {
             ...journeyInfo,
-            // 饲料单子结算里程
+            // 饲料单子 结算里程 未完成默认是结算运距
             settlementMileage:
-              orderType === '1' ? journeyInfo.referMileage : journeyInfo.settlementMileage,
+              orderType === '1'
+                ? transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+                  ? journeyInfo.settlementMileage
+                  : journeyInfo.referMileage
+                : journeyInfo.settlementMileage,
             gpsFullMileage: gpsFullMileage || journeyInfo.gpsFullMileage || 0,
             gpsLoadedVehicleMileage:
               gpsLoadedVehicleMileage || journeyInfo.gpsLoadedVehicleMileage || 0,

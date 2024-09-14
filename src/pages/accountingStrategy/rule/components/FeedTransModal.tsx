@@ -325,6 +325,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                 onClick={() => {
                   handleUpdateRoute(record);
                 }}
+                disabled={!isShowAction(currentRow.deptName)}
               >
                 上传附件
               </Button>
@@ -337,6 +338,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             onClick={() => {
               handleUpdateRoute(record);
             }}
+            disabled={!isShowAction(currentRow.deptName)}
           >
             上传附件
           </Button>
@@ -905,23 +907,34 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           </Form.Item>
         </Form>
         <Space style={{ marginBottom: 10 }}>
-          <Button type="primary" onClick={showNoticeModal}>
-            新增一行
-          </Button>
+          {isShowAction(currentRow.deptName) ? (
+            <Button type="primary" onClick={showNoticeModal}>
+              新增一行
+            </Button>
+          ) : (
+            ''
+          )}
+
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
           </span>
-          <Button
-            type="primary"
-            onClick={handleAudit}
-            disabled={loading || !selectedRowKeys.length}
-            loading={loading}
-          >
-            提交审核
-          </Button>
-          <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
-            批量删除
-          </Button>
+          {isShowAction(currentRow.deptName) ? (
+            <>
+              <Button
+                type="primary"
+                onClick={handleAudit}
+                disabled={loading || !selectedRowKeys.length}
+                loading={loading}
+              >
+                提交审核
+              </Button>
+              <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
+                批量删除
+              </Button>
+            </>
+          ) : (
+            ''
+          )}
         </Space>
 
         <EditableProTable

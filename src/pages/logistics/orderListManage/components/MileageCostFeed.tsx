@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-09-12 15:20:18
+ * @LastEditTime: 2024-09-14 11:48:17
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -597,7 +597,11 @@ export default function MileageCost(props: any) {
       <Row className={styles.mileWarp}>
         <Col className={styles.extraLayout} xs={24} sm={24} md={24} lg={24} xl={24} xxl={12}>
           <Descriptions title="里程信息" bordered column={1}>
-            <Descriptions.Item label="结算运距" className={styles.rowStyle}>
+            <Descriptions.Item
+              label="结算运距"
+              className={styles.rowStyle}
+              contentStyle={{ background: '#fafafa' }}
+            >
               <InputNumber
                 disabled={true}
                 min={0}
@@ -607,7 +611,11 @@ export default function MileageCost(props: any) {
                 value={journeyInfo.referMileage}
               />
             </Descriptions.Item>
-            <Descriptions.Item label="吨公里运价(元/吨*公里)" className={styles.rowStyle}>
+            <Descriptions.Item
+              label="吨公里运价(元/吨*公里)"
+              className={styles.rowStyle}
+              contentStyle={{ background: '#fafafa' }}
+            >
               <InputNumber
                 min={0}
                 maxLength={50}
@@ -617,7 +625,11 @@ export default function MileageCost(props: any) {
                 value={journeyInfo.referPrice}
               />
             </Descriptions.Item>
-            <Descriptions.Item label="吨运价(元/吨)" className={styles.rowStyle}>
+            <Descriptions.Item
+              label="吨运价(元/吨)"
+              className={styles.rowStyle}
+              contentStyle={{ background: '#fafafa' }}
+            >
               <InputNumber
                 min={0}
                 maxLength={50}
@@ -626,6 +638,38 @@ export default function MileageCost(props: any) {
                 precision={2}
                 value={journeyInfo.unitPrice}
               />
+            </Descriptions.Item>
+            <Descriptions.Item label="*结算里程" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={isDisabled}
+                width="100%"
+                className={`${
+                  isDisabled ||
+                  (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
+                    ? ''
+                    : styles.error
+                }`}
+                value={journeyInfo.settlementMileage}
+                onChange={(e) => {
+                  inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
+                }}
+              />
+              <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  display:
+                    isDisabled ||
+                    (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
+                      ? 'none'
+                      : 'block',
+                }}
+              >
+                必填且大于零
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="*重车里程(KM)" className={styles.rowStyle}>
               <InputNumber

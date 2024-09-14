@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-09-06 11:09:59
+ * @LastEditTime: 2024-09-14 09:22:29
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -60,6 +60,7 @@ import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/servi
 import { cloneDeep, differenceBy, differenceWith, filter } from 'lodash';
 import {
   DATE_RANGE,
+  IMAGE_PATH,
   regionCarrierFeedDisplayColumns,
   SETTLE_EXPORT_CARRIER_FEED,
 } from '@/utils/common';
@@ -1676,51 +1677,74 @@ function FeedTable(props: any, ref: any) {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
             const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
-            if (record.id === editRowkey) {
-              return (
-                <>
-                  {goodsList.map((item: any, index: number) => {
-                    return (
-                      <div style={{ marginBottom: '6px' }} key={index}>
-                        {item.goodsName}&nbsp;&nbsp;
-                        <InputNumber
-                          controls={false}
-                          value={item.avgWeight ? (+item.avgWeight).toFixed(2) : ''}
-                          precision={2}
-                          onChange={(value) => {
-                            changeGoodsInfoJson(item.goodsName, value, record.id);
-                          }}
-                        />
-                      </div>
-                    );
-                  })}
-                </>
-              );
-            } else {
-              return (
-                <>
-                  {goodsList.map((item: any, index: number) => {
-                    return (
-                      <Tooltip
-                        placement="top"
-                        key={index}
-                        title={
-                          <div>
-                            <span>死亡数：【{deathQuantity}头】</span>
-                            <span>缺少数：【{lackQuantity}头】</span>
-                            <div>备注说明:{deathRemark}</div>
-                          </div>
-                        }
-                      >
+            return (
+              <>
+                {goodsList.map((item: any, index: number) => {
+                  return (
+                    <Tooltip
+                      placement="top"
+                      key={index}
+                      title={
                         <div>
-                          {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+                          <span>死亡数：【{deathQuantity}头】</span>
+                          <span>缺少数：【{lackQuantity}头】</span>
+                          <div>备注说明:{deathRemark}</div>
                         </div>
-                      </Tooltip>
-                    );
-                  })}
-                </>
-              );
-            }
+                      }
+                    >
+                      <div>
+                        {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+                      </div>
+                    </Tooltip>
+                  );
+                })}
+              </>
+            );
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <>
+            //       {goodsList.map((item: any, index: number) => {
+            //         return (
+            //           <div style={{ marginBottom: '6px' }} key={index}>
+            //             {item.goodsName}&nbsp;&nbsp;
+            //             <InputNumber
+            //               controls={false}
+            //               value={item.avgWeight ? (+item.avgWeight).toFixed(2) : ''}
+            //               precision={2}
+            //               onChange={(value) => {
+            //                 changeGoodsInfoJson(item.goodsName, value, record.id);
+            //               }}
+            //             />
+            //           </div>
+            //         );
+            //       })}
+            //     </>
+            //   );
+            // } else {
+            //   return (
+            //     <>
+            //       {goodsList.map((item: any, index: number) => {
+            //         return (
+            //           <Tooltip
+            //             placement="top"
+            //             key={index}
+            //             title={
+            //               <div>
+            //                 <span>死亡数：【{deathQuantity}头】</span>
+            //                 <span>缺少数：【{lackQuantity}头】</span>
+            //                 <div>备注说明:{deathRemark}</div>
+            //               </div>
+            //             }
+            //           >
+            //             <div>
+            //               {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+            //             </div>
+            //           </Tooltip>
+            //         );
+            //       })}
+            //     </>
+            //   );
+            // }
           },
         },
       ],
@@ -2008,6 +2032,32 @@ function FeedTable(props: any, ref: any) {
                   precision={2}
                   onChange={(value) => {
                     handleInputChange(value, 'lossPenalty', record.id);
+                  }}
+                />
+              );
+            }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '其他费用',
+          dataIndex: 'otherExpenses',
+          key: 'otherExpenses',
+          width: 90,
+          align: align,
+          search: false,
+          hideInTable: hideColumns(displayColumns, 'otherExpenses'),
+          sorter: (a: any, b: any) => a.otherExpenses - b.otherExpenses,
+          render: (text: string, record: any) => {
+            if (record.id === editRowkey) {
+              return (
+                <InputNumber
+                  style={{ width: '100%' }}
+                  controls={false}
+                  value={text}
+                  precision={2}
+                  onChange={(value) => {
+                    handleInputChange(value, 'otherExpenses', record.id);
                   }}
                 />
               );
@@ -2433,6 +2483,7 @@ function FeedTable(props: any, ref: any) {
     heavyVehicleToll,
     tollFee,
     fuelFee,
+    otherExpenses,
     tonnageFreight,
     lossPenalty,
     total,
@@ -2469,6 +2520,7 @@ function FeedTable(props: any, ref: any) {
       { value: tollFee, hideInTable: hideColumns(displayColumns, 'tollFee') },
       { value: fuelFee, hideInTable: hideColumns(displayColumns, 'fuelFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
+      { value: otherExpenses, hideInTable: hideColumns(displayColumns, 'otherExpenses') },
       { value: tonnageFreight, hideInTable: hideColumns(displayColumns, 'tonnageFreight') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },

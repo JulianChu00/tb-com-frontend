@@ -3,22 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2024-09-12 08:55:10
+ * @LastEditTime: 2024-09-13 16:14:46
  */
 
-import React, { useState,  } from 'react';
-import {
-  Radio,
-  Select,
-  Modal,
-  Form,
-  Row,
-  Col,
-  Input,
-  message,
-  Button,
-  Switch,
-} from 'antd';
+import React, { useState } from 'react';
+import { Radio, Select, Modal, Form, Row, Col, Input, message, Button, Switch } from 'antd';
 import { addSigner, updateSigner } from '@/services/System';
 import CustomCascader from '@/components/CascaderCustom';
 
@@ -55,7 +44,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
     setLoading(false);
   };
   const changeUnloadingFarm = (option: any) => {
-    console.log(option, 'option');
     let params: any = {};
     if (option.length === 3) {
       const dept = option[1];
@@ -64,20 +52,30 @@ const AddForm: React.FC<addFromProps> = (props) => {
       params.deptName = dept.label;
       params.childDeptCode = child.value;
       params.childDeptName = child.label;
-    } else if (option == 2) {
+    } else if (option.length == 2) {
       const dept = option[1];
       params.deptCode = dept.value;
       params.deptName = dept.label;
+      params.childDeptCode = '';
+      params.childDeptName = '';
     }
-    setDeptParams(params);
+    setEditItem({
+      ...editItem,
+      ...params,
+    });
   };
   const onFinish = async (values: any) => {
     setLoading(true);
-    const { specialFlag, deptCode, regionId, ...rest } = values;
+    const { specialFlag, regionId, ...rest } = values;
+    const { deptCode, deptName, childDeptCode, childDeptName } = editItem;
     const region = deptList.find((it) => it.deptId === regionId);
     const params = {
-      ...deptParams,
       ...rest,
+      regionId,
+      deptCode,
+      deptName,
+      childDeptCode,
+      childDeptName,
       specialFlag: specialFlag ? 1 : 0,
       regionName: region.deptName,
     };
@@ -142,7 +140,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
         <Row>
           <Col span={12}>
             <Form.Item label="大区" name="regionId" rules={[{ required: true }]}>
-              <Select>
+              <Select disabled={editItem.id}>
                 {deptList.map((it) => {
                   return (
                     <Option key={it.deptId} value={it.deptId}>
@@ -155,16 +153,6 @@ const AddForm: React.FC<addFromProps> = (props) => {
           </Col>
           <Col span={12}>
             <Form.Item label="选择部门" name="deptCode" rules={[{ required: true }]}>
-              {/* <Cascader
-                options={allLevelLoadingFactory}
-                onChange={(value, option) => changeUnloadingFarm(option)}
-                placeholder="选择或模糊搜索"
-                showSearch
-                changeOnSelect
-                multiple={false}
-                maxTagCount={1}
-                showCheckedStrategy="SHOW_CHILD"
-              /> */}
               <CustomCascader
                 newValue={{
                   label: editItem.childDeptName ? editItem.childDeptName : editItem.deptName,
@@ -207,7 +195,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 },
               ]}
             >
-              <Input />
+              <Input disabled={editItem.id} />
             </Form.Item>
           </Col>
           <Col span={12}>
@@ -220,7 +208,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 },
               ]}
             >
-              <Select>
+              <Select disabled={editItem.id}>
                 {typeList.map((it: any) => {
                   return (
                     <Option key={it.value} value={it.value}>
@@ -233,7 +221,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           </Col>
           <Col span={12}>
             <Form.Item label="状态" name="state">
-              <Radio.Group>
+              <Radio.Group disabled={editItem.id}>
                 <Radio value={0}>正常</Radio>
                 <Radio value={1}>停用</Radio>
               </Radio.Group>
@@ -241,7 +229,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           </Col>
           <Col span={12}>
             <Form.Item label="是否特殊养户" name="specialFlag" valuePropName="checked">
-              <Switch />
+              <Switch disabled={editItem.id} />
             </Form.Item>
           </Col>
         </Row>

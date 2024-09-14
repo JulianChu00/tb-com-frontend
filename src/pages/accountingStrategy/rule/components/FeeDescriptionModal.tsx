@@ -262,9 +262,13 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
           <Button disabled style={{ marginBottom: '10px' }}>
             新增一行
           </Button>
-          <Button type="primary" onClick={handleAudit} style={{ marginBottom: '10px' }}>
-            提交审核
-          </Button>
+          {isShowAction(currentRow.deptName) ? (
+            <Button type="primary" onClick={handleAudit} style={{ marginBottom: '10px' }}>
+              提交审核
+            </Button>
+          ) : (
+            ''
+          )}
         </Space>
         <EditableProTable
           className={styles.proTable}

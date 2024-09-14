@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2024-08-29 16:51:38
+ * @LastEditTime: 2024-09-14 10:09:03
  */
 import React, { Fragment, useState } from 'react';
 import { message } from 'antd';
@@ -14,6 +14,7 @@ import BasicMsgInput from './BasicMsgInput';
 import { getFarmerContactPerson } from '@/services/Logistics';
 interface BasicMagProps {
   detailInfo: object;
+  fromCreate: boolean;
   updateData: (value: any, key: string) => void;
 }
 const BasicMag: React.FC<BasicMagProps> = (props: any) => {
@@ -27,6 +28,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     getUnloadingFarmOptions,
     allLevelLoadingFactory,
     orderStatusObj,
+    fromCreate,
   } = props;
   const { orderInfo = {}, transportOrderInfo = {} } = detailInfo;
   const { orderType = null } = orderInfo;
@@ -58,6 +60,10 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       } catch (err) {
         console.log(err);
       }
+    } else if (key === 'loadingTime') {
+      // 新建订单页面 默认卸货日期=装货日期
+      const obj = { ...orderInfo, [key]: value, unloadingTime: value };
+      updateData(obj, 'orderInfo');
     } else {
       const obj = { ...orderInfo, [key]: value };
       updateData(obj, 'orderInfo');
@@ -289,6 +295,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     inputTransportOrderInfo,
     allLevelLoadingFactory,
     orderStatusObj,
+    fromCreate,
   };
   return (
     <Fragment>
