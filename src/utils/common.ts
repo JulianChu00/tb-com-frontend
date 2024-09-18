@@ -2315,9 +2315,15 @@ export const regionCenterFeedDisplayColumns = [
   },
   {
     key: 'total',
-    title: '合计(元)',
+    title: '预结算金额',
     description: '',
-    exportTitle: '合计运费',
+    exportTitle: '预结算金额',
+  },
+  {
+    key: 'specialAmount',
+    title: '结算金额',
+    description: '',
+    exportTitle: '结算金额',
   },
   {
     key: 'remark',
