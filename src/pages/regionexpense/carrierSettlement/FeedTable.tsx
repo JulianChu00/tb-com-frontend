@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-09-18 13:14:57
+ * @LastEditTime: 2024-09-18 14:41:42
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -894,6 +894,7 @@ function FeedTable(props: any, ref: any) {
     const params = {
       ...values,
       id: selectRowItem.id,
+      settleNo: selectRowItem.settleNo,
     };
     carrierFeedSapSaveNoSettle({ settleModifyInfoList: [params] })
       .then((res: any) => {
