@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-07-11 14:49:42
- * @LastEditTime: 2024-09-09 14:17:00
+ * @LastEditTime: 2024-09-18 08:36:32
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { GridContent } from '@ant-design/pro-layout';
@@ -299,7 +299,7 @@ export default function Index() {
       search: false,
     },
     {
-      title: '当前操作者',
+      title: '当前未操作者',
       dataIndex: 'oaNodeOperator',
       key: 'oaNodeOperator',
       width: 100,
