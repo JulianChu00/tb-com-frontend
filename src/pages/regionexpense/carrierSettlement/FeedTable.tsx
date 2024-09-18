@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-09-18 14:41:42
+ * @LastEditTime: 2024-09-18 15:24:19
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -2143,7 +2143,7 @@ function FeedTable(props: any, ref: any) {
             {specialAmount == total || !specialAmount ? (
               ''
             ) : specialAmount > total ? (
-              <img src={`${IMAGE_PATH}/arrow-up.PNG`} style={{ width: 12 }} />
+              <img src={`${IMAGE_PATH}/arrow-up.png`} style={{ width: 12 }} />
             ) : (
               <img src={`${IMAGE_PATH}/arrow-down.png`} style={{ width: 12 }} />
             )}
