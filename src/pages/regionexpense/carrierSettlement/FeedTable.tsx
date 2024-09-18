@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-09-14 09:22:29
+ * @LastEditTime: 2024-09-18 11:22:03
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -891,23 +891,46 @@ function FeedTable(props: any, ref: any) {
   // 手动修改保存
   const handleManuallyModify = (values: any) => {
     setBtnLoading(true);
-
     const params = {
       ...values,
       id: selectRowItem.id,
     };
-    carrierFeedManuallyModify({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('保存成功');
-        refreshData();
-        setSelectRowItem({});
-        setManualCalculationVisible(false);
-        setBtnLoading(false);
-      } else {
-        message.error(res.msg || '保存失败');
-        setBtnLoading(false);
-      }
-    });
+    carrierFeedSapSave({ settleModifyInfoList: [params] })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('特殊结算成功');
+          setSelectRowItem({});
+          refreshData();
+          setManualCalculationVisible(false);
+          setBtnLoading(false);
+        } else {
+          Modal.error({
+            title: '异常提示',
+            content: res.msg || '保存数据失败',
+          });
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+
+    // setBtnLoading(true);
+    // const params = {
+    //   ...values,
+    //   id: selectRowItem.id,
+    // };
+    // carrierFeedManuallyModify({ ...params }).then((res: any) => {
+    //   if (res.code === 200) {
+    //     message.success('保存成功');
+    //     refreshData();
+    //     setSelectRowItem({});
+    //     setManualCalculationVisible(false);
+    //     setBtnLoading(false);
+    //   } else {
+    //     message.error(res.msg || '保存失败');
+    //     setBtnLoading(false);
+    //   }
+    // });
   };
 
   // 输入表格数据
@@ -1775,19 +1798,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'totalMileage'),
           sorter: (a: any, b: any) => a.totalMileage - b.totalMileage,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'totalMileage', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'totalMileage', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1801,19 +1824,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'navigationMileage'),
           sorter: (a: any, b: any) => a.navigationMileage - b.navigationMileage,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'navigationMileage', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'navigationMileage', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1827,19 +1850,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'heavyVehicleMileage'),
           sorter: (a: any, b: any) => a.heavyVehicleMileage - b.heavyVehicleMileage,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'heavyVehicleMileage', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'heavyVehicleMileage', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1854,19 +1877,19 @@ function FeedTable(props: any, ref: any) {
           sorter: (a: any, b: any) =>
             a.loadedVehicleNavigationMileage - b.loadedVehicleNavigationMileage,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'loadedVehicleNavigationMileage', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'loadedVehicleNavigationMileage', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1880,19 +1903,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'settlementMileage'),
           sorter: (a: any, b: any) => a.settlementMileage - b.settlementMileage,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'settlementMileage', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'settlementMileage', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1906,19 +1929,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'tollInAdvance'),
           sorter: (a: any, b: any) => a.tollInAdvance - b.tollInAdvance,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'tollInAdvance', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'tollInAdvance', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1932,19 +1955,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'fuelInAdvance'),
           sorter: (a: any, b: any) => a.fuelInAdvance - b.fuelInAdvance,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'fuelInAdvance', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'fuelInAdvance', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1971,19 +1994,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'tollFee'),
           sorter: (a: any, b: any) => a.tollFee - b.tollFee,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  style={{ width: '100%' }}
-                  controls={false}
-                  value={text}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'tollFee', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       value={text}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'tollFee', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1997,19 +2020,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'fuelFee'),
           sorter: (a: any, b: any) => a.fuelFee - b.fuelFee,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  style={{ width: '100%' }}
-                  controls={false}
-                  value={text}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'fuelFee', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       value={text}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'fuelFee', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -2023,19 +2046,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'lossPenalty'),
           sorter: (a: any, b: any) => a.lossPenalty - b.lossPenalty,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'lossPenalty', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'lossPenalty', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -2049,19 +2072,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'otherExpenses'),
           sorter: (a: any, b: any) => a.otherExpenses - b.otherExpenses,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  style={{ width: '100%' }}
-                  controls={false}
-                  value={text}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'otherExpenses', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       value={text}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'otherExpenses', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },

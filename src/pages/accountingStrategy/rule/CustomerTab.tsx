@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2024-09-09 10:53:39
+ * @LastEditTime: 2024-09-18 10:24:05
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -17,7 +17,7 @@ import {
   InfoCircleOutlined,
 } from '@ant-design/icons';
 import { Tooltip, Space, Switch, message, InputNumber, Popconfirm, Tag } from 'antd';
-import { useCallbackState, formatDictData, getRowSpanData } from '@/utils/utils';
+import { useCallbackState, formatDictData, getRowSpanDataNoSort } from '@/utils/utils';
 import styles from './ruleStyle.less';
 import lodash, { get } from 'lodash';
 const { cloneDeep } = lodash;
@@ -183,7 +183,7 @@ export default function CustomerTab() {
         }
         setLoading(false);
         const list = get(res, 'rows', []);
-        const data = getRowSpanData(list, 'deptName', 'orderTypeDesc');
+        const data = getRowSpanDataNoSort(list, 'deptName', 'orderTypeDesc');
         setTableData(data);
         setInitTableData(data);
         setTotalData(res.total);

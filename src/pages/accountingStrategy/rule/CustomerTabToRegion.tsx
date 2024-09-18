@@ -3,7 +3,7 @@
  * @Description: 大区对承运商
  * @Autor: zsf
  * @Date: 2023-05-08 09:37:30
- * @LastEditTime: 2024-09-11 09:30:22
+ * @LastEditTime: 2024-09-18 10:52:35
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -874,7 +874,9 @@ export default function CustomerTab() {
     currentRow,
     fixedFeeModalVisible,
     setFixedFeeModalVisible,
+    // 规则三的固定费用项全部支持编辑
     isShowAction,
+    ruleType: '3',
   };
   const FeeDescriptionModalProps = {
     currentRow,
