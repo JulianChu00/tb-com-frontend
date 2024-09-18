@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-09-09 14:30:30
+ * @LastEditTime: 2024-09-18 15:32:11
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -736,6 +736,8 @@ export default function Index(props: any) {
                 transportGoodsList,
                 orderType,
                 manageCompanyDesc,
+                weighingGoods,
+                signingGoods,
               } = row;
               const goodsInfo =
                 transportGoodsList?.reduce((a: any, b: any) => {
@@ -744,6 +746,27 @@ export default function Index(props: any) {
                   }
                   return a + `${b.goodsType}-${(Number(b.goodsAvgWeight) / 1000).toFixed(2)}吨、`;
                 }, '') || '';
+              // 饲料进场
+              const weighingGoodsInfo =
+                weighingGoods?.reduce((a: any, b: any) => {
+                  return a + `${b.goodsType}-${(Number(b.goodsAvgWeight) / 1000).toFixed(2)}吨、`;
+                }, '') || '';
+              // 饲料签收
+              const signingGoodsInfo =
+                signingGoods?.reduce((a: any, b: any) => {
+                  return a + `${b.goodsType}-${(Number(b.goodsAvgWeight) / 1000).toFixed(2)}吨、`;
+                }, '') || '';
+              // 进场货物
+              const goodsTextIn =
+                orderType == 1
+                  ? weighingGoodsInfo?.slice(0, weighingGoodsInfo.length - 1)
+                  : goodsInfo?.slice(0, goodsInfo.length - 1);
+
+              // 签收货物
+              const goodsTextOut =
+                orderType == 1
+                  ? signingGoodsInfo?.slice(0, signingGoodsInfo.length - 1)
+                  : goodsInfo?.slice(0, goodsInfo.length - 1);
               return (
                 <div>
                   <div className={styles.label}>
@@ -759,7 +782,7 @@ export default function Index(props: any) {
                       装货场【
                       <span style={{ color: 'rgb(44, 101, 247)' }}>{loadingFarm || '-'}</span>
                       】，进场时间【{loadingTime || '-'}】，货物【
-                      {goodsInfo?.slice(0, goodsInfo.length - 1) || '-'}】
+                      {goodsTextIn || '-'}】
                     </div>
                     <div>
                       卸货场【
@@ -767,7 +790,7 @@ export default function Index(props: any) {
                         {unloadingFarmDesc || unloadingFarm || '-'}
                       </span>
                       】，签收时间【{unLoadingTime || '-'}
-                      】，货物【{goodsInfo?.slice(0, goodsInfo.length - 1) || '-'}】
+                      】，货物【{goodsTextOut || '-'}】
                     </div>
                   </div>
                 </div>

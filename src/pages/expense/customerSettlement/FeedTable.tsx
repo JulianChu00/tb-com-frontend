@@ -1863,7 +1863,7 @@ function FeedTable(props: any, ref: any) {
             {specialAmount == total || !specialAmount ? (
               ''
             ) : specialAmount > total ? (
-              <img src={`${IMAGE_PATH}/arrow-up.PNG`} style={{ width: 12 }} />
+              <img src={`${IMAGE_PATH}/arrow-up.png`} style={{ width: 12 }} />
             ) : (
               <img src={`${IMAGE_PATH}/arrow-down.png`} style={{ width: 12 }} />
             )}
