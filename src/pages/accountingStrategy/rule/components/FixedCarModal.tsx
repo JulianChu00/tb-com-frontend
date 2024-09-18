@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-02-15 09:02:37
- * @LastEditTime: 2024-09-09 11:05:17
+ * @LastEditTime: 2024-09-18 15:58:16
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -605,13 +605,13 @@ const CarModal: React.FC<modalProps> = (props) => {
       >
         <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between' }}>
           <Space>
-            {isShowAction(currentRow.deptName) ? (
+            {/* {isShowAction(currentRow.deptName) ? (
               <Button type="primary" onClick={addRow}>
                 新增一行
               </Button>
             ) : (
               ''
-            )}
+            )} */}
 
             <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
               *注意：此处新增或删除后，会对结算有影响，请注意！！！

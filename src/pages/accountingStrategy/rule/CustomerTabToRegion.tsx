@@ -3,7 +3,7 @@
  * @Description: 大区对承运商
  * @Autor: zsf
  * @Date: 2023-05-08 09:37:30
- * @LastEditTime: 2024-09-18 10:52:35
+ * @LastEditTime: 2024-09-18 15:55:53
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -110,8 +110,7 @@ export default function CustomerTab() {
   // 展示操作按钮操作
   const isShowAction = (deptName: string) => {
     // 非外部客户 全部禁用；外部客户：仅物流中心可以操作
-    if (deptName !== '外部客户') return false;
-    return userInfo.deptId == 356;
+    return true;
   }; // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
