@@ -810,6 +810,7 @@ function FeedTable(props: any, ref: any) {
     const params = {
       ...values,
       id: selectRowItem.id,
+      settleNo: selectRowItem.settleNo,
     };
     carrierFeedSapSaveNoSettle({ settleModifyInfoList: [params] })
       .then((res: any) => {

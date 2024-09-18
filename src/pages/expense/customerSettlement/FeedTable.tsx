@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-09-18 11:36:44
+ * @LastEditTime: 2024-09-18 14:41:23
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -819,6 +819,7 @@ function FeedTable(props: any, ref: any) {
     const params = {
       ...values,
       id: selectRowItem.id,
+      settleNo: selectRowItem.settleNo,
     };
     customerFeedSapSaveNoSettle({ settleModifyInfoList: [params] })
       .then((res: any) => {
