@@ -2145,13 +2145,16 @@ function PigTable(props: any, ref: any) {
         const specialAmount = record.specialAmount ? Number(record.specialAmount) : 0;
         const total = record.total ? Number(record.total) : 0;
         return (
-          <span style={{ color: specialAmount > total ? '#FF0000' : '#FF0000' }}>
-            {text}
-            <CustomIcon
-              type={specialAmount == 0 ? '' : specialAmount > 0 ? 'icon-up' : 'icon-Down'}
-              style={{ transform: specialAmount > 0 ? 'rotate(180deg)' : 'rotate(0deg)' }}
-            />
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ color: specialAmount > total ? '#FF0000' : '#32B515' }}>{text}</span>
+            {specialAmount == total || !specialAmount ? (
+              ''
+            ) : specialAmount > total ? (
+              <img src={`${IMAGE_PATH}/arrow-up.PNG`} style={{ width: 12 }} />
+            ) : (
+              <img src={`${IMAGE_PATH}/arrow-down.png`} style={{ width: 12 }} />
+            )}
+          </div>
         );
       },
     },

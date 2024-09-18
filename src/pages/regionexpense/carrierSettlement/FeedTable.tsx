@@ -2140,7 +2140,7 @@ function FeedTable(props: any, ref: any) {
         return (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <span style={{ color: specialAmount > total ? '#FF0000' : '#32B515' }}>{text}</span>
-            {specialAmount == total ? (
+            {specialAmount == total || !specialAmount ? (
               ''
             ) : specialAmount > total ? (
               <img src={`${IMAGE_PATH}/arrow-up.PNG`} style={{ width: 12 }} />

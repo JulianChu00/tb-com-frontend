@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-23 13:27:30
- * @LastEditTime: 2024-09-06 10:54:35
+ * @LastEditTime: 2024-09-18 14:52:51
  */
 
 import React, { useState } from 'react';
@@ -132,7 +132,7 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
               <InputNumber style={{ width: '100%' }} precision={2} addonAfter="KM" />
             </Form.Item>
           </Col>
-          <Col span={12}>
+          {/* <Col span={12}>
             <Form.Item
               label="租赁费（包月）"
               name="rentalFee"
@@ -140,7 +140,7 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
             >
               <InputNumber style={{ width: '100%' }} precision={2} addonAfter="元" />
             </Form.Item>
-          </Col>
+          </Col> */}
           {freightList.map((item) => {
             return (
               <Col span={12}>

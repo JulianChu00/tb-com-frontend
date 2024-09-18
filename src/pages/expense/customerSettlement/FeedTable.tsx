@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-09-18 14:41:23
+ * @LastEditTime: 2024-09-18 14:51:59
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -2428,6 +2428,10 @@ function FeedTable(props: any, ref: any) {
       {
         label: '罚款',
         value: 'lossPenalty',
+      },
+      {
+        label: '租赁费',
+        value: 'rentalFee',
       },
     ],
   };
