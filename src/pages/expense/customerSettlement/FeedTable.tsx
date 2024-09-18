@@ -820,7 +820,7 @@ function FeedTable(props: any, ref: any) {
       ...values,
       id: selectRowItem.id,
     };
-    customerFeedSapSave({ settleModifyInfoList: [params] })
+    customerFeedSapSaveNoSettle({ settleModifyInfoList: [params] })
       .then((res: any) => {
         if (res.code === 200) {
           message.success('特殊结算成功');

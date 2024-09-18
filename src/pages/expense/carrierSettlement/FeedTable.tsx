@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-09-18 11:41:53
+ * @LastEditTime: 2024-09-18 13:14:40
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Button, Form, InputRef } from 'antd';
@@ -811,7 +811,7 @@ function FeedTable(props: any, ref: any) {
       ...values,
       id: selectRowItem.id,
     };
-    carrierFeedSapSave({ settleModifyInfoList: [params] })
+    carrierFeedSapSaveNoSettle({ settleModifyInfoList: [params] })
       .then((res: any) => {
         if (res.code === 200) {
           message.success('特殊结算成功');
