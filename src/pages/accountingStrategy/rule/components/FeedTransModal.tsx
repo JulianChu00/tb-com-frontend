@@ -952,13 +952,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           </Form.Item>
         </Form>
         <Space style={{ marginBottom: 10 }}>
-          {/* {isShowAction(currentRow.deptName) ? (
-            <Button type="primary" onClick={showNoticeModal}>
-              新增一行
-            </Button>
-          ) : (
-            ''
-          )} */}
+          <Button type="primary" onClick={showNoticeModal}>
+            新增一行
+          </Button>
 
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
