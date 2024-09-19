@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2024-09-13 16:03:17
+ * @LastEditTime: 2024-09-19 16:02:03
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -261,8 +261,13 @@ export default function UserManage() {
       title: '是否特殊养户',
       ellipsis: true,
       align: 'center',
-      dataIndex: 'createTime',
-      search: false,
+      dataIndex: 'specialFlag',
+      key: 'specialFlag',
+      valueType: 'select',
+      valueEnum: {
+        1: { text: '是' },
+        0: { text: '否' },
+      },
       render: (text: any, record: any) => {
         // specialFlag 0 否   1 是
         return record.specialFlag ? <Tag color="#108ee9">是</Tag> : <Tag>否</Tag>;
