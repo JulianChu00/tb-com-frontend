@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-09-14 11:48:17
+ * @LastEditTime: 2024-09-19 11:22:07
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -1051,6 +1051,24 @@ export default function MileageCost(props: any) {
                 }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.otherFee')}
+              {otherFeePicList.length ? (
+                <Badge size="small" count={otherFeePicList.length > 1 ? otherFeePicList.length : 0}>
+                  <Image
+                    preview={{ visible: false }}
+                    width={80}
+                    height={50}
+                    src={`${envHost}logistics/fileUploadBase/download?id=${otherFeePicList?.[0]}`}
+                    onClick={() => {
+                      setImgIds(otherFeePicList);
+                      setTimeout(() => {
+                        setVisible(true);
+                      }, 100);
+                    }}
+                  />
+                </Badge>
+              ) : (
+                ''
+              )}
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input
