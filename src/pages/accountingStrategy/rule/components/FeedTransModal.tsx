@@ -56,12 +56,16 @@ const editColumnsData = [
     value: 'unloadingFactoryCode',
   },
   {
-    title: '参考运距',
+    title: '结算运距',
     value: 'referMileage',
   },
   {
-    title: '结算价格',
+    title: '吨运价',
     value: 'unitPrice',
+  },
+  {
+    title: '吨公里运价',
+    value: 'referPrice',
   },
   {
     title: '备注说明',
@@ -112,7 +116,6 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       align: 'center',
       ellipsis: true,
       readonly: '装货场名称',
-
       // renderFormItem: ({ entry }, { record }) => {
       //   return (
       //     <CustomCascader
@@ -135,10 +138,11 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       //     />
       //   );
       // },
-      renderText: (text: any, record: any) => {
-        return <span>{record.loadingFactoryName}</span>;
-      },
+      // render: (text: any, record: any) => {
+      //   return <span>{record.loadingFactoryName}</span>;
+      // },
     },
+
     {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryCode',
@@ -169,7 +173,18 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       //     />
       //   );
       // },
-      renderText: (text: any, record: any) => {
+      render: (text: any, record: any) => {
+        if (record.unloadingFactoryCode == '-1') {
+          return <span>{record.unloadingFactoryName}</span>;
+        }
+        const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFactoryCode);
+        fullOption?.shift();
+        const path = fullOption?.reduce((a, b) => {
+          return a + (a ? '/' : '') + b.label;
+        }, '');
+        return <span>{path}</span>;
+      },
+      renderFormItem: ({ index }, { record }) => {
         if (record.unloadingFactoryCode == '-1') {
           return <span>{record.unloadingFactoryName}</span>;
         }
@@ -191,7 +206,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       readonly: '所属大区',
     },
     {
-      title: '参考运距',
+      title: '结算运距',
       dataIndex: 'referMileage',
       key: 'referMileage',
       width: 140,
@@ -241,7 +256,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     //   },
     // },
     {
-      title: '结算价格（元/吨）',
+      title: '吨运价(元/吨)',
       dataIndex: 'unitPrice',
       key: 'unitPrice',
       width: 140,
@@ -258,6 +273,27 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           />
         ) : (
           <span>{record.unitPrice ?? '-'}</span>
+        );
+      },
+    },
+    {
+      title: '吨公里运价(元/吨*公里)',
+      dataIndex: 'referPrice',
+      key: 'referPrice',
+      width: 200,
+      ellipsis: true,
+      align: 'center',
+      renderFormItem: ({ index }, { record }) => {
+        const referPrice = tableData[index]?.referPrice ?? 'readonly';
+        return referPrice !== 'readonly' || record.id.toString().indexOf('add') > -1 ? (
+          <InputNumber
+            controls={false}
+            precision={2}
+            min={0}
+            status={record.referPrice > -1 ? '' : 'error'}
+          />
+        ) : (
+          <span>{record.referPrice ?? '-'}</span>
         );
       },
     },
@@ -586,11 +622,16 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     const curRow = { ...rowData, carrierName: carrier?.carrierName || '' };
 
     if (curRow.id === extraParams.id) merge(curRow, extraParams);
-    if (!curRow.loadingFactoryCode || !curRow.unloadingFactoryCode || curRow.unitPrice < 0) {
-      message.error('装货场、卸货场、结算价格不能为空！');
+    if (!curRow.referPrice || curRow.unitPrice < 0) {
+      message.error('吨运价、吨公里运价不能为空！');
       actionRef?.current?.startEditable?.(curRow.id);
-      throw new Error('装货场、卸货场、结算价格不能为空！');
+      throw new Error('吨运价、吨公里运价不能为空！');
     }
+    // if (!curRow.loadingFactoryCode || !curRow.unloadingFactoryCode || curRow.unitPrice < 0) {
+    //   message.error('装货场、卸货场、结算价格不能为空！');
+    //   actionRef?.current?.startEditable?.(curRow.id);
+    //   throw new Error('装货场、卸货场、结算价格不能为空！');
+    // }
     // 2023-11-16 校验取消
     // if (
     //   curRow.loadingFactoryCode === curRow.unloadingFactoryCode &&
@@ -599,12 +640,12 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     //   message.error('装货场与卸货场不能一致');
     //   throw new Error('装货场与卸货场不能一致');
     // }
-    if (curRow.loadingFactoryCode.includes('_add')) {
-      curRow.loadingFactoryCode = '-1';
-    }
-    if (curRow.unloadingFactoryCode.includes('_add')) {
-      curRow.unloadingFactoryCode = '-1';
-    }
+    // if (curRow.loadingFactoryCode.includes('_add')) {
+    //   curRow.loadingFactoryCode = '-1';
+    // }
+    // if (curRow.unloadingFactoryCode.includes('_add')) {
+    //   curRow.unloadingFactoryCode = '-1';
+    // }
     // 对比data和row中不同的字段
     const factoryCode = {
       loadingFactoryCode: 'loadingFactoryName',
@@ -652,6 +693,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       message.error('请先保存修改');
       return;
     }
+
     // 比较tableData和initTableData是否值一样
     if (JSON.stringify(tableData) === JSON.stringify(initTableData)) {
       message.info('无需提交审核');
