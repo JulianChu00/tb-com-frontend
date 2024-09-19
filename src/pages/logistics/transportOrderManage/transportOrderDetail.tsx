@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-09-14 16:52:13
+ * @LastEditTime: 2024-09-19 09:37:50
  */
 import { useState, useEffect } from 'react';
 import {
@@ -49,6 +49,7 @@ import TimeLine from '../orderListManage/components/TimeLine';
 import { hasRole } from '@/utils/utils';
 import { MAX_LENGTH } from '@/utils/common';
 import MileageCostFeed from '../orderListManage/components/MileageCostFeed';
+import { importPetro } from '@/services/CarCenter';
 const { TextArea } = Input;
 const { confirm } = Modal;
 const getArraySum = (arr: any, filed: string) => {
@@ -427,7 +428,13 @@ export default function TransportOrderDetail(props: object) {
         saveTransportOrder({
           orderGoods,
           transportGoodsList,
-          mileageAndFeeInfo,
+          mileageAndFeeInfo: {
+            ...mileageAndFeeInfo,
+            journeyInfo: {
+              ...mileageAndFeeInfo.journeyInfo,
+              fillInMileage: getFillInMileage(),
+            },
+          },
           transportOrderInfo,
         })
           .then((res: any) => {
@@ -446,15 +453,35 @@ export default function TransportOrderDetail(props: object) {
       },
     });
   };
+  // 获取全程里程
+  const getFillInMileage = () => {
+    const { mileageAndFeeInfo, orderInfo } = orderDetail;
+    const orderType = orderInfo.orderType;
+    // 重车里程
+    const loadedVehicleMileage = _.get(mileageAndFeeInfo, 'journeyInfo.loadedVehicleMileage', 0);
+    // 饲料订单  全程里程=重车里程*2
+    const fillInMileageFeed = loadedVehicleMileage
+      ? Number((Number(loadedVehicleMileage) * 2).toFixed(2))
+      : 0;
+    const fillInMileage = _.get(mileageAndFeeInfo, 'journeyInfo.fillInMileage', 0);
+    return orderType == '1' ? fillInMileageFeed : fillInMileage;
+  };
   // 确认信息
   const confirmInfo = async () => {
     setConfirmVisible(false);
     try {
       const { mileageAndFeeInfo, transportOrderInfo, orderGoods, transportGoodsList } = orderDetail;
       transportOrderInfo.emptyMileage = null;
+
       setLoading(true);
       const result: any = await confirmTransportOrder({
-        mileageAndFeeInfo,
+        mileageAndFeeInfo: {
+          ...mileageAndFeeInfo,
+          journeyInfo: {
+            ...mileageAndFeeInfo.journeyInfo,
+            fillInMileage: getFillInMileage(),
+          },
+        },
         transportOrderInfo,
         orderGoods,
         transportGoodsList,
