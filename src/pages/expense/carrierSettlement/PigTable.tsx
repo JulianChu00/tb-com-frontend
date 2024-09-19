@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-09-18 11:16:06
+ * @LastEditTime: 2024-09-19 09:53:55
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -72,7 +72,12 @@ import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
-import { carrierPigDisplayColumns, DATE_RANGE, SETTLE_EXPORT_PIG_COMMON } from '@/utils/common';
+import {
+  carrierPigDisplayColumns,
+  DATE_RANGE,
+  IMAGE_PATH,
+  SETTLE_EXPORT_PIG_COMMON,
+} from '@/utils/common';
 import { LoadingG } from '@/components/Loading';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
 import { differenceBy, differenceWith, filter } from 'lodash';
