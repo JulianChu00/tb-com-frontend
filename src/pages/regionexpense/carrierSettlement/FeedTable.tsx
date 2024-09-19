@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-09-18 15:24:19
+ * @LastEditTime: 2024-09-19 09:55:09
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -2617,6 +2617,10 @@ function FeedTable(props: any, ref: any) {
         value: 'fuelInAdvance',
       },
       {
+        label: '重车过桥过路费',
+        value: 'heavyVehicleToll',
+      },
+      {
         label: '过路费',
         value: 'tollFee',
       },
@@ -2627,6 +2631,10 @@ function FeedTable(props: any, ref: any) {
       {
         label: '罚款',
         value: 'lossPenalty',
+      },
+      {
+        label: '其他费用',
+        value: 'otherExpenses',
       },
       {
         label: '吨位运费',
