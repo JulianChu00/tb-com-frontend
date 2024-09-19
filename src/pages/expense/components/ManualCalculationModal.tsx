@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-23 13:27:30
- * @LastEditTime: 2024-09-19 09:35:26
+ * @LastEditTime: 2024-09-19 09:49:59
  */
 
 import React from 'react';
@@ -37,7 +37,6 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
   const handleFinish = (values: any) => {
     handleManuallyModify({
       ...values,
-      total: selectRowItem.total,
     });
   };
 
