@@ -106,34 +106,36 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const columns = [
     {
       title: '装货场名称',
-      dataIndex: 'loadingFactoryCode',
-      key: 'loadingFactoryCode',
+      dataIndex: 'loadingFactoryName',
+      key: 'loadingFactoryName',
       width: 220,
       align: 'center',
       ellipsis: true,
-      renderFormItem: ({ entry }, { record }) => {
-        return (
-          <CustomCascader
-            style={{ width: '100%' }}
-            newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
-            options={allLevelLoadingFactory}
-            placeholder="请选择或模糊搜索"
-            addplaceholder="手动录入选项"
-            changeOnSelect
-            status={record.loadingFactoryCode ? '' : 'error'}
-            onChange={(val, option) => {
-              const current = option?.slice(-1)?.[0];
-              setExtraParams({
-                ...extraParams,
-                id: record.id,
-                loadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
-                loadingFactoryName: current?.label,
-              });
-            }}
-          />
-        );
-      },
-      render: (text: any, record: any) => {
+      readonly: '装货场名称',
+
+      // renderFormItem: ({ entry }, { record }) => {
+      //   return (
+      //     <CustomCascader
+      //       style={{ width: '100%' }}
+      //       newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
+      //       options={allLevelLoadingFactory}
+      //       placeholder="请选择或模糊搜索"
+      //       addplaceholder="手动录入选项"
+      //       changeOnSelect
+      //       status={record.loadingFactoryCode ? '' : 'error'}
+      //       onChange={(val, option) => {
+      //         const current = option?.slice(-1)?.[0];
+      //         setExtraParams({
+      //           ...extraParams,
+      //           id: record.id,
+      //           loadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
+      //           loadingFactoryName: current?.label,
+      //         });
+      //       }}
+      //     />
+      //   );
+      // },
+      renderText: (text: any, record: any) => {
         return <span>{record.loadingFactoryName}</span>;
       },
     },
@@ -144,29 +146,30 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       width: 260,
       ellipsis: true,
       align: 'center',
-      renderFormItem: ({ index }, { record }) => {
-        return (
-          <CustomCascader
-            style={{ width: '100%' }}
-            newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
-            options={allLevelLoadingFactory}
-            placeholder="请选择或模糊搜索"
-            addplaceholder="手动录入选项"
-            changeOnSelect
-            status={record.unloadingFactoryCode ? '' : 'error'}
-            onChange={(val, option) => {
-              const current = option?.slice(-1)?.[0];
-              setExtraParams({
-                ...extraParams,
-                id: record.id,
-                unloadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
-                unloadingFactoryName: current?.label,
-              });
-            }}
-          />
-        );
-      },
-      render: (text: any, record: any) => {
+      readonly: '卸货场名称',
+      // renderFormItem: ({ index }, { record }) => {
+      //   return (
+      //     <CustomCascader
+      //       style={{ width: '100%' }}
+      //       newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
+      //       options={allLevelLoadingFactory}
+      //       placeholder="请选择或模糊搜索"
+      //       addplaceholder="手动录入选项"
+      //       changeOnSelect
+      //       status={record.unloadingFactoryCode ? '' : 'error'}
+      //       onChange={(val, option) => {
+      //         const current = option?.slice(-1)?.[0];
+      //         setExtraParams({
+      //           ...extraParams,
+      //           id: record.id,
+      //           unloadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
+      //           unloadingFactoryName: current?.label,
+      //         });
+      //       }}
+      //     />
+      //   );
+      // },
+      renderText: (text: any, record: any) => {
         if (record.unloadingFactoryCode == '-1') {
           return <span>{record.unloadingFactoryName}</span>;
         }
