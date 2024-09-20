@@ -854,8 +854,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
         <div>
           <div>当前业务操作已关闭，请移至OA系统申请新增计费规则！</div>
           <div style={{ color: 'red' }}>
-            *申请审批通过后，系统会自动处理对应计费项，务必使用规定模式进行
-            操作，否则会导致同步失败。批量修改可导入！
+            *申请审批通过后，系统会自动处理对应计费项，务必使用规定模式进行操作，否则会导致同步失败。批量修改可导入！
           </div>
         </div>
       ),
