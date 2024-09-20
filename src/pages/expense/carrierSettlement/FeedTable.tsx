@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-07-17 16:28:19
+ * @LastEditTime: 2024-09-19 09:06:57
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Form, InputRef } from 'antd';
+import { Button, Form, InputRef } from 'antd';
 import {
   Popconfirm,
   Modal,
@@ -37,15 +37,10 @@ import {
   replaceRouteUrl,
 } from '@/utils/utils';
 
-import {
-  useCallbackState,
-  exportData,
-  getCurrentDate,
-  getResidueHeightByDOMRect,
-} from '@/utils/utils';
+import { useCallbackState, exportData } from '@/utils/utils';
 import UploadFile from '../../basicManage/driverManage/UploadFile';
 import NodeMsgModal from '../components/NodeMsgModal';
-import ManualCalculationModal from '../components/ManualCalculationModal';
+import SpecialCalculationModal from '../components/SpecialCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
 import { getCarrierList } from '@/services/Basic';
@@ -70,11 +65,17 @@ import {
 } from '../util';
 import { getCarList, getCompanyOrigin } from '@/services/Basic';
 import { queryAllCompany } from '@/services/Freight';
-import { carrierFeedDisplayColumns, DATE_RANGE, SETTLE_EXPORT_CARRIER_FEED } from '@/utils/common';
+import {
+  carrierFeedDisplayColumns,
+  DATE_RANGE,
+  IMAGE_PATH,
+  SETTLE_EXPORT_CARRIER_FEED,
+} from '@/utils/common';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
 import { differenceBy, differenceWith, filter } from 'lodash';
 import type { DataType } from '@/type';
 import { SettleQuery } from '@/components/SettleQuery';
+import ApplyFileModal from '../components/ApplyFileModal';
 
 const align = 'center';
 
@@ -154,6 +155,9 @@ function FeedTable(props: any, ref: any) {
   const [open, setOpen] = useState(false);
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
   const [loadingFarm, setLoadingFarm] = useState<any>([]);
+  const [previewFileVisible, setPreviewFileVisible] = useState(false);
+  const [applyData, setApplyData] = useState({});
+  const [btnLoading, setBtnLoading] = useState(false);
 
   const getDisplayCol = () => {
     listByTableName({ tableName: 'settle_carrier_feed' }).then((res: any) => {
@@ -278,7 +282,6 @@ function FeedTable(props: any, ref: any) {
   const queryCarrierFeedList = (pageProps?: any) => {
     setLoading(true);
     const queryParams = getQueryParams(pageProps);
-    console.log(queryParams, 'queryParams');
     carrierFeedList({ ...queryParams }).then((res: any) => {
       if (res.success) {
         const sourceData = res.data || [];
@@ -803,20 +806,48 @@ function FeedTable(props: any, ref: any) {
   };
   // 手动修改保存
   const handleManuallyModify = (values: any) => {
+    setBtnLoading(true);
     const params = {
       ...values,
       id: selectRowItem.id,
+      settleNo: selectRowItem.settleNo,
     };
-    carrierFeedManuallyModify({ ...params }).then((res: any) => {
-      if (res.code === 200) {
-        message.success('保存成功');
-        refreshData();
-        setSelectRowItem({});
-        setManualCalculationVisible(false);
-      } else {
-        message.error(res.msg || '保存失败');
-      }
-    });
+    carrierFeedSapSaveNoSettle({ settleModifyInfoList: [params] })
+      .then((res: any) => {
+        if (res.code === 200) {
+          message.success('特殊结算成功');
+          setSelectRowItem({});
+          refreshData();
+          setManualCalculationVisible(false);
+          setBtnLoading(false);
+        } else {
+          Modal.error({
+            title: '异常提示',
+            content: res.msg || '保存数据失败',
+          });
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+
+    // setBtnLoading(true);
+    // const params = {
+    //   ...values,
+    //   id: selectRowItem.id,
+    // };
+    // carrierFeedManuallyModify({ ...params }).then((res: any) => {
+    //   if (res.code === 200) {
+    //     message.success('保存成功');
+    //     refreshData();
+    //     setSelectRowItem({});
+    //     setManualCalculationVisible(false);
+    //     setBtnLoading(false);
+    //   } else {
+    //     setBtnLoading(false);
+    //     message.error(res.msg || '保存失败');
+    //   }
+    // });
   };
 
   // 输入表格数据
@@ -1092,6 +1123,14 @@ function FeedTable(props: any, ref: any) {
     } else {
       setOptions([]);
     }
+  };
+  // 预览审核依据
+  const handlePreviewFile = (fileIds: any, reason: string) => {
+    setPreviewFileVisible(true);
+    setApplyData({
+      fileIds,
+      reason,
+    });
   };
   const columns = [
     {
@@ -1458,51 +1497,74 @@ function FeedTable(props: any, ref: any) {
             // 考虑多个货物情况 （换行展示）
             const { deathQuantity, deathRemark, lackQuantity, goodsInfoJson } = record;
             const goodsList = goodsInfoJson ? JSON.parse(goodsInfoJson) : [];
-            if (record.id === editRowkey) {
-              return (
-                <>
-                  {goodsList.map((item: any, index: number) => {
-                    return (
-                      <div style={{ marginBottom: '6px' }}>
-                        {item.goodsName}&nbsp;&nbsp;
-                        <InputNumber
-                          controls={false}
-                          value={item.avgWeight ? (+item.avgWeight).toFixed(2) : ''}
-                          precision={2}
-                          onChange={(value) => {
-                            changeGoodsInfoJson(item.goodsName, value, record.id);
-                          }}
-                        />
-                      </div>
-                    );
-                  })}
-                </>
-              );
-            } else {
-              return (
-                <>
-                  {goodsList.map((item: any, index: number) => {
-                    return (
-                      <Tooltip
-                        placement="top"
-                        key={index}
-                        title={
-                          <div>
-                            <span>死亡数：【{deathQuantity}头】</span>
-                            <span>缺少数：【{lackQuantity}头】</span>
-                            <div>备注说明:{deathRemark}</div>
-                          </div>
-                        }
-                      >
+            return (
+              <>
+                {goodsList.map((item: any, index: number) => {
+                  return (
+                    <Tooltip
+                      placement="top"
+                      key={index}
+                      title={
                         <div>
-                          {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+                          <span>死亡数：【{deathQuantity}头】</span>
+                          <span>缺少数：【{lackQuantity}头】</span>
+                          <div>备注说明:{deathRemark}</div>
                         </div>
-                      </Tooltip>
-                    );
-                  })}
-                </>
-              );
-            }
+                      }
+                    >
+                      <div>
+                        {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+                      </div>
+                    </Tooltip>
+                  );
+                })}
+              </>
+            );
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <>
+            //       {goodsList.map((item: any, index: number) => {
+            //         return (
+            //           <div style={{ marginBottom: '6px' }}>
+            //             {item.goodsName}&nbsp;&nbsp;
+            //             <InputNumber
+            //               controls={false}
+            //               value={item.avgWeight ? (+item.avgWeight).toFixed(2) : ''}
+            //               precision={2}
+            //               onChange={(value) => {
+            //                 changeGoodsInfoJson(item.goodsName, value, record.id);
+            //               }}
+            //             />
+            //           </div>
+            //         );
+            //       })}
+            //     </>
+            //   );
+            // } else {
+            //   return (
+            //     <>
+            //       {goodsList.map((item: any, index: number) => {
+            //         return (
+            //           <Tooltip
+            //             placement="top"
+            //             key={index}
+            //             title={
+            //               <div>
+            //                 <span>死亡数：【{deathQuantity}头】</span>
+            //                 <span>缺少数：【{lackQuantity}头】</span>
+            //                 <div>备注说明:{deathRemark}</div>
+            //               </div>
+            //             }
+            //           >
+            //             <div>
+            //               {item.goodsName}({item.avgWeight ? (+item.avgWeight).toFixed(2) : ''})
+            //             </div>
+            //           </Tooltip>
+            //         );
+            //       })}
+            //     </>
+            //   );
+            // }
           },
         },
       ],
@@ -1533,19 +1595,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'totalMileage'),
           sorter: (a: any, b: any) => a.totalMileage - b.totalMileage,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'totalMileage', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'totalMileage', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1559,19 +1621,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'navigationMileage'),
           sorter: (a: any, b: any) => a.navigationMileage - b.navigationMileage,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'navigationMileage', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'navigationMileage', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1585,19 +1647,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'heavyVehicleMileage'),
           sorter: (a: any, b: any) => a.heavyVehicleMileage - b.heavyVehicleMileage,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'heavyVehicleMileage', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'heavyVehicleMileage', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1612,19 +1674,19 @@ function FeedTable(props: any, ref: any) {
           sorter: (a: any, b: any) =>
             a.loadedVehicleNavigationMileage - b.loadedVehicleNavigationMileage,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'loadedVehicleNavigationMileage', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'loadedVehicleNavigationMileage', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1638,19 +1700,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'settlementMileage'),
           sorter: (a: any, b: any) => a.settlementMileage - b.settlementMileage,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'settlementMileage', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'settlementMileage', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1664,19 +1726,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'tollInAdvance'),
           sorter: (a: any, b: any) => a.tollInAdvance - b.tollInAdvance,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'tollInAdvance', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'tollInAdvance', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1690,19 +1752,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'fuelInAdvance'),
           sorter: (a: any, b: any) => a.fuelInAdvance - b.fuelInAdvance,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'fuelInAdvance', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'fuelInAdvance', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1729,19 +1791,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'tollFee'),
           sorter: (a: any, b: any) => a.tollFee - b.tollFee,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  style={{ width: '100%' }}
-                  controls={false}
-                  value={text}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'tollFee', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       value={text}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'tollFee', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1755,19 +1817,19 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'fuelFee'),
           sorter: (a: any, b: any) => a.fuelFee - b.fuelFee,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  style={{ width: '100%' }}
-                  controls={false}
-                  value={text}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'fuelFee', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       value={text}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'fuelFee', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1781,19 +1843,45 @@ function FeedTable(props: any, ref: any) {
           hideInTable: hideColumns(displayColumns, 'lossPenalty'),
           sorter: (a: any, b: any) => a.lossPenalty - b.lossPenalty,
           render: (text: string, record: any) => {
-            if (record.id === editRowkey) {
-              return (
-                <InputNumber
-                  value={text}
-                  style={{ width: '100%' }}
-                  controls={false}
-                  precision={2}
-                  onChange={(value) => {
-                    handleInputChange(value, 'lossPenalty', record.id);
-                  }}
-                />
-              );
-            }
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       value={text}
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'lossPenalty', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
+            return <span>{text}</span>;
+          },
+        },
+        {
+          title: '其他费用',
+          dataIndex: 'otherExpenses',
+          key: 'otherExpenses',
+          width: 90,
+          align: align,
+          search: false,
+          hideInTable: hideColumns(displayColumns, 'otherExpenses'),
+          sorter: (a: any, b: any) => a.otherExpenses - b.otherExpenses,
+          render: (text: string, record: any) => {
+            // if (record.id === editRowkey) {
+            //   return (
+            //     <InputNumber
+            //       style={{ width: '100%' }}
+            //       controls={false}
+            //       value={text}
+            //       precision={2}
+            //       onChange={(value) => {
+            //         handleInputChange(value, 'otherExpenses', record.id);
+            //       }}
+            //     />
+            //   );
+            // }
             return <span>{text}</span>;
           },
         },
@@ -1810,7 +1898,7 @@ function FeedTable(props: any, ref: any) {
       ],
     },
     {
-      title: '合计',
+      title: '预结算金额',
       dataIndex: 'total',
       key: 'total',
       width: 100,
@@ -1832,6 +1920,58 @@ function FeedTable(props: any, ref: any) {
             </span>
           </Tooltip>
         );
+      },
+    },
+    {
+      title: '结算金额',
+      dataIndex: 'specialAmount',
+      key: 'specialAmount',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'specialAmount'),
+      render: (text: number, record: DataType) => {
+        const specialAmount = record.specialAmount ? Number(record.specialAmount) : 0;
+        const total = record.total ? Number(record.total) : 0;
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ color: specialAmount > total ? '#FF0000' : '#32B515' }}>{text}</span>
+            {specialAmount == total || !specialAmount ? (
+              ''
+            ) : specialAmount > total ? (
+              <img src={`${IMAGE_PATH}/arrow-up.png`} style={{ width: 12 }} />
+            ) : (
+              <img src={`${IMAGE_PATH}/arrow-down.png`} style={{ width: 12 }} />
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      title: '审核依据',
+      dataIndex: 'applyFiles',
+      key: 'applyFiles',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'applyFiles'),
+      render: (text: number, record: DataType) => {
+        const applyFiles = record.applyFiles;
+        const applyReason = record.applyReason;
+        if (applyFiles) {
+          return (
+            <Button
+              type="link"
+              block
+              onClick={() => {
+                handlePreviewFile(applyFiles, applyReason);
+              }}
+            >
+              查看依据
+            </Button>
+          );
+        }
+        return '-';
       },
     },
     {
@@ -2196,7 +2336,7 @@ function FeedTable(props: any, ref: any) {
                     handlesetManualCalculation(record);
                   }}
                 >
-                  人工计算
+                  特殊结算
                 </div>
               ) : (
                 ''
@@ -2236,6 +2376,7 @@ function FeedTable(props: any, ref: any) {
     heavyVehicleToll,
     tollFee,
     fuelFee,
+    otherExpenses,
     tonnageFreight,
     lossPenalty,
     total,
@@ -2274,6 +2415,7 @@ function FeedTable(props: any, ref: any) {
       { value: tollFee, hideInTable: hideColumns(displayColumns, 'tollFee') },
       { value: fuelFee, hideInTable: hideColumns(displayColumns, 'fuelFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
+      { value: otherExpenses, hideInTable: hideColumns(displayColumns, 'otherExpenses') },
       { value: tonnageFreight, hideInTable: hideColumns(displayColumns, 'tonnageFreight') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
@@ -2336,8 +2478,40 @@ function FeedTable(props: any, ref: any) {
     selectRowItem,
     setSelectRowItem,
     handleManuallyModify,
-    formLabel: '吨位运费',
-    formName: 'tonnageFreight',
+    freightList: [
+      {
+        label: '垫付过路费',
+        value: 'tollInAdvance',
+      },
+      {
+        label: '垫付油费',
+        value: 'fuelInAdvance',
+      },
+      {
+        label: '重车过桥过路费',
+        value: 'heavyVehicleToll',
+      },
+      {
+        label: '过路费',
+        value: 'tollFee',
+      },
+      {
+        label: '油费',
+        value: 'fuelFee',
+      },
+      {
+        label: '其他费用',
+        value: 'otherExpenses',
+      },
+      {
+        label: '罚款',
+        value: 'lossPenalty',
+      },
+      {
+        label: '吨位运费',
+        value: 'tonnageFreight',
+      },
+    ],
   };
   const settleQueryProps = {
     type: 'feedCarrier',
@@ -2358,6 +2532,12 @@ function FeedTable(props: any, ref: any) {
     setLoadingFarm,
     refreshData,
     settleNo,
+  };
+  const applyFileProps = {
+    previewFileVisible,
+    applyData,
+    setPreviewFileVisible,
+    btnLoading,
   };
   return (
     <GridContent>
@@ -2380,12 +2560,14 @@ function FeedTable(props: any, ref: any) {
           return false;
         }}
       />
+      {/* 审核依据 */}
+      {previewFileVisible ? <ApplyFileModal {...applyFileProps} /> : ''}
       {/* 导入 */}
       {uploadModalVisible ? <UploadFile {...uploadProps} /> : ''}
       {/* 节点信息 */}
       {nodeModalVisible ? <NodeMsgModal {...nodeMsgModalProps} /> : ''}
       {/* 人工计算 */}
-      {manualCalculationVisible ? <ManualCalculationModal {...manualCalculationProps} /> : ''}
+      {manualCalculationVisible ? <SpecialCalculationModal {...manualCalculationProps} /> : ''}
       {/* 选择成本中心 */}
       <Modal
         title="选择成本中心"

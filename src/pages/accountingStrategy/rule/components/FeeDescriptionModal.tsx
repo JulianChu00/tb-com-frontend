@@ -16,6 +16,7 @@ interface modalProps {
   currentRow: object;
   feeDescriptionModalVisible: boolean;
   setFeeDescriptionModalVisible: (val: boolean) => void;
+  isShowAction: (val: string) => boolean;
 }
 const editColumnsData = [
   {
@@ -112,18 +113,21 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
       render: (text: string, record: any, _: any, action: any) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.approvalStatus === '审核中' ? (
-              ''
+            {isShowAction(currentRow.deptName) ? (
+              record.approvalStatus === '审核中' ? (
+                ''
+              ) : (
+                <EditOutlined
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    action?.startEditable?.(record.id);
+                  }}
+                />
+              )
             ) : (
-              <EditOutlined
-                style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  action?.startEditable?.(record.id);
-                }}
-              />
+              '-'
             )}
-
-            <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
+            {/* <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} /> */}
           </div>
         );
       },
@@ -133,7 +137,8 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
   const [tableData, setTableData] = useState([]);
   const [initTableData, setInitTableData] = useState([]);
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
-  const { feeDescriptionModalVisible, setFeeDescriptionModalVisible, currentRow } = props;
+  const { feeDescriptionModalVisible, setFeeDescriptionModalVisible, currentRow, isShowAction } =
+    props;
   const [uploadVisible, setUpdateVisible] = useState(false);
   const [submitData, setSubmitData] = useState({}); //提交审核的数据
 
@@ -257,9 +262,13 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
           <Button disabled style={{ marginBottom: '10px' }}>
             新增一行
           </Button>
-          <Button type="primary" onClick={handleAudit} style={{ marginBottom: '10px' }}>
-            提交审核
-          </Button>
+          {isShowAction(currentRow.deptName) ? (
+            <Button type="primary" onClick={handleAudit} style={{ marginBottom: '10px' }}>
+              提交审核
+            </Button>
+          ) : (
+            ''
+          )}
         </Space>
         <EditableProTable
           className={styles.proTable}

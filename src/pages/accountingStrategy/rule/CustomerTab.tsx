@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2024-05-23 16:23:45
+ * @LastEditTime: 2024-09-18 10:24:05
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -17,7 +17,7 @@ import {
   InfoCircleOutlined,
 } from '@ant-design/icons';
 import { Tooltip, Space, Switch, message, InputNumber, Popconfirm, Tag } from 'antd';
-import { useCallbackState, formatDictData, getRowSpanData } from '@/utils/utils';
+import { useCallbackState, formatDictData, getRowSpanDataNoSort } from '@/utils/utils';
 import styles from './ruleStyle.less';
 import lodash, { get } from 'lodash';
 const { cloneDeep } = lodash;
@@ -76,6 +76,8 @@ const editColumnsData = [
   },
 ];
 export default function CustomerTab() {
+  const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
+
   const tableRef = useRef<ActionType>();
   const [allRuleVisible, setAllRuleVisible] = useState(false);
   const [tableData, setTableData] = useState([]); //表格数据
@@ -105,6 +107,13 @@ export default function CustomerTab() {
     pageSize: 20,
   });
   const [submitData, setSubmitData] = useState(null); //提交审核的数据
+
+  // 展示操作按钮操作
+  const isShowAction = (deptName: string) => {
+    // 非外部客户 全部禁用；外部客户：仅物流中心可以操作
+    if (deptName !== '外部客户') return false;
+    return userInfo.deptId == 356;
+  };
   // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
@@ -174,7 +183,7 @@ export default function CustomerTab() {
         }
         setLoading(false);
         const list = get(res, 'rows', []);
-        const data = getRowSpanData(list, 'deptName', 'orderTypeDesc');
+        const data = getRowSpanDataNoSort(list, 'deptName', 'orderTypeDesc');
         setTableData(data);
         setInitTableData(data);
         setTotalData(res.total);
@@ -871,13 +880,15 @@ export default function CustomerTab() {
       fixed: 'right',
       valueType: 'option',
       render: (text, record, _, action) => {
+        const { deptName } = record;
         if (record.carTypeDesc == '固定场车辆' && !record.billingSwitch) {
           return <span>-</span>;
         }
+
         return (
           <Space size="middle" className={styles.action}>
             <SearchOutlined onClick={() => viewDetail(record)} />
-            {record.approvalStatus === '审核中' ? (
+            {/* {record.approvalStatus === '审核中' ? (
               ''
             ) : (
               <EditOutlined
@@ -885,6 +896,20 @@ export default function CustomerTab() {
                   action?.startEditable?.(record.id);
                 }}
               />
+            )} */}
+            {/* 非外部客户 全部禁用；外部客户：仅物流中心可以操作 */}
+            {isShowAction(deptName) ? (
+              record.approvalStatus === '审核中' ? (
+                ''
+              ) : (
+                <EditOutlined
+                  onClick={() => {
+                    action?.startEditable?.(record.id);
+                  }}
+                />
+              )
+            ) : (
+              ''
             )}
 
             <MessageOutlined onClick={() => explainRecord(record)} />
@@ -898,37 +923,44 @@ export default function CustomerTab() {
     currentRow,
     fixedFeeModalVisible,
     setFixedFeeModalVisible,
+    isShowAction,
   };
   const FeeDescriptionModalProps = {
     currentRow,
     feeDescriptionModalVisible,
     setFeeDescriptionModalVisible,
+    isShowAction,
   };
   const PigTransferRulesModalProps = {
     currentRow,
     pigTransferModal,
     setPigTransferTransModal,
+    isShowAction,
   };
   const feedTransModalRulesModalProps = {
     currentRow,
     feedTransModal,
     setFeedTransModal,
     allLevelLoadingFactory,
+    isShowAction,
   };
   const secondPigSlaughterModalRulesModalProps = {
     currentRow,
     secondPigSlaughterTransModal,
     setSecondPigSlaughterTransModal,
+    isShowAction,
   };
   const PigSlaughterTransModalRulesModalProps = {
     currentRow,
     pigSlaughterTransModal,
     setPigSlaughterTransModal,
+    isShowAction,
   };
   const FixedCarModalProps = {
     currentRow,
     fixedCarModal,
     setFixedCarModal,
+    isShowAction,
   };
   const AllRulesModalCopyProps = {
     allRuleVisible,

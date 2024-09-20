@@ -12,6 +12,7 @@ interface modalProps {
   currentRow: object;
   secondPigSlaughterTransModal: boolean;
   setSecondPigSlaughterTransModal: (val: boolean) => void;
+  isShowAction: (val: string) => boolean;
 }
 const editColumnsData = [
   {
@@ -54,7 +55,12 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
   const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
   const [hideInTable, setHideInTable] = useState(true);
   const [isSpecialRule, setIsSpecialRule] = useState(true);
-  const { secondPigSlaughterTransModal, setSecondPigSlaughterTransModal, currentRow } = props;
+  const {
+    secondPigSlaughterTransModal,
+    setSecondPigSlaughterTransModal,
+    currentRow,
+    isShowAction,
+  } = props;
   const [initTableData, setInitTableData] = useState([]);
   const [uploadVisible, setUpdateVisible] = useState(false);
   const [submitData, setSubmitData] = useState(null); //提交审核的数据
@@ -312,18 +318,21 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
       render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.approvalStatus === '审核中' ? (
-              ''
+            {isShowAction(currentRow.deptName) ? (
+              record.approvalStatus === '审核中' ? (
+                ''
+              ) : (
+                <EditOutlined
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    action?.startEditable?.(record.id);
+                  }}
+                />
+              )
             ) : (
-              <EditOutlined
-                style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  action?.startEditable?.(record.id);
-                }}
-              />
+              '-'
             )}
-
-            <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
+            {/* <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} /> */}
           </div>
         );
       },
@@ -387,7 +396,8 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
             cur === 'unitPrice' && hideInTable
               ? '运费单价'
               : ['minValue', 'maxValue'].includes(cur)
-              ? '运输区间': editColumnsData.find((it) => it.value === cur)?.title,
+              ? '运输区间'
+              : editColumnsData.find((it) => it.value === cur)?.title,
         });
       }
       return pre;
@@ -496,9 +506,13 @@ const SecondPigSlaughterRulesTransModal: React.FC<modalProps> = (props) => {
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
           </span>
-          <Button type="primary" onClick={handleAudit} disabled={loading} loading={loading}>
-            提交审核
-          </Button>
+          {isShowAction(currentRow.deptName) ? (
+            <Button type="primary" onClick={handleAudit} disabled={loading} loading={loading}>
+              提交审核
+            </Button>
+          ) : (
+            ''
+          )}
         </div>
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}

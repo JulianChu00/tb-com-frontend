@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-08-27 15:59:46
+ * @LastEditTime: 2024-09-18 15:32:11
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -133,6 +133,25 @@ export default function Index(props: any) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   // 告警详情
   const [warnDetailVisible, setWarnDetailVisible] = useState(false);
+  const [carrierFlagParams, setCarrierFlagParams] = useState({
+    carrierFlag: 0,
+    carrierId: [],
+  });
+  const [carrierList, setCarrierList] = useState([]); //承运商列表
+  // 展示操作状态
+  const showInfoType = (paymentStatus: any) => {
+    if (paymentStatus === null || paymentStatus === undefined || paymentStatus == 0)
+      return '信息待上传';
+    const status = transportOperatoStatus.find((it) => it.dictValue == paymentStatus);
+    return status.dictLabel;
+  };
+  // 是否指派承运商
+  const handleChangeCarrier = (val: any, name: string) => {
+    setCarrierFlagParams({
+      ...carrierFlagParams,
+      [name]: val,
+    });
+  };
   const rowSelection = {
     onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
       setSelectRowKey(selectedRowKeys);
@@ -513,6 +532,9 @@ export default function Index(props: any) {
           defaultCollapsed: false,
           optionRender: (searchConfig, formProps, dom) => {
             const params = formProps.form?.getFieldsValue();
+            const { carrierFlag, carrierId } = carrierFlagParams;
+            const carrierIds = carrierId ? carrierId.map((it) => it.value).join(',') : ''; //指派承运商
+
             if (params.createTime) {
               params.startTime = getFormatDate(params.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
               params.endTime = getFormatDate(params.createTime[1], 'YYYY-MM-DD') + ' 23:59:59';
@@ -540,7 +562,8 @@ export default function Index(props: any) {
             if (activeStatus != '0') params.status = activeStatus;
             if (carrierValue) params.carrierId = carrierValue;
             if (params.deptNo) params.deptNo = params.deptNo.toString();
-
+            params.carrierFlag = carrierFlag;
+            params.carrierIds = carrierIds;
             delete params.createTime;
             delete params.unLoadingTime;
             delete params.loadingTime;
@@ -713,6 +736,8 @@ export default function Index(props: any) {
                 transportGoodsList,
                 orderType,
                 manageCompanyDesc,
+                weighingGoods,
+                signingGoods,
               } = row;
               const goodsInfo =
                 transportGoodsList?.reduce((a: any, b: any) => {
@@ -721,6 +746,27 @@ export default function Index(props: any) {
                   }
                   return a + `${b.goodsType}-${(Number(b.goodsAvgWeight) / 1000).toFixed(2)}吨、`;
                 }, '') || '';
+              // 饲料进场
+              const weighingGoodsInfo =
+                weighingGoods?.reduce((a: any, b: any) => {
+                  return a + `${b.goodsType}-${(Number(b.goodsAvgWeight) / 1000).toFixed(2)}吨、`;
+                }, '') || '';
+              // 饲料签收
+              const signingGoodsInfo =
+                signingGoods?.reduce((a: any, b: any) => {
+                  return a + `${b.goodsType}-${(Number(b.goodsAvgWeight) / 1000).toFixed(2)}吨、`;
+                }, '') || '';
+              // 进场货物
+              const goodsTextIn =
+                orderType == 1
+                  ? weighingGoodsInfo?.slice(0, weighingGoodsInfo.length - 1)
+                  : goodsInfo?.slice(0, goodsInfo.length - 1);
+
+              // 签收货物
+              const goodsTextOut =
+                orderType == 1
+                  ? signingGoodsInfo?.slice(0, signingGoodsInfo.length - 1)
+                  : goodsInfo?.slice(0, goodsInfo.length - 1);
               return (
                 <div>
                   <div className={styles.label}>
@@ -736,15 +782,15 @@ export default function Index(props: any) {
                       装货场【
                       <span style={{ color: 'rgb(44, 101, 247)' }}>{loadingFarm || '-'}</span>
                       】，进场时间【{loadingTime || '-'}】，货物【
-                      {goodsInfo?.slice(0, goodsInfo.length - 1) || '-'}】
+                      {goodsTextIn || '-'}】
                     </div>
                     <div>
                       卸货场【
                       <span style={{ color: 'rgb(44, 101, 247)' }}>
                         {unloadingFarmDesc || unloadingFarm || '-'}
                       </span>
-                      】，出场时间【{unLoadingTime || '-'}
-                      】，货物【{goodsInfo?.slice(0, goodsInfo.length - 1) || '-'}】
+                      】，签收时间【{unLoadingTime || '-'}
+                      】，货物【{goodsTextOut || '-'}】
                     </div>
                   </div>
                 </div>
@@ -766,7 +812,7 @@ export default function Index(props: any) {
                       className={styles.statusBox}
                       style={{
                         display:
-                          (row.operationStatus === null || row.operationStatus === undefined) &&
+                          (row.paymentStatus === null || row.paymentStatus === undefined) &&
                           row.status == '5'
                             ? 'none'
                             : 'flex',
@@ -776,12 +822,12 @@ export default function Index(props: any) {
                         className={styles.statusCircle}
                         style={{
                           backgroundColor:
-                            row.operationStatus == '2' ? 'rgb(191, 191, 191)' : 'rgb(25, 144, 255)',
+                            row.paymentStatus == '2' ? 'rgb(191, 191, 191)' : 'rgb(25, 144, 255)',
                         }}
                       >
                         &nbsp;
                       </div>
-                      <span>{infoType[row.operationStatus || '0']}</span>
+                      <span>{showInfoType(row.paymentStatus || '0')}</span>
                     </div>
                     <div
                       className={styles.statusBox}
@@ -822,6 +868,14 @@ export default function Index(props: any) {
                     </Select>
                   </div>
                 </div>
+                {row.paymentStatus == '91' ? (
+                  <div className={styles.pinzheng}>
+                    <img src={`${IMAGE_PATH}/scpz.png`} />
+                  </div>
+                ) : (
+                  ''
+                )}
+
                 <Space>
                   {row.errorFiles ? (
                     <Button
@@ -949,6 +1003,7 @@ export default function Index(props: any) {
               );
             },
           },
+
           carNo: {
             // 自己扩展的字段，主要用于筛选，不在列表中显示
             title: '车牌号码',
@@ -1070,6 +1125,53 @@ export default function Index(props: any) {
                 </div>
               );
             }, */
+          },
+          carrierFlag: {
+            title: '指派承运商',
+            width: 150,
+            ellipsis: true,
+            align: 'center',
+            hideInTable: true,
+            key: 'carrierFlag',
+            renderFormItem: (item, options, form) => {
+              return (
+                <>
+                  <Radio.Group
+                    style={{ width: '31%' }}
+                    onChange={(e) => {
+                      handleChangeCarrier(e.target.value, 'carrierFlag');
+                    }}
+                    value={carrierFlagParams.carrierFlag}
+                  >
+                    <Radio value={0}>否</Radio>
+                    <Radio value={1}>是</Radio>
+                  </Radio.Group>
+                  {carrierFlagParams.carrierFlag ? (
+                    <Select
+                      labelInValue
+                      showSearch
+                      style={{ width: '69%' }}
+                      onChange={(value) => {
+                        handleChangeCarrier(value, 'carrierId');
+                      }}
+                      filterOption={(input, option) =>
+                        (option?.carrierName ?? '').toLowerCase().includes(input.toLowerCase())
+                      }
+                      mode="multiple"
+                      fieldNames={{
+                        label: 'carrierName',
+                        value: 'id',
+                      }}
+                      placeholder="支持多选"
+                      options={carrierList}
+                      value={carrierFlagParams.carrierId}
+                    />
+                  ) : (
+                    ''
+                  )}
+                </>
+              );
+            },
           },
         }}
         toolbar={{

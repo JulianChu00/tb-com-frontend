@@ -23,7 +23,7 @@ const SYSTEM_TOKEN = 'breedToken';
  * @return {*}
  * @author: zsf
  */
-export function getMomentDate(dateString) {
+export function getMomentDate (dateString) {
   if (!dateString) return '';
   return moment(dateString);
 }
@@ -33,7 +33,7 @@ export function getMomentDate(dateString) {
  * @return {*}
  * @author: zsf
  */
-export function useCallbackState(state) {
+export function useCallbackState (state) {
   const cbRef = useRef();
   const [data, setData] = useState(state);
 
@@ -56,7 +56,7 @@ export function useCallbackState(state) {
  * @return {*}
  * @author: zsf
  */
-export function paramsToFormData(params) {
+export function paramsToFormData (params) {
   const formData = new FormData();
   Object.keys(params).forEach((key) => {
     formData.append(key, params[key]);
@@ -69,7 +69,7 @@ export function paramsToFormData(params) {
  * @param sort 处理前数据
  * @return 后端接口需要的数据形式
  */
-export function sortItemFunction(sort, defalutItem) {
+export function sortItemFunction (sort, defalutItem) {
   return {
     Name: sort.field || defalutItem,
     Direction: sort.order === 'ascend' ? 'asc' : 'desc',
@@ -85,10 +85,10 @@ export function sortItemFunction(sort, defalutItem) {
  * @return {*} 树形数据----查找的节点带标记：isSelected：true
  * @author: zsf
  */
-export function searchmapTree(value, arr, searchName) {
+export function searchmapTree (value, arr, searchName) {
   let newarr = [];
   arr.forEach((element) => {
-    if (element[searchName]&&element[searchName].indexOf(value) > -1) {
+    if (element[searchName] && element[searchName].indexOf(value) > -1) {
       // 判断条件
       newarr.push({
         ...element,
@@ -119,7 +119,7 @@ export function searchmapTree(value, arr, searchName) {
  * @return {*} 返回选中状态数据的ParentCode
  * @author: zsf
  */
-export function getParentId(list) {
+export function getParentId (list) {
   for (let i in list) {
     if (list[i].isSelected) {
       let newData = [''];
@@ -142,7 +142,7 @@ export function getParentId(list) {
  * @return {*} 新数据对象：{...org,ParentCode,isSelected,(Children)}
  * @author: zsf
  */
-export function getMapTree(org, searchName) {
+export function getMapTree (org, searchName) {
   const haveChildren = Array.isArray(org.Children) && org.Children.length > 0;
   const { Children, ...restOrg } = org;
   let data = {
@@ -168,7 +168,7 @@ export function getMapTree(org, searchName) {
  * @return {*}
  * @author: zsf
  */
-export function getWeekDay(date) {
+export function getWeekDay (date) {
   let week = moment(date).day();
   switch (week) {
     case 1:
@@ -192,7 +192,7 @@ export function getWeekDay(date) {
  * @param {Array} tree 原树数据
  * @return {Array} array 新数组
  */
-export function flatTree(tree) {
+export function flatTree (tree) {
   const dataList = [];
   const generateList = (data) => {
     for (let i = 0; i < data.length; i++) {
@@ -214,7 +214,7 @@ export function flatTree(tree) {
  * @return {*} 树形数据----查找的节点带标记：isSelected：true,获得其parentCode
  * @author: yxr
  */
-export function searchmapcompanyTree(value, gData, searchName) {
+export function searchmapcompanyTree (value, gData, searchName) {
   const dataList = [];
   let searchArr = [];
   const generateList = (data) => {
@@ -248,7 +248,7 @@ export function searchmapcompanyTree(value, gData, searchName) {
   };
   const expandedKeysList = dataList
     .map((item) => {
-      if (item[searchName]&&item[searchName].indexOf(value) > -1) {
+      if (item[searchName] && item[searchName].indexOf(value) > -1) {
         return getsearchParentKey(item.id, gData);
       }
       return null;
@@ -263,21 +263,21 @@ export function searchmapcompanyTree(value, gData, searchName) {
  * @return {*}
  * @author: zsf
  */
-export function getCompany() {
+export function getCompany () {
   let currentCompany = localStorage.getItem('company');
 
   return currentCompany ? JSON.parse(currentCompany) : [];
 }
 
 // antd DatePicker只能选当前日期下个月第一天到最后一天
-export function disabledTodayAfter(current) {
+export function disabledTodayAfter (current) {
   const day1 = moment().add(1, 'months').startOf('month');
   const day2 = moment().add(1, 'months').endOf('month');
   return current < day1 || current > day2;
   // return current && current < moment().endOf('day');
 }
 // 下载文件
-export function downloadUrl(url, name) {
+export function downloadUrl (url, name) {
   const aLink = document.createElement('a');
   document.body.appendChild(aLink);
   aLink.href = url;
@@ -286,7 +286,7 @@ export function downloadUrl(url, name) {
   document.body.removeChild(aLink);
 }
 // get请求导出数据
-export function exportData(url, params, callback, name, method) {
+export function exportData (url, params, callback, name, method) {
   axios({
     method: method || 'get',
     url: url,
@@ -322,7 +322,7 @@ export function exportData(url, params, callback, name, method) {
 }
 
 // get请求导出数据
-export function exportFile(url, params, name, callback) {
+export function exportFile (url, params, name, callback) {
   axios({
     method: 'get',
     url: url,
@@ -428,7 +428,7 @@ export const isCanSumbitAllFn = (roleName) => {
   return onOff;
 };
 // 按照field分类
-export function groupArr(list, field) {
+export function groupArr (list, field) {
   if (!list.length) return [];
   let fieldList = [];
   let groupList = [];
@@ -457,7 +457,7 @@ export function groupArr(list, field) {
  * @return {*}
  * @author: zsf
  */
-export function compareFunc(param1, param2) {
+export function compareFunc (param1, param2) {
   //如果两个参数均为字符串类型
   if (typeof param1 == 'string' && typeof param2 == 'string') {
     return param1.localeCompare(param2);
@@ -469,7 +469,7 @@ export function compareFunc(param1, param2) {
  * @return {*}
  * @author: zsf
  */
-export function getFormatDate(date, formate = 'YYYY-MM-DD HH:mm:ss') {
+export function getFormatDate (date, formate = 'YYYY-MM-DD HH:mm:ss') {
   if (!date) return '';
   const dateFormat = formate;
   const newDate = date ? moment(date).format(dateFormat) : '';
@@ -499,7 +499,7 @@ export const pageSort = (sorter) => {
  * @return {*} [{value:A,label:B}]
  * @author: zsf
  */
-export function getSelectData(data) {
+export function getSelectData (data) {
   let res = [];
   for (let key in data) {
     res.push({
@@ -514,11 +514,11 @@ export function getSelectData(data) {
  * @return {*}
  * @author: zsf
  */
-export function downloadFile() {
+export function downloadFile () {
   downloadUrl(DOWNLOAD_URL, '');
 }
 
-export function getIdListForTree(list, idList) {
+export function getIdListForTree (list, idList) {
   Array.isArray(list) &&
     list.forEach((item) => {
       idList.push(item.key);
@@ -526,7 +526,7 @@ export function getIdListForTree(list, idList) {
     });
 }
 
-export function getKey(list) {
+export function getKey (list) {
   let idList = [];
   getIdListForTree(list, idList);
   return idList;
@@ -536,7 +536,7 @@ export function getKey(list) {
  * @return {*}
  * @author: zsf
  */
-export function getCurrentDate(formate, _date) {
+export function getCurrentDate (formate, _date) {
   const date = _date ? new Date(_date) : new Date();
   const year = date.getFullYear();
   let month = date.getMonth() + 1;
@@ -575,7 +575,7 @@ export function getCurrentDate(formate, _date) {
  * @return {*}
  * @author: zsf
  */
-export function limitTwoDecimal(num) {
+export function limitTwoDecimal (num) {
   let result = parseFloat(num);
   if (isNaN(result)) {
     return '';
@@ -600,7 +600,7 @@ export function limitTwoDecimal(num) {
  * @return {*}
  * @author: zsf
  */
-export function limitDecimalPoint(value) {
+export function limitDecimalPoint (value) {
   let reg = /^(-)*(\d+)\.(\d\d).*$/;
   return `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, '').replace(reg, '$1$2.$3');
 }
@@ -610,12 +610,12 @@ export function limitDecimalPoint(value) {
  * @return {*}
  * @author: zsf
  */
-export function priceFilterNoNum(value) {
+export function priceFilterNoNum (value) {
   let reg = /^(-)*(\d+)\.(\d\d).*$/;
   return value.replace(/[^\.\d]/g, '').replace(reg, '$1$2.$3');
 }
 // 判断对象中是否每一项都有值
-export function objectValueAllEmpty(object) {
+export function objectValueAllEmpty (object) {
   let isEmpty = true;
   Object.keys(object).forEach(function (x) {
     if (object[x] === null || !object[x]) {
@@ -629,7 +629,7 @@ export function objectValueAllEmpty(object) {
   return false;
 }
 // 根据身份证号获取出生日期
-export function getBirth(idCard) {
+export function getBirth (idCard) {
   let birthday = '';
   if (idCard != null && idCard != '') {
     if (idCard.length == 15) {
@@ -650,7 +650,7 @@ export function getBirth(idCard) {
  * @param {*} data {dictValue: "1",dictLabel: "第三方公司车辆"}
  * @returns obj {"1":"第三方公司车辆"}
  */
-export function formatDictData(data) {
+export function formatDictData (data) {
   let obj = {};
   for (let i = 0; i < data.length; i++) {
     obj[data[i].dictValue] = data[i].dictLabel;
@@ -659,11 +659,62 @@ export function formatDictData(data) {
 }
 
 // 表格多行合并
-export function getRowSpanData(dataSource, field1, filed2) {
+export function getRowSpanData (dataSource, field1, filed2) {
   // 先按照大区排序 以免合并行数据时发生错乱
   let data = dataSource.sort((a, b) => {
     return compareFunc(a[field1], b[field1])
   });
+
+  const new_list = data.map((item, index) => {
+    return {
+      ...item,
+      index
+    }
+  })
+  let zones = new_list.map((item) => item[field1]);
+  let zones3 = new_list.map((item) => `${item[field1]}-${item[filed2]}`);
+  let obj = {}
+  zones.forEach((item) => {
+    obj[item] = (obj[item] + 1) || 1;
+  })
+  let obj3 = {}
+  zones3.forEach((item) => {
+    obj3[item] = (obj3[item] + 1) || 1;
+  })
+  // 按照大区名称合并行
+  let dataList = new_list.map((item, index) => {
+    let weizhi = zones.findIndex((cur) => {
+      return cur == item[field1]
+    })
+
+    let weizhi3 = zones3.findIndex((cur) => {
+      return cur == `${item[field1]}-${item[filed2]}`
+    })
+
+    if (weizhi == index) {
+      if (obj[item[field1]] > 1) {
+        item.rowSpan = obj[item[field1]]
+      }
+    } else {
+      item.rowSpan = 0
+    }
+
+    if (weizhi3 == index) {
+      if (obj3[`${item[field1]}-${item[filed2]}`] > 1) {
+        item.rowSpan2 = obj3[`${item[field1]}-${item[filed2]}`]
+      }
+    } else {
+      item.rowSpan2 = 0
+    }
+
+    return item
+  })
+  return dataList
+}
+// 表格多行合并(无需排序)
+export function getRowSpanDataNoSort (dataSource, field1, filed2) {
+  // 先按照大区排序 以免合并行数据时发生错乱
+  let data = dataSource
 
   const new_list = data.map((item, index) => {
     return {
@@ -794,8 +845,8 @@ export const openNewRoute = (pathname) => {
   document.body.removeChild(link);
 }
 // 分钟转换显示
-export function toHoursAndMinutes(totalMinutes) {
-  if(!totalMinutes||totalMinutes==='0') return ''
+export function toHoursAndMinutes (totalMinutes) {
+  if (!totalMinutes || totalMinutes === '0') return ''
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   return `${hours}小时${minutes > 0 ? `${minutes}分钟` : ''}`;
@@ -824,7 +875,7 @@ export const replaceRouteUrl = () => {
   window.history.replaceState(null, '', valiable) // 重新替换 参数部分
 }
 /**处理所属大区枚举 */
-export function getDeptsList(data) {
+export function getDeptsList (data) {
   const obj = {};
   for (let i = 0; i < data.length; i++) {
     obj[data[i].deptId] = data[i].deptName;
@@ -840,7 +891,7 @@ const preserveNum = {
   identity: 10,
   name: 1,
 }
-export function handleFormat(value, format) {
+export function handleFormat (value, format) {
   if (!value) {
     return ''
   }
@@ -871,7 +922,7 @@ export function handleFormat(value, format) {
   return str
 }
 // 数字金额千分位加逗号
-export function money2Thousandth(val) {
+export function money2Thousandth (val) {
   if (!val || isNaN(Number(val))) return 0
   const int = parseInt(val) // 整数部分
   const intS = int + ''
@@ -897,7 +948,7 @@ export const formatNumber = (num) => {
 };
 // 处理option，递归构造valueMap
 const valueMap = {};
-function loops(list, parent) {
+function loops (list, parent) {
   return (list || []).map(({ children, value, ...rest }) => {
     const node = (valueMap[value] = {
       parent,
@@ -908,7 +959,7 @@ function loops(list, parent) {
     return node;
   });
 }
-function getPath(val) {
+function getPath (val) {
   const path = [];
   let current = valueMap[val];
   while (current) {
@@ -918,7 +969,7 @@ function getPath(val) {
   return path;
 }
 // 清除对象数据
-function clear(obj) {
+function clear (obj) {
   const keys = Object.keys(obj);
   const len = keys.length;
   for (let i = 0; i < len; i++) {
@@ -926,14 +977,14 @@ function clear(obj) {
   }
 }
 // 获取完整节点信息（包含父节点信息）
-export function getFullPath(list, code) {
+export function getFullPath (list, code) {
   if (isEmpty(valueMap)) {
     clear(valueMap);
     loops(list);
   }
   return getPath(code);
 }
-export function getYearWeek(weekData, separator, complement) {
+export function getYearWeek (weekData, separator, complement) {
   let week = moment(weekData).week(); // 获取当前日期为该年的第几周
   if (complement && week < 10) {
     week = '0' + week;
@@ -949,7 +1000,7 @@ export function getYearWeek(weekData, separator, complement) {
   }
 }
 // 是否有指定角色
-export function hasRole(code) {
+export function hasRole (code) {
   if (!code) return false;
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const userRoles = userInfo?.roles || [];
@@ -962,7 +1013,7 @@ export const hideParentColumns = (displayColumns, key) => {
   return !displayColumns.some((val) => val.description === key);
 };
 //   登录加密方法
-export function encryption(keys, params) {
+export function encryption (keys, params) {
   let key = keys.secret  // 从接口获取
   let iv = keys.iv;// 从接口获取
   key = CryptoJS.enc.Utf8.parse(key);

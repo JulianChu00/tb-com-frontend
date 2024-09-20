@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:46:27
- * @LastEditTime: 2024-01-29 13:14:07
+ * @LastEditTime: 2024-09-11 15:48:58
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -192,4 +192,29 @@ export const operlogList = async (params: any) => {
     data: data.rows,
     total: data.total,
   };
+};
+// 签收人列表-查询
+export const getFarmerCustodianList = async (params: any) => {
+  const data: any = await apiPost(`/system/farmer/getFarmerCustodianList`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
+};
+// 签收人-启用禁用
+export const stateChange = async (params: any) => {
+  return await apiPost(`/system/farmer/stateChange`, params);
+};
+// 签收人-养户&技术员-新增
+export const addSigner = async (params: any) => {
+  return await apiPost(`/system/farmer/add`, params);
+};
+// 签收人-养户&技术员-编辑
+export const updateSigner = async (params: any) => {
+  return await apiPost(`/system/farmer/update`, params);
+};
+// 签收人-养户&技术员-删除
+export const deleteSigner = async (params: any) => {
+  return await apiPost(`/system/farmer/delete`, params);
 };

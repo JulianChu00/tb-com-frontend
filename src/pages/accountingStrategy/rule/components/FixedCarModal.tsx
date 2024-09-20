@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-02-15 09:02:37
- * @LastEditTime: 2024-05-25 15:07:41
+ * @LastEditTime: 2024-09-18 15:58:16
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -38,6 +38,7 @@ interface modalProps {
   currentRow: any;
   fixedCarModal: boolean;
   setFixedCarModal: (val: boolean) => void;
+  isShowAction: (val: string) => boolean;
 }
 const editColumnsData = [
   {
@@ -194,17 +195,26 @@ const CarModal: React.FC<modalProps> = (props) => {
           </Space>
         ) : (
           <Space style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.approvalStatus === '审核中' ? (
-              ''
+            {isShowAction(currentRow.deptName) ? (
+              record.approvalStatus === '审核中' ? (
+                ''
+              ) : (
+                <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+              )
             ) : (
-              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+              '-'
             )}
-            <SearchOutlined
-              onClick={() => {
-                handleSelect(record);
-              }}
-              style={{ cursor: 'pointer' }}
-            />
+            {isShowAction(currentRow.deptName) ? (
+              <SearchOutlined
+                onClick={() => {
+                  handleSelect(record);
+                }}
+                style={{ cursor: 'pointer' }}
+              />
+            ) : (
+              ''
+            )}
+
             {/* <Popconfirm
               title="删除此行?"
               onConfirm={() => deleteRow(record)}
@@ -234,7 +244,7 @@ const CarModal: React.FC<modalProps> = (props) => {
     plateNumber: '',
   });
   const [allPlateNumber, setAllPlateNumber] = useState([]); // 所有车牌号
-  const { fixedCarModal, setFixedCarModal, currentRow } = props;
+  const { fixedCarModal, setFixedCarModal, currentRow, isShowAction } = props;
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [submitType, setSubmitType] = useState('edit'); //提交审核类型  delete 删除
 
@@ -595,18 +605,31 @@ const CarModal: React.FC<modalProps> = (props) => {
       >
         <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between' }}>
           <Space>
-            <Button type="primary" onClick={addRow}>
-              新增一行
-            </Button>
+            {/* {isShowAction(currentRow.deptName) ? (
+              <Button type="primary" onClick={addRow}>
+                新增一行
+              </Button>
+            ) : (
+              ''
+            )} */}
+
             <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
               *注意：此处新增或删除后，会对结算有影响，请注意！！！
             </span>
-            <Button type="primary" onClick={handleAudit}>
-              提交审核
-            </Button>
-            <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
-              批量删除
-            </Button>
+            {isShowAction(currentRow.deptName) ? (
+              <Button type="primary" onClick={handleAudit}>
+                提交审核
+              </Button>
+            ) : (
+              ''
+            )}
+            {isShowAction(currentRow.deptName) ? (
+              <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
+                批量删除
+              </Button>
+            ) : (
+              ''
+            )}
           </Space>
           <div>
             <Search placeholder="输入车牌号查询" onSearch={handleSearch} enterButton="查询" />

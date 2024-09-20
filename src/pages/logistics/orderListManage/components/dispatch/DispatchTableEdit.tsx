@@ -3,7 +3,7 @@
  * @Description:饲料单子节点不可修改
  * @Autor: zsf
  * @Date: 2022-07-14 11:26:58
- * @LastEditTime: 2024-08-27 13:30:41
+ * @LastEditTime: 2024-09-04 16:19:59
  */
 
 import { Table, Checkbox, Button, message, Popconfirm } from 'antd';
@@ -452,15 +452,17 @@ export default function DispatchTableDetail(props: any) {
       dataIndex: 'orderNodeSort',
       key: 'orderNodeSort',
       align: 'center',
+      width: 100,
       render: (text: any, record: any, index: any) => {
         return <span>{index + 1}</span>;
       },
     },
     {
-      title: '',
+      title: '全选',
       dataIndex: 'checkAll',
       key: 'checkAll',
       align: 'center',
+      width: 100,
       render: (text: any, record: any, index: any) => {
         return (
           <Checkbox

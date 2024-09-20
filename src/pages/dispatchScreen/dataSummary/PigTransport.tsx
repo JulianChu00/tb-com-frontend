@@ -3,7 +3,7 @@
  * @Description: 猪只运输情况
  * @Autor: zsf
  * @Date: 2024-06-14 09:48:31
- * @LastEditTime: 2024-08-15 13:33:08
+ * @LastEditTime: 2024-09-09 16:58:30
  */
 import React, { useState, useEffect } from 'react';
 import styles from './dataSummary.less';
@@ -235,13 +235,18 @@ export default function PigTransport(props: any) {
                       </div>
                       <div
                         className={styles.tableTd}
-                        style={{ width: '15%', color: item.radioM > 0 ? '#00FF55' : '#FF3434' }}
-                        title={`${item.radioM > 0 ? '+' : ''}${item.radioM}${
-                          item.radioM ? '%' : ''
-                        }`}
+                        style={{
+                          width: '15%',
+                          color: item.radioM ? (item.radioM > 0 ? '#00FF55' : '#FF3434') : '#fff',
+                        }}
+                        title={
+                          item.radioM
+                            ? `${item.radioM > 0 ? '+' : ''}${item.radioM}${item.radioM ? '%' : ''}`
+                            : '-'
+                        }
                       >
                         {item.radioM > 0 ? '+' : ''}
-                        {item.radioM || 0}
+                        {item.radioM || '-'}
                         {item.radioM ? '%' : ''}
                       </div>
                     </div>
@@ -350,13 +355,18 @@ export default function PigTransport(props: any) {
                       </div>
                       <div
                         className={`${styles.tableTd}`}
-                        style={{ width: '14.4%', color: item.radioM > 0 ? '#00FF55' : '#FF3434' }}
-                        title={`${item.radioM > 0 ? '+' : ''}${item.radioM}${
-                          item.radioM ? '%' : ''
-                        }`}
+                        style={{
+                          width: '14.4%',
+                          color: item.radioM ? (item.radioM > 0 ? '#00FF55' : '#FF3434') : '#fff',
+                        }}
+                        title={
+                          item.radioM
+                            ? `${item.radioM > 0 ? '+' : ''}${item.radioM}${item.radioM ? '%' : ''}`
+                            : '-'
+                        }
                       >
                         {item.radioM > 0 ? '+' : ''}
-                        {item.radioM || 0}
+                        {item.radioM || '-'}
                         {item.radioM ? '%' : ''}
                       </div>
                     </div>

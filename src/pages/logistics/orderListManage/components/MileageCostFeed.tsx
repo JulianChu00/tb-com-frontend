@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-08-14 16:02:26
+ * @LastEditTime: 2024-09-19 11:22:07
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -19,7 +19,8 @@ import {
   message,
   Modal,
   Space,
-  Popover,
+  Image,
+  Badge,
 } from 'antd';
 import _ from 'lodash';
 import { history } from 'umi';
@@ -42,6 +43,7 @@ import { getTruckDistanceOnline, getDictDataList, queryRouterPath } from '@/serv
 import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
 import { handleAutoCalc } from '@/services/Logistics';
+import ImagePreview from '@/components/ImagePreview';
 function isFound(arr1: any, arr2: any, isPigOrder: boolean) {
   let found = false;
   // 如果是安徽大区 只能是生猪才能看见
@@ -66,7 +68,9 @@ export default function MileageCost(props: any) {
   const { initialState } = useModel('@@initialState');
   const currentUserDepts = initialState?.currentUser?.depts; //当前登录人角色
   const currentUser = currentUserDepts ? currentUserDepts.map((it) => it.deptId) : [];
-
+  const envHost = sessionStorage.getItem('host');
+  const [imgIds, setImgIds] = useState([]);
+  const [visible, setVisible] = useState(false);
   const rightRole = [356, 103, 203, 105, 202]; //东营、泰荷、物流中心 、江苏大区，安徽大区（只有生猪能看）能看
   const isAdmin = (getRole() && JSON.parse(getRole())) || false; //是否是管理员
 
@@ -92,6 +96,10 @@ export default function MileageCost(props: any) {
 
   const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
   const freightInfo = mileageAndFeeInfo.freightInfo || {};
+  const { roadTollPic, otherFeePic } = freightInfo;
+  const roadTollPicList: any = roadTollPic ? roadTollPic?.split(';') : [];
+  const otherFeePicList: any = otherFeePic ? otherFeePic?.split(';') : [];
+
   const [closeVisible, setCloseVisible] = useState(journeyInfo.minMileage ? true : false);
   const { orderType } = orderInfo;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
@@ -500,6 +508,11 @@ export default function MileageCost(props: any) {
 
   return (
     <>
+      {visible ? (
+        <ImagePreview imgVisible={visible} setImgVisible={setVisible} imgIds={imgIds} />
+      ) : (
+        ''
+      )}
       {trunkRoutePolicyVisible ? <TrunkRoutePolicyModal {...trunkRoutePolicyModalProps} /> : ''}
       <Divider>里程&费用信息</Divider>
       <Descriptions bordered column={4}>
@@ -584,90 +597,100 @@ export default function MileageCost(props: any) {
       <Row className={styles.mileWarp}>
         <Col className={styles.extraLayout} xs={24} sm={24} md={24} lg={24} xl={24} xxl={12}>
           <Descriptions title="里程信息" bordered column={1}>
-            <Descriptions.Item label="结算运距" className={styles.rowStyle}>
+            <Descriptions.Item
+              label="结算运距"
+              className={styles.rowStyle}
+              contentStyle={{ background: '#fafafa' }}
+            >
               <InputNumber
-                disabled={isDisabled}
+                disabled={true}
                 min={0}
                 maxLength={50}
-                // className={`${
-                //   isDisabled ||
-                //   (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
-                //     ? ''
-                //     : styles.error
-                // }`}
                 precision={2}
                 width="100%"
+                value={journeyInfo.referMileage}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item
+              label="吨公里运价(元/吨*公里)"
+              className={styles.rowStyle}
+              contentStyle={{ background: '#fafafa' }}
+            >
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={true}
+                width="100%"
+                value={journeyInfo.referPrice}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item
+              label="吨运价(元/吨)"
+              className={styles.rowStyle}
+              contentStyle={{ background: '#fafafa' }}
+            >
+              <InputNumber
+                min={0}
+                maxLength={50}
+                disabled={true}
+                width="100%"
+                precision={2}
+                value={journeyInfo.unitPrice}
+              />
+            </Descriptions.Item>
+            <Descriptions.Item label="*结算里程" className={styles.rowStyle}>
+              <InputNumber
+                min={0}
+                maxLength={50}
+                precision={2}
+                disabled={isDisabled}
+                width="100%"
+                className={`${
+                  isDisabled ||
+                  (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
+                    ? ''
+                    : styles.error
+                }`}
                 value={journeyInfo.settlementMileage}
                 onChange={(e) => {
                   inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
                 }}
               />
-              {/* <div
+              <div
                 style={{
                   fontSize: 10,
                   color: '#ff4d4f',
                   display:
                     isDisabled ||
-                    (journeyInfo.fillInMileage !== null && journeyInfo.fillInMileage > 0)
+                    (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
                       ? 'none'
                       : 'block',
                 }}
               >
                 必填且大于零
-              </div> */}
+              </div>
             </Descriptions.Item>
-            <Descriptions.Item label="吨公里运价(元/吨*公里)" className={styles.rowStyle}>
-              <InputNumber
-                min={0}
-                maxLength={50}
-                precision={2}
-                disabled={isDisabled}
-                width="100%"
-                // className={`${
-                //   isDisabled ||
-                //   (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
-                //     ? ''
-                //     : styles.error
-                // }`}
-                value={journeyInfo.navigationMileage}
-                onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.navigationMileage');
-                }}
-              />
-              {/* <div
-                style={{
-                  fontSize: 10,
-                  color: '#ff4d4f',
-                  display:
-                    isDisabled ||
-                    (journeyInfo.navigationMileage !== null && journeyInfo.navigationMileage > 0)
-                      ? 'none'
-                      : 'block',
-                }}
-              >
-                必填且大于零
-              </div> */}
-            </Descriptions.Item>
-            <Descriptions.Item label="吨运价(元/吨)" className={styles.rowStyle}>
+            <Descriptions.Item label="*重车里程(KM)" className={styles.rowStyle}>
               <InputNumber
                 min={0}
                 maxLength={50}
                 disabled={isDisabled}
                 width="100%"
-                // className={`${
-                //   isDisabled ||
-                //   (journeyInfo.loadedVehicleMileage !== null &&
-                //     journeyInfo.loadedVehicleMileage > 0)
-                //     ? ''
-                //     : styles.error
-                // }`}
+                className={`${
+                  isDisabled ||
+                  (journeyInfo.loadedVehicleMileage !== null &&
+                    journeyInfo.loadedVehicleMileage > 0)
+                    ? ''
+                    : styles.error
+                }`}
                 precision={2}
                 value={journeyInfo.loadedVehicleMileage}
                 onChange={(e) => {
                   inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleMileage');
                 }}
               />
-              {/* <div
+              <div
                 style={{
                   fontSize: 10,
                   color: '#ff4d4f',
@@ -680,33 +703,13 @@ export default function MileageCost(props: any) {
                 }}
               >
                 必填且大于零
-              </div> */}
-            </Descriptions.Item>
-            <Descriptions.Item label="重车里程(KM)" className={styles.rowStyle}>
-              <InputNumber
-                min={0}
-                maxLength={50}
-                disabled={isDisabled}
-                width="100%"
-                // className={`${
-                //   isDisabled ||
-                //   (journeyInfo.loadedVehicleNavigationMileage !== null &&
-                //     journeyInfo.loadedVehicleNavigationMileage > 0)
-                //     ? ''
-                //     : styles.error
-                // }`}
-                precision={2}
-                value={journeyInfo.loadedVehicleNavigationMileage}
-                onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.loadedVehicleNavigationMileage');
-                }}
-              />
+              </div>
             </Descriptions.Item>
 
             <Descriptions.Item
               label={
                 <>
-                  <span>GPS重车里程</span>
+                  <span>*GPS重车里程</span>
                   <br />
                   <Button
                     type="link"
@@ -769,8 +772,8 @@ export default function MileageCost(props: any) {
               </div>
             </Descriptions.Item>
 
-            <Descriptions.Item label="预结算金额-吨位运费(元)">
-              <span>4578</span>
+            <Descriptions.Item label="预结算金额-吨位运费(元)" className={styles.rowStyle}>
+              <Input maxLength={50} value={transportOrderInfo.preSettleAmount} disabled={true} />
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input
@@ -815,6 +818,24 @@ export default function MileageCost(props: any) {
                 }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.roadToll')}
+              {roadTollPicList.length ? (
+                <Badge size="small" count={roadTollPicList.length > 1 ? roadTollPicList.length : 0}>
+                  <Image
+                    preview={{ visible: false }}
+                    width={80}
+                    height={50}
+                    src={`${envHost}logistics/fileUploadBase/download?id=${roadTollPicList?.[0]}`}
+                    onClick={() => {
+                      setImgIds(roadTollPicList);
+                      setTimeout(() => {
+                        setVisible(true);
+                      }, 100);
+                    }}
+                  />
+                </Badge>
+              ) : (
+                ''
+              )}
             </Descriptions.Item>
             <Descriptions.Item label="垫付油费" className={styles.rowStyle}>
               <InputNumber
@@ -1030,6 +1051,24 @@ export default function MileageCost(props: any) {
                 }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.otherFee')}
+              {otherFeePicList.length ? (
+                <Badge size="small" count={otherFeePicList.length > 1 ? otherFeePicList.length : 0}>
+                  <Image
+                    preview={{ visible: false }}
+                    width={80}
+                    height={50}
+                    src={`${envHost}logistics/fileUploadBase/download?id=${otherFeePicList?.[0]}`}
+                    onClick={() => {
+                      setImgIds(otherFeePicList);
+                      setTimeout(() => {
+                        setVisible(true);
+                      }, 100);
+                    }}
+                  />
+                </Badge>
+              ) : (
+                ''
+              )}
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input

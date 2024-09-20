@@ -2,7 +2,7 @@
  * @Author: 你的名字
  * @Date: 2024-08-02 13:11:04
  * @LastEditors: Please set LastEditors
- * @LastEditTime: 2024-09-12 11:41:08
+ * @LastEditTime: 2024-09-12 15:40:59
  * @FilePath: \tb-com-frontend\src\pages\logistics\orderListManage\components\ReceiveGoodsTable.tsx
  * @Description:
  */
@@ -20,6 +20,7 @@ export default function ReceiveGoodsTable(props: any) {
     feedReweight,
     feedReweightDetail,
     transportOrderInfo,
+    mileageAndFeeInfo,
     transportOrderNode,
   } = detailInfo;
   const [imgVisible, setVisible] = useState(false);
@@ -62,8 +63,19 @@ export default function ReceiveGoodsTable(props: any) {
         };
       }
     });
+    // goodsAvgWeight字段求和
+    const totalWeight = newTransportGoodsList.reduce((pre, cur) => {
+      return pre + cur.goodsAvgWeight;
+    }, 0);
+    const referPrice = mileageAndFeeInfo.journeyInfo.referPrice || 0;
+    // 预结算金额=收货重量之和 * 吨运价（重量单位是吨）
+    const preSettleAmount = Number((Number(totalWeight / 1000) * referPrice).toFixed(2));
     updateOrderDetail({
       transportGoodsList: newTransportGoodsList,
+      transportOrderInfo: {
+        ...transportOrderInfo,
+        preSettleAmount,
+      },
     });
   };
 

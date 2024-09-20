@@ -194,6 +194,7 @@ export default function BasicMsgInput(props: any) {
                 status={!editable || orderInfo.unloadingPlace ? '' : 'error'}
               />
             </td>
+
             <td>收货人姓名</td>
             <td>
               <Input
@@ -366,6 +367,20 @@ export default function BasicMsgInput(props: any) {
                   inputOnChange(e.target.value, 'remark');
                 }}
                 className={styles.inputItem}
+              />
+            </td>
+            <td>卸货时间</td>
+            <td>
+              <DatePicker
+                id="unloadingTime"
+                showTime={isOneToMultiUnload ? false : true}
+                disabled={!editable}
+                value={getMomentDate(orderInfo.unloadingTime)}
+                onChange={(e) => {
+                  inputOnChange(getFormatDate(e), 'unloadingTime');
+                }}
+                className={styles.inputItem}
+                status={!editable || orderInfo.unloadingTime ? '' : 'error'}
               />
             </td>
           </tr>

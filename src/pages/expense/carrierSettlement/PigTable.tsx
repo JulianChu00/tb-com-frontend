@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-07-17 16:28:40
+ * @LastEditTime: 2024-09-19 09:53:55
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -72,13 +72,19 @@ import NodeMsgModal from '../components/NodeMsgModal';
 import ManualCalculationModal from '../components/ManualCalculationModal';
 import { LeftStatusAction, RightNormalAction } from '../components/TableAction';
 import PaginationIndex from '../components/PaginationIndex';
-import { carrierPigDisplayColumns, DATE_RANGE, SETTLE_EXPORT_PIG_COMMON } from '@/utils/common';
+import {
+  carrierPigDisplayColumns,
+  DATE_RANGE,
+  IMAGE_PATH,
+  SETTLE_EXPORT_PIG_COMMON,
+} from '@/utils/common';
 import { LoadingG } from '@/components/Loading';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
 import { differenceBy, differenceWith, filter } from 'lodash';
 import type { DataType } from '@/type';
 import { SettleQuery } from '@/components/SettleQuery';
 import AbnormaModal from '../components/AbnormaModal';
+import CustomIcon from '@/utils/CustomIcon';
 
 const align = 'center';
 
@@ -1858,7 +1864,7 @@ function PigTable(props: any, ref: any) {
       ],
     },
     {
-      title: '合计(元)',
+      title: '预结算金额',
       dataIndex: 'total',
       key: 'total',
       width: 100,
@@ -1879,6 +1885,31 @@ function PigTable(props: any, ref: any) {
               {text}
             </span>
           </Tooltip>
+        );
+      },
+    },
+    {
+      title: '结算金额',
+      dataIndex: 'specialAmount',
+      key: 'specialAmount',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'specialAmount'),
+      render: (text: number, record: DataType) => {
+        const specialAmount = record.specialAmount ? Number(record.specialAmount) : 0;
+        const total = record.total ? Number(record.total) : 0;
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ color: specialAmount > total ? '#FF0000' : '#32B515' }}>{text}</span>
+            {specialAmount == total || !specialAmount ? (
+              ''
+            ) : specialAmount > total ? (
+              <img src={`${IMAGE_PATH}/arrow-up.png`} style={{ width: 12 }} />
+            ) : (
+              <img src={`${IMAGE_PATH}/arrow-down.png`} style={{ width: 12 }} />
+            )}
+          </div>
         );
       },
     },

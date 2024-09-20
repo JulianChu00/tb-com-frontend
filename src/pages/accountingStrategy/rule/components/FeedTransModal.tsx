@@ -13,7 +13,7 @@ import {
   Space,
   Tag,
 } from 'antd';
-import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import {
   deleteRowById,
   deleteRowByIdApply,
@@ -27,10 +27,11 @@ import { cloneDeep, merge } from 'lodash';
 import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
 import { getCarrierList } from '@/services/Basic';
-import { exportFile, getFullPath } from '@/utils/utils';
+import { downloadUrl, exportFile, getFullPath } from '@/utils/utils';
 import UploadModal from './UploadModal';
 import API from '@/services/Audit';
 import ImagePreview from '@/components/ImagePreview';
+import { getModelFile } from '@/services/Logistics';
 const { Option } = Select;
 
 interface modalProps {
@@ -39,6 +40,7 @@ interface modalProps {
   isShowCarrierName?: boolean;
   allLevelLoadingFactory: any;
   setFeedTransModal: (val: boolean) => void;
+  isShowAction: (val: string) => boolean;
 }
 const QUERY_PARAMS = {
   loadingFarm: '',
@@ -55,18 +57,23 @@ const editColumnsData = [
     value: 'unloadingFactoryCode',
   },
   {
-    title: '参考运距',
+    title: '结算运距',
     value: 'referMileage',
   },
   {
-    title: '结算价格',
+    title: '吨运价',
     value: 'unitPrice',
+  },
+  {
+    title: '吨公里运价',
+    value: 'referPrice',
   },
   {
     title: '备注说明',
     value: 'calcDesc',
   },
 ];
+const { confirm } = Modal;
 const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const { initialState } = useModel('@@initialState');
   const currentUser = initialState?.currentUser?.user;
@@ -94,6 +101,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     currentRow,
     allLevelLoadingFactory,
     isShowCarrierName,
+    isShowAction,
   } = props;
   const [carrierList, setCarrierList] = useState([]); //承运商下拉
   const [queryParams, setQueryParams] = useState({
@@ -103,37 +111,39 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const columns = [
     {
       title: '装货场名称',
-      dataIndex: 'loadingFactoryCode',
-      key: 'loadingFactoryCode',
+      dataIndex: 'loadingFactoryName',
+      key: 'loadingFactoryName',
       width: 220,
       align: 'center',
       ellipsis: true,
-      renderFormItem: ({ entry }, { record }) => {
-        return (
-          <CustomCascader
-            style={{ width: '100%' }}
-            newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
-            options={allLevelLoadingFactory}
-            placeholder="请选择或模糊搜索"
-            addplaceholder="手动录入选项"
-            changeOnSelect
-            status={record.loadingFactoryCode ? '' : 'error'}
-            onChange={(val, option) => {
-              const current = option?.slice(-1)?.[0];
-              setExtraParams({
-                ...extraParams,
-                id: record.id,
-                loadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
-                loadingFactoryName: current?.label,
-              });
-            }}
-          />
-        );
-      },
-      render: (text: any, record: any) => {
-        return <span>{record.loadingFactoryName}</span>;
-      },
+      readonly: '装货场名称',
+      // renderFormItem: ({ entry }, { record }) => {
+      //   return (
+      //     <CustomCascader
+      //       style={{ width: '100%' }}
+      //       newValue={{ label: record.loadingFactoryName, value: record.loadingFactoryCode }}
+      //       options={allLevelLoadingFactory}
+      //       placeholder="请选择或模糊搜索"
+      //       addplaceholder="手动录入选项"
+      //       changeOnSelect
+      //       status={record.loadingFactoryCode ? '' : 'error'}
+      //       onChange={(val, option) => {
+      //         const current = option?.slice(-1)?.[0];
+      //         setExtraParams({
+      //           ...extraParams,
+      //           id: record.id,
+      //           loadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
+      //           loadingFactoryName: current?.label,
+      //         });
+      //       }}
+      //     />
+      //   );
+      // },
+      // render: (text: any, record: any) => {
+      //   return <span>{record.loadingFactoryName}</span>;
+      // },
     },
+
     {
       title: '卸货场名称',
       dataIndex: 'unloadingFactoryCode',
@@ -141,29 +151,41 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       width: 260,
       ellipsis: true,
       align: 'center',
-      renderFormItem: ({ index }, { record }) => {
-        return (
-          <CustomCascader
-            style={{ width: '100%' }}
-            newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
-            options={allLevelLoadingFactory}
-            placeholder="请选择或模糊搜索"
-            addplaceholder="手动录入选项"
-            changeOnSelect
-            status={record.unloadingFactoryCode ? '' : 'error'}
-            onChange={(val, option) => {
-              const current = option?.slice(-1)?.[0];
-              setExtraParams({
-                ...extraParams,
-                id: record.id,
-                unloadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
-                unloadingFactoryName: current?.label,
-              });
-            }}
-          />
-        );
-      },
+      readonly: '卸货场名称',
+      // renderFormItem: ({ index }, { record }) => {
+      //   return (
+      //     <CustomCascader
+      //       style={{ width: '100%' }}
+      //       newValue={{ label: record.unloadingFactoryName, value: record.unloadingFactoryCode }}
+      //       options={allLevelLoadingFactory}
+      //       placeholder="请选择或模糊搜索"
+      //       addplaceholder="手动录入选项"
+      //       changeOnSelect
+      //       status={record.unloadingFactoryCode ? '' : 'error'}
+      //       onChange={(val, option) => {
+      //         const current = option?.slice(-1)?.[0];
+      //         setExtraParams({
+      //           ...extraParams,
+      //           id: record.id,
+      //           unloadingFactoryCode: current?.value?.includes('_add') ? '-1' : current?.value,
+      //           unloadingFactoryName: current?.label,
+      //         });
+      //       }}
+      //     />
+      //   );
+      // },
       render: (text: any, record: any) => {
+        if (record.unloadingFactoryCode == '-1') {
+          return <span>{record.unloadingFactoryName}</span>;
+        }
+        const fullOption = getFullPath(allLevelLoadingFactory, record.unloadingFactoryCode);
+        fullOption?.shift();
+        const path = fullOption?.reduce((a, b) => {
+          return a + (a ? '/' : '') + b.label;
+        }, '');
+        return <span>{path}</span>;
+      },
+      renderFormItem: ({ index }, { record }) => {
         if (record.unloadingFactoryCode == '-1') {
           return <span>{record.unloadingFactoryName}</span>;
         }
@@ -185,7 +207,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       readonly: '所属大区',
     },
     {
-      title: '参考运距',
+      title: '结算运距',
       dataIndex: 'referMileage',
       key: 'referMileage',
       width: 140,
@@ -235,7 +257,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     //   },
     // },
     {
-      title: '结算价格（元/吨）',
+      title: '吨运价(元/吨)',
       dataIndex: 'unitPrice',
       key: 'unitPrice',
       width: 140,
@@ -252,6 +274,27 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           />
         ) : (
           <span>{record.unitPrice ?? '-'}</span>
+        );
+      },
+    },
+    {
+      title: '吨公里运价(元/吨*公里)',
+      dataIndex: 'referPrice',
+      key: 'referPrice',
+      width: 200,
+      ellipsis: true,
+      align: 'center',
+      renderFormItem: ({ index }, { record }) => {
+        const referPrice = tableData[index]?.referPrice ?? 'readonly';
+        return referPrice !== 'readonly' || record.id.toString().indexOf('add') > -1 ? (
+          <InputNumber
+            controls={false}
+            precision={2}
+            min={0}
+            status={record.referPrice > -1 ? '' : 'error'}
+          />
+        ) : (
+          <span>{record.referPrice ?? '-'}</span>
         );
       },
     },
@@ -322,6 +365,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
                 onClick={() => {
                   handleUpdateRoute(record);
                 }}
+                disabled={!isShowAction(currentRow.deptName)}
               >
                 上传附件
               </Button>
@@ -334,6 +378,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             onClick={() => {
               handleUpdateRoute(record);
             }}
+            disabled={!isShowAction(currentRow.deptName)}
           >
             上传附件
           </Button>
@@ -404,15 +449,19 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.approvalStatus === '审核中' ? (
-              ''
+            {isShowAction(currentRow.deptName) ? (
+              record.approvalStatus === '审核中' ? (
+                ''
+              ) : (
+                <EditOutlined
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    action?.startEditable?.(record.id);
+                  }}
+                />
+              )
             ) : (
-              <EditOutlined
-                style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  action?.startEditable?.(record.id);
-                }}
-              />
+              '-'
             )}
             {/* <Popconfirm
               title="删除此行?"
@@ -574,11 +623,16 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     const curRow = { ...rowData, carrierName: carrier?.carrierName || '' };
 
     if (curRow.id === extraParams.id) merge(curRow, extraParams);
-    if (!curRow.loadingFactoryCode || !curRow.unloadingFactoryCode || curRow.unitPrice < 0) {
-      message.error('装货场、卸货场、结算价格不能为空！');
+    if (!curRow.referPrice || curRow.unitPrice < 0) {
+      message.error('吨运价、吨公里运价不能为空！');
       actionRef?.current?.startEditable?.(curRow.id);
-      throw new Error('装货场、卸货场、结算价格不能为空！');
+      throw new Error('吨运价、吨公里运价不能为空！');
     }
+    // if (!curRow.loadingFactoryCode || !curRow.unloadingFactoryCode || curRow.unitPrice < 0) {
+    //   message.error('装货场、卸货场、结算价格不能为空！');
+    //   actionRef?.current?.startEditable?.(curRow.id);
+    //   throw new Error('装货场、卸货场、结算价格不能为空！');
+    // }
     // 2023-11-16 校验取消
     // if (
     //   curRow.loadingFactoryCode === curRow.unloadingFactoryCode &&
@@ -587,12 +641,12 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     //   message.error('装货场与卸货场不能一致');
     //   throw new Error('装货场与卸货场不能一致');
     // }
-    if (curRow.loadingFactoryCode.includes('_add')) {
-      curRow.loadingFactoryCode = '-1';
-    }
-    if (curRow.unloadingFactoryCode.includes('_add')) {
-      curRow.unloadingFactoryCode = '-1';
-    }
+    // if (curRow.loadingFactoryCode.includes('_add')) {
+    //   curRow.loadingFactoryCode = '-1';
+    // }
+    // if (curRow.unloadingFactoryCode.includes('_add')) {
+    //   curRow.unloadingFactoryCode = '-1';
+    // }
     // 对比data和row中不同的字段
     const factoryCode = {
       loadingFactoryCode: 'loadingFactoryName',
@@ -640,6 +694,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       message.error('请先保存修改');
       return;
     }
+
     // 比较tableData和initTableData是否值一样
     if (JSON.stringify(tableData) === JSON.stringify(initTableData)) {
       message.info('无需提交审核');
@@ -788,6 +843,26 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     setUpdateVisible(true);
     setSubmitData(params);
   };
+
+  // 点击新增出现提示弹窗
+  const showNoticeModal = () => {
+    Modal.info({
+      title: '操作提示',
+      okText: '知道了',
+      icon: <ExclamationCircleOutlined />,
+      content: (
+        <div>
+          <div>当前业务操作已关闭，请移至OA系统申请新增计费规则！</div>
+          <div style={{ color: 'red' }}>
+            *申请审批通过后，系统会自动处理对应计费项，务必使用规定模式进行操作，否则会导致同步失败。批量修改可导入！
+          </div>
+        </div>
+      ),
+      onOk() {
+        console.log('OK');
+      },
+    });
+  };
   const addRow = () => {
     const newLine = {
       id: Date.now() + 'add',
@@ -875,23 +950,30 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           </Form.Item>
         </Form>
         <Space style={{ marginBottom: 10 }}>
-          <Button type="primary" onClick={addRow}>
+          <Button type="primary" onClick={showNoticeModal}>
             新增一行
           </Button>
+
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
           </span>
-          <Button
-            type="primary"
-            onClick={handleAudit}
-            disabled={loading || !selectedRowKeys.length}
-            loading={loading}
-          >
-            提交审核
-          </Button>
-          <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
-            批量删除
-          </Button>
+          {isShowAction(currentRow.deptName) ? (
+            <>
+              <Button
+                type="primary"
+                onClick={handleAudit}
+                disabled={loading || !selectedRowKeys.length}
+                loading={loading}
+              >
+                提交审核
+              </Button>
+              <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
+                批量删除
+              </Button>
+            </>
+          ) : (
+            ''
+          )}
         </Space>
 
         <EditableProTable

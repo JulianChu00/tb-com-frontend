@@ -16,6 +16,7 @@ interface modalProps {
   currentRow: object;
   fixedFeeModalVisible: boolean;
   setFixedFeeModalVisible: (val: boolean) => void;
+  isShowAction: (val: string) => boolean;
 }
 const editColumnsData = [
   {
@@ -31,7 +32,8 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
   const [uploadVisible, setUpdateVisible] = useState(false);
   const [submitData, setSubmitData] = useState({}); //提交审核的数据
 
-  const { fixedFeeModalVisible, setFixedFeeModalVisible, currentRow } = props;
+  const { fixedFeeModalVisible, setFixedFeeModalVisible, currentRow, isShowAction, ruleType } =
+    props;
   // 计费开关切换
   const billingSwitch = () => {
     updateMainRowSwitchRules(feeSwitchparams)
@@ -128,6 +130,30 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
             />
           );
         }
+        if (ruleType === '3') {
+          return (
+            <Popconfirm
+              title={`确定${Boolean(record.enableFlag) ? '关闭' : '开启'}吗?`}
+              onConfirm={billingSwitch}
+              okText="确定"
+              cancelText="取消"
+            >
+              <Switch
+                checkedChildren="开启"
+                unCheckedChildren="关闭"
+                checked={Boolean(record.enableFlag)}
+                onClick={(checked) => {
+                  const { feeCode, ruleCode } = record;
+                  setFeeSwitchparams({
+                    feeCode,
+                    ruleCode,
+                    enableFlag: checked ? 1 : 0,
+                  });
+                }}
+              />
+            </Popconfirm>
+          );
+        }
         return (
           <Switch
             disabled
@@ -171,7 +197,9 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
       width: 100,
       align: 'center',
       render: (text: string, record: any) => {
-        return record.isEditing ? (
+        return ruleType === '3' ? (
+          ''
+        ) : record.isEditing ? (
           <Space size={0}>
             <Button type="link" size="small" onClick={() => saveRow(record)}>
               保存
@@ -182,10 +210,14 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
           </Space>
         ) : (
           <Space style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.approvalStatus === '审核中' ? (
-              ''
+            {isShowAction(currentRow.deptName) ? (
+              record.approvalStatus === '审核中' ? (
+                ''
+              ) : (
+                <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+              )
             ) : (
-              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
+              '-'
             )}
           </Space>
         );
@@ -367,9 +399,15 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
           <p style={{ color: 'red', fontSize: '12px', marginTop: '10px' }}>
             *注意：此处仅支持删除，对于整体维护的固定费用项，若当前不需要计算的，关闭后，系统结算时将不考虑下表以外的计费项，请注意！！！
           </p>
-          <Button onClick={handleAudit} type="primary">
-            提交审核
-          </Button>
+          {ruleType === '3' ? (
+            ''
+          ) : isShowAction(currentRow.deptName) ? (
+            <Button onClick={handleAudit} type="primary">
+              提交审核
+            </Button>
+          ) : (
+            ''
+          )}
         </Space>
         <Table
           className={styles.proTable}

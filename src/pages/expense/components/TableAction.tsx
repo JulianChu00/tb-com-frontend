@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-06-25 13:33:43
+ * @LastEditTime: 2024-09-19 10:13:20
  */
 import React, { useEffect, useState } from 'react';
 import {
@@ -506,7 +506,7 @@ export const RightNormalAction = (props: any) => {
     displayCol,
     targetKeys,
     onTransferChange,
-    selectedRowKeys
+    selectedRowKeys,
   } = props;
   const [loading, setLoading] = useState(false);
   const [sapShareloading, setSapShareloading] = useState(false);
@@ -729,6 +729,11 @@ export const RightNormalAction = (props: any) => {
       disabled: checkedKeys.includes(props.key as string),
       children: generateTree(children, checkedKeys),
     }));
+  // 导入置灰控制
+  const isDisabledImport = () => {
+    // 饲料结算单全部置灰
+    return ['feedCustomer', 'feedCarrier', 'regionFeedCarrier'].includes(fromType);
+  };
   const shareModalProps = {
     shareVisible,
     shareBtnLoading,
@@ -739,7 +744,7 @@ export const RightNormalAction = (props: any) => {
     <Space>
       {shareVisible ? <ShareModal {...shareModalProps} /> : ''}
       {/* 财务数据导出 */}
-      {fromType === 'carrierCold' ? (
+      {['feedCustomer', 'feedCarrier', 'carrierCold'].includes(fromType) ? (
         ''
       ) : isOperate ? (
         ''
@@ -779,7 +784,7 @@ export const RightNormalAction = (props: any) => {
           loading={sapShareloading}
           key="pigSapShare"
           onClick={handleSapShare}
-          disabled={selectedRowKeys &&selectedRowKeys.length}
+          disabled={selectedRowKeys && selectedRowKeys.length}
         >
           包月车费用分摊
         </Button>
@@ -808,6 +813,7 @@ export const RightNormalAction = (props: any) => {
           className={styles.tableActionBtn}
           key="import"
           type="primary"
+          disabled={isDisabledImport()}
           onClick={() => {
             setUploadModalVisible(true);
           }}

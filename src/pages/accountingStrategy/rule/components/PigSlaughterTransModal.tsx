@@ -12,6 +12,7 @@ interface modalProps {
   currentRow: object;
   pigSlaughterTransModal: boolean;
   setPigSlaughterTransModal: (val: boolean) => void;
+  isShowAction: (val: string) => boolean;
 }
 const editColumnsData = [
   {
@@ -41,7 +42,7 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
   const [hideInTable, setHideInTable] = useState(false);
-  const { pigSlaughterTransModal, setPigSlaughterTransModal, currentRow } = props;
+  const { pigSlaughterTransModal, setPigSlaughterTransModal, currentRow, isShowAction } = props;
   const [uploadVisible, setUpdateVisible] = useState(false);
   const [submitData, setSubmitData] = useState(null); //提交审核的数据
   const [initTableData, setInitTableData] = useState([]);
@@ -230,18 +231,22 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
       render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.approvalStatus === '审核中' ? (
-              ''
+            {isShowAction(currentRow.deptName) ? (
+              record.approvalStatus === '审核中' ? (
+                ''
+              ) : (
+                <EditOutlined
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    action?.startEditable?.(record.id);
+                  }}
+                />
+              )
             ) : (
-              <EditOutlined
-                style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  action?.startEditable?.(record.id);
-                }}
-              />
+              '-'
             )}
 
-            <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
+            {/* <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} /> */}
           </div>
         );
       },
@@ -410,9 +415,13 @@ const PigSlaughterTransModalRulesModal: React.FC<modalProps> = (props) => {
               *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
             </span>
           </div>
-          <Button type="primary" onClick={handleAudit}>
-            提交审核
-          </Button>
+          {isShowAction(currentRow.deptName) ? (
+            <Button type="primary" onClick={handleAudit}>
+              提交审核
+            </Button>
+          ) : (
+            ''
+          )}
         </div>
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}

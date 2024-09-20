@@ -13,6 +13,7 @@ interface modalProps {
   currentRow: object;
   pigTransferModal: boolean;
   setPigTransferTransModal: (val: boolean) => void;
+  isShowAction: (val: string) => boolean;
 }
 const editColumnsData = [
   {
@@ -64,7 +65,7 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
   const [initTableData, setInitTableData] = useState([]);
   const [editableKeys, setEditableRowKeys] = useState<React.Key[]>(() => []);
   const [range, setRange] = useState({ minValue: undefined, maxValue: undefined });
-  const { pigTransferModal, setPigTransferTransModal, currentRow } = props;
+  const { pigTransferModal, setPigTransferTransModal, currentRow, isShowAction } = props;
   const [uploadVisible, setUpdateVisible] = useState(false);
   const actionRef = useRef<ActionType>();
   const [submitData, setSubmitData] = useState(null); //提交审核的数据
@@ -346,18 +347,22 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
       render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {record.approvalStatus === '审核中' ? (
-              ''
+            {isShowAction(currentRow.deptName) ? (
+              record.approvalStatus === '审核中' ? (
+                ''
+              ) : (
+                <EditOutlined
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => {
+                    action?.startEditable?.(record.id);
+                  }}
+                />
+              )
             ) : (
-              <EditOutlined
-                style={{ cursor: 'pointer' }}
-                onClick={() => {
-                  action?.startEditable?.(record.id);
-                }}
-              />
+              '-'
             )}
 
-            <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} />
+            {/* <DeleteOutlined disabled style={{ marginLeft: '20px', cursor: 'no-drop' }} /> */}
           </div>
         );
       },
@@ -423,8 +428,9 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
           after: ['minValue', 'maxValue'].includes(cur)
             ? `(${rowData.minValue},${rowData.maxValue}]`
             : rowData[cur],
-          name:  ['minValue', 'maxValue'].includes(cur)
-          ? '运输区间':editColumnsData.find((it) => it.value === cur)?.title,
+          name: ['minValue', 'maxValue'].includes(cur)
+            ? '运输区间'
+            : editColumnsData.find((it) => it.value === cur)?.title,
         });
       }
       return pre;
@@ -520,9 +526,13 @@ const PigTransferRulesModal: React.FC<modalProps> = (props) => {
           <span style={{ color: 'red', fontSize: '12px' }}>
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！按趟结算每次累加，例如：第一次2600，第二次400，第三次400
           </span>
-          <Button type="primary" onClick={handleAudit} disabled={loading} loading={loading}>
-            提交审核
-          </Button>
+          {isShowAction(currentRow.deptName) ? (
+            <Button type="primary" onClick={handleAudit} disabled={loading} loading={loading}>
+              提交审核
+            </Button>
+          ) : (
+            ''
+          )}
         </Space>
         <EditableProTable
           style={{ width: '100%', overflow: 'auto' }}

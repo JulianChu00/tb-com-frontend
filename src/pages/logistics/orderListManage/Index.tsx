@@ -14,6 +14,7 @@ import {
   Popconfirm,
   Spin,
   Select,
+  Radio,
 } from 'antd';
 import { history, useActivate } from 'umi';
 import { GridContent } from '@ant-design/pro-layout';
@@ -78,6 +79,7 @@ import MergeCarTable from './components/MergeCarTable';
 import { differenceBy, merge, uniq } from 'lodash';
 import WeekPlan from './components/WeekPlan';
 import type { TransferItem } from 'antd/lib/transfer';
+import { getListByDeptIdAndUserRel } from '@/services/Basic';
 const { Panel } = Collapse;
 let timeout: ReturnType<typeof setTimeout> | null;
 let currentValue: string;
@@ -134,6 +136,29 @@ export default function OrderListManage(props: any) {
   const [specialOrder, setSpecialOrder] = useState('');
   const [options, setOptions] = useState([]);
   const [fetching, setFetching] = useState(false);
+  const [carrierFlagParams, setCarrierFlagParams] = useState({
+    carrierFlag: 0,
+    carrierId: [],
+  });
+  const [carrierList, setCarrierList] = useState([]); //承运商列表
+
+  // 是否指派承运商
+  const handleChangeCarrier = (val: any, name: string) => {
+    setCarrierFlagParams({
+      ...carrierFlagParams,
+      [name]: val,
+    });
+  };
+  // 查询承运商列表
+  const queryListByDeptIdAndUserRel = () => {
+    getListByDeptIdAndUserRel({ deptId: deptNo }).then((res: any) => {
+      if (res.code !== 200) {
+        setCarrierList([]);
+        return;
+      }
+      setCarrierList(res.rows);
+    });
+  };
   // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
@@ -227,6 +252,7 @@ export default function OrderListManage(props: any) {
     getUserRegionList();
     getAllFactory();
     getRelFarm();
+    queryListByDeptIdAndUserRel();
   }, []);
   useEffect(() => {
     if (from) {
@@ -986,6 +1012,53 @@ export default function OrderListManage(props: any) {
       key: 'loadingTime',
       valueType: 'dateTimeRange',
       hideInTable: true,
+    },
+    {
+      title: '指派承运商',
+      width: 150,
+      ellipsis: true,
+      align: 'center',
+      hideInTable: true,
+      key: 'carrierFlag',
+      renderFormItem: (item, options, form) => {
+        return (
+          <>
+            <Radio.Group
+              style={{ width: '31%' }}
+              onChange={(e) => {
+                handleChangeCarrier(e.target.value, 'carrierFlag');
+              }}
+              value={carrierFlagParams.carrierFlag}
+            >
+              <Radio value={0}>否</Radio>
+              <Radio value={1}>是</Radio>
+            </Radio.Group>
+            {carrierFlagParams.carrierFlag ? (
+              <Select
+                labelInValue
+                showSearch
+                style={{ width: '69%' }}
+                onChange={(value) => {
+                  handleChangeCarrier(value, 'carrierId');
+                }}
+                filterOption={(input, option) =>
+                  (option?.carrierName ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                mode="multiple"
+                fieldNames={{
+                  label: 'carrierName',
+                  value: 'id',
+                }}
+                placeholder="支持多选"
+                options={carrierList}
+                value={carrierFlagParams.carrierId}
+              />
+            ) : (
+              ''
+            )}
+          </>
+        );
+      },
     },
     // 列表数据
     {
@@ -1770,6 +1843,7 @@ export default function OrderListManage(props: any) {
       return;
     }
     setOrderDetail(result.data);
+
     const map = {
       fill: setFillOpen,
       changeCar: setChangeCarOpen,
@@ -2149,7 +2223,6 @@ export default function OrderListManage(props: any) {
           <Button
             key="specil"
             style={{ background: '#87d068', color: '#fff' }}
-            disabled={hasRole('zcnq')}
             onClick={toSpecialOrder}
           >
             特殊订单
@@ -2227,6 +2300,8 @@ export default function OrderListManage(props: any) {
           }
           setExpandedRowKeys([]);
           setLoading(true);
+          const { carrierFlag, carrierId } = carrierFlagParams;
+          const carrierIds = carrierId ? carrierId.map((it) => it.value).join(',') : ''; //指派承运商
           const formParams = { ...formRef?.current?.getFieldsValue() };
           if (formParams.orderDate) {
             formParams.startTime =
@@ -2262,6 +2337,8 @@ export default function OrderListManage(props: any) {
           formParams.loadingFarm = loadingFarm?.slice(-1)?.[0]?.label || '';
           formParams.pageNum = params.current ? params.current : 0;
           formParams.pageSize = params.pageSize ? params.pageSize : 20;
+          formParams.carrierFlag = carrierFlag;
+          formParams.carrierIds = carrierIds;
           if (formParams.deptNo) formParams.deptNo = formParams.deptNo.toString();
           if (formParams.createBy) formParams.createBy = formParams.createBy.trim();
           if (formParams.fileName) formParams.fileName = formParams.fileName.trim();

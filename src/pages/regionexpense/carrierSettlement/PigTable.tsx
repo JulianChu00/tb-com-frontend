@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-06-28 15:59:52
+ * @LastEditTime: 2024-09-06 10:48:04
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -74,6 +74,7 @@ import { SettleQuery } from '@/components/SettleQuery';
 import type { DataType } from '@/type';
 import type { TransferItem } from 'antd/lib/transfer';
 import { getAllLevelLoadingFactory } from '@/services/Common';
+import CustomIcon from '@/utils/CustomIcon';
 
 const align = 'center';
 
@@ -479,10 +480,11 @@ function PigTable(props: any, ref: any) {
   };
   useEffect(() => {
     if (from) {
-      settleQueryForm?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo,
+      settleQueryForm?.setFieldsValue({
+        stateDesc: stateCodeList?.split(','),
+        settleNo,
         settleTime: settleNo ? [] : [moment().startOf('month'), moment()],
-
-       });
+      });
 
       // formRef?.current?.setFieldsValue({ stateDesc: stateCodeList?.split(','), settleNo });
       replaceRouteUrl();
@@ -2107,7 +2109,7 @@ function PigTable(props: any, ref: any) {
       ],
     },
     {
-      title: '合计(元)',
+      title: '预结算金额',
       dataIndex: 'total',
       key: 'total',
       width: 100,
@@ -2128,6 +2130,31 @@ function PigTable(props: any, ref: any) {
               {text}
             </span>
           </Tooltip>
+        );
+      },
+    },
+    {
+      title: '结算金额',
+      dataIndex: 'specialAmount',
+      key: 'specialAmount',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'specialAmount'),
+      render: (text: number, record: DataType) => {
+        const specialAmount = record.specialAmount ? Number(record.specialAmount) : 0;
+        const total = record.total ? Number(record.total) : 0;
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ color: specialAmount > total ? '#FF0000' : '#32B515' }}>{text}</span>
+            {specialAmount == total || !specialAmount ? (
+              ''
+            ) : specialAmount > total ? (
+              <img src={`${IMAGE_PATH}/arrow-up.png`} style={{ width: 12 }} />
+            ) : (
+              <img src={`${IMAGE_PATH}/arrow-down.png`} style={{ width: 12 }} />
+            )}
+          </div>
         );
       },
     },
@@ -2664,7 +2691,7 @@ function PigTable(props: any, ref: any) {
     setUnloadingFarm,
     setLoadingFarm,
     refreshData,
-    settleNo
+    settleNo,
   };
   return (
     <GridContent>

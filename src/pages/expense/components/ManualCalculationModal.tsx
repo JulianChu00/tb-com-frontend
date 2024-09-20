@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-23 13:27:30
- * @LastEditTime: 2022-11-23 18:17:36
+ * @LastEditTime: 2024-09-19 09:49:59
  */
 
 import React from 'react';
@@ -35,7 +35,9 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
     setSelectRowItem({});
   };
   const handleFinish = (values: any) => {
-    handleManuallyModify(values);
+    handleManuallyModify({
+      ...values,
+    });
   };
 
   return (

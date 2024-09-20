@@ -10,6 +10,7 @@ import { Modal, Form, Upload, Button, message, Input } from 'antd';
 import React, { useState, useEffect } from 'react';
 import styles1 from './upload.less';
 import styles from '@/pages/commonStyle.less';
+import { getToken } from '@/utils/session';
 
 const { TextArea } = Input;
 const accept = '.jpg,.png,.docx,.ppt,.xls,.xlsx,.jpeg';
@@ -29,8 +30,8 @@ export default function UploadModal(props: any) {
         };
       });
       form.setFieldsValue({
-        fileList
-      })
+        fileList,
+      });
     }
   }, []);
 
@@ -65,6 +66,9 @@ export default function UploadModal(props: any) {
         message.error('图片大小不超过50M!');
       }
       return isLt50M;
+    },
+    headers: {
+      Authorization: getToken(),
     },
     name: 'files',
     listType: 'text',
