@@ -27,10 +27,11 @@ import { cloneDeep, merge } from 'lodash';
 import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
 import { getCarrierList } from '@/services/Basic';
-import { exportFile, getFullPath } from '@/utils/utils';
+import { downloadUrl, exportFile, getFullPath } from '@/utils/utils';
 import UploadModal from './UploadModal';
 import API from '@/services/Audit';
 import ImagePreview from '@/components/ImagePreview';
+import { getModelFile } from '@/services/Logistics';
 const { Option } = Select;
 
 interface modalProps {
@@ -842,10 +843,12 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
     setUpdateVisible(true);
     setSubmitData(params);
   };
+
   // 点击新增出现提示弹窗
   const showNoticeModal = () => {
-    confirm({
+    Modal.info({
       title: '操作提示',
+      okText: '知道了',
       icon: <ExclamationCircleOutlined />,
       content: (
         <div>
@@ -854,14 +857,10 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
             *申请审批通过后，系统会自动处理对应计费项，务必使用规定模式进行
             操作，否则会导致同步失败。批量修改可导入！
           </div>
-          <div style={{ color: '#007AFF', textDecoration: 'underline' }}>下载饲料计费规则模板</div>
         </div>
       ),
       onOk() {
         console.log('OK');
-      },
-      onCancel() {
-        console.log('Cancel');
       },
     });
   };
@@ -952,13 +951,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           </Form.Item>
         </Form>
         <Space style={{ marginBottom: 10 }}>
-          {/* {isShowAction(currentRow.deptName) ? (
-            <Button type="primary" onClick={showNoticeModal}>
-              新增一行
-            </Button>
-          ) : (
-            ''
-          )} */}
+          <Button type="primary" onClick={showNoticeModal}>
+            新增一行
+          </Button>
 
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
