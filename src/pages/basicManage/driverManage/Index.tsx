@@ -483,7 +483,9 @@ export default function Index() {
                         title={regionalList && regionalList.length ? regionalList.toString() : '--'}
                       >
                         <a style={{ textDecoration: 'underline' }}>
-                          {carList.map((it) => it.plateNumber).join(',') || '--'}
+                          {Array.isArray(carList)
+                            ? carList.map((it) => it.plateNumber).join(',')
+                            : '--'}
                         </a>
                       </Tooltip>
                       】
@@ -491,10 +493,20 @@ export default function Index() {
                     <span>|</span>
                     <span>隶属关系【{relations || '--'}】</span>
                     <span>|</span>
-                    <span>所属公司【{carList.map((it) => it.carrierName).join(',') || '--'}】</span>
+                    <span>
+                      所属公司【
+                      {Array.isArray(carList)
+                        ? carList.map((it) => it.carrierName).join(',')
+                        : '--'}
+                      】
+                    </span>
                     <span>|</span>
                     <span>
-                      管理公司【{carList.map((it) => it.manageCompanyDesc).join(',') || '--'}】
+                      管理公司【
+                      {Array.isArray(carList)
+                        ? carList.map((it) => it.manageCompanyDesc).join(',')
+                        : '--'}
+                      】
                     </span>
                     <span>|</span>
                     <a>
