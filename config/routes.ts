@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:17
- * @LastEditTime: 2024-09-09 11:15:58
+ * @LastEditTime: 2024-09-23 13:02:39
  */
 export default [
   {
@@ -69,6 +69,11 @@ export default [
         path: '/basic/audit',
         name: '审核管理',
         component: './basicManage/auditManage/Index',
+      },
+      {
+        path: '/basic/signerManage',
+        name: '签收人管理',
+        component: './system/signerManage/Index',
       },
     ],
   },
