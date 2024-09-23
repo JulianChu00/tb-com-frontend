@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2024-09-19 16:02:03
+ * @LastEditTime: 2024-09-23 11:11:23
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -380,8 +380,14 @@ export default function UserManage() {
           onChange={handleSelectUser}
           mode="multiple"
           style={{ width: 300 }}
+          showSearch
+          filterOption={(input, option) => {
+            const farmer =
+              Array.isArray(option.children) && option.children.length ? option.children[0] : '';
+            return farmer.toLowerCase().includes(input.toLowerCase());
+          }}
         >
-          {relevanceList.map((it) => {
+          {relevanceList.map((it: any) => {
             return (
               <Option key={it.id} value={it.id}>
                 {it.farmer}-{it.farmerPhone}({it.regionName})
