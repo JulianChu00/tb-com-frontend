@@ -275,8 +275,9 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
   const changeLoadingFarm = (option: any, name: string) => {
     let arr = [];
     for (let i = 0; i < option.length; i++) {
-      arr.push(option[i][1]);
+      arr.push(option[i][option[i].length - 1]);
     }
+
     const value = arr.map((it) => it.value);
     setFarmParams({
       ...farmParams,

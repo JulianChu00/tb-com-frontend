@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2024-09-13 16:14:46
+ * @LastEditTime: 2024-09-23 16:13:15
  */
 
 import React, { useState } from 'react';
@@ -188,8 +188,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
               rules={[
                 {
                   // 手机号码正则匹配式
-                  pattern:
-                    /^(?:(?:\+|00)86)?1(?:(?:3[\d])|(?:4[5-79])|(?:5[0-35-9])|(?:6[5-7])|(?:7[0-8])|(?:8[\d])|(?:9[189]))\d{8}$/,
+                  pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
                   message: '请输入正确格式手机号且不可与已存在手机号重复',
                   required: true,
                 },
