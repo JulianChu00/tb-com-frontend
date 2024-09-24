@@ -1,3 +1,4 @@
+import { getToken } from '@/utils/session';
 import { compare2Obj } from '@/utils/utils';
 import { UploadOutlined } from '@ant-design/icons';
 import type { InputRef, UploadProps } from 'antd';
@@ -111,6 +112,9 @@ const NodeInfo = ({
     },
     accept: '.doc,.docx,.pdf,.ppt,.pptx,.jpeg,.png,.jpg,.gif,.bmp',
     action: '/fileStorage/uploadFileBackId',
+    headers: {
+      Authorization: getToken(),
+    },
     onPreview: (file) => {
       handlePreview(file);
     },
