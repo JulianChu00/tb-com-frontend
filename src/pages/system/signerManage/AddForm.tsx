@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2024-09-23 16:13:15
+ * @LastEditTime: 2024-09-25 15:17:51
  */
 
 import React, { useState } from 'react';
@@ -228,7 +228,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
           </Col>
           <Col span={12}>
             <Form.Item label="是否特殊养户" name="specialFlag" valuePropName="checked">
-              <Switch disabled={editItem.id} />
+              <Switch />
             </Form.Item>
           </Col>
         </Row>
