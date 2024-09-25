@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-09-14 10:24:19
+ * @LastEditTime: 2024-09-25 14:30:07
  */
 import { useState, useEffect, useRef } from 'react';
 import { ApartmentOutlined, LeftOutlined, WarningOutlined } from '@ant-design/icons';
@@ -232,7 +232,6 @@ export default function DispatchPage(props: object) {
     const orderVehicle = obj.orderVehicle; //车辆信息
     const kaiwuIndex = orderVehicle.findIndex((item) => item.manageCompanyCode == 100);
     let new_orderNode = defaultOrderData.orderNode;
-
     // 编辑的是节点数据
     if (key === 'orderNode') {
       new_orderNode = orderNode.map((item) => {
@@ -314,7 +313,7 @@ export default function DispatchPage(props: object) {
           });
         }
       } else {
-        new_orderNode = defaultOrderData.orderNode.map((item) => {
+        new_orderNode = orderNode.map((item) => {
           if (item.orderNodeName === '洗消点') {
             return {
               ...item,
@@ -326,6 +325,19 @@ export default function DispatchPage(props: object) {
             };
           }
         });
+
+        // new_orderNode = defaultOrderData.orderNode.map((item) => {
+        //   if (item.orderNodeName === '洗消点') {
+        //     return {
+        //       ...item,
+        //       nodeRequired: 1,
+        //     };
+        //   } else {
+        //     return {
+        //       ...item,
+        //     };
+        //   }
+        // });
       }
     }
 
