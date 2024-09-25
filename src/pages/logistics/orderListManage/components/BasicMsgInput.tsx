@@ -137,8 +137,6 @@ export default function BasicMsgInput(props: any) {
                 status={!editable || orderInfo.loadingPlace ? '' : 'error'}
               />
             </td>
-          </tr>
-          <tr>
             <td>装货点联系人</td>
             <td>
               <Input
@@ -154,6 +152,8 @@ export default function BasicMsgInput(props: any) {
                 status={!editable || orderInfo.loadingPointContact ? '' : 'error'}
               />
             </td>
+          </tr>
+          <tr>
             <td>装货点联系方式</td>
             <td>
               <Input
@@ -194,6 +194,20 @@ export default function BasicMsgInput(props: any) {
                 status={!editable || orderInfo.unloadingPlace ? '' : 'error'}
               />
             </td>
+            <td>卸货时间</td>
+            <td>
+              <DatePicker
+                id="unloadingTime"
+                showTime={isOneToMultiUnload ? false : true}
+                disabled={!editable}
+                value={getMomentDate(orderInfo.unloadingTime)}
+                onChange={(e) => {
+                  inputOnChange(getFormatDate(e), 'unloadingTime');
+                }}
+                className={styles.inputItem}
+                status={!editable || orderInfo.unloadingTime ? '' : 'error'}
+              />
+            </td>
 
             <td>收货人姓名</td>
             <td>
@@ -210,8 +224,6 @@ export default function BasicMsgInput(props: any) {
                 status={!editable || orderInfo.unloadingPointContact ? '' : 'error'}
               />
             </td>
-          </tr>
-          <tr>
             <td>收货人联系方式</td>
             <td>
               <Input
@@ -237,6 +249,8 @@ export default function BasicMsgInput(props: any) {
                 }
               />
             </td>
+          </tr>
+          <tr>
             <td>
               订单运费归属
               {tooltipBoxVisible && currentInfo?.id === orderInfo.id ? (
@@ -304,8 +318,6 @@ export default function BasicMsgInput(props: any) {
                 className={styles.inputItem}
               />
             </td>
-          </tr>
-          <tr>
             <td>是否加急</td>
             <td>
               <Select
@@ -326,6 +338,22 @@ export default function BasicMsgInput(props: any) {
                 </Option>
               </Select>
             </td>
+            <td>备注说明</td>
+            <td>
+              <Input
+                disabled={!editable}
+                maxLength={1000}
+                title={orderInfo.remark}
+                value={orderInfo.remark}
+                placeholder={editable ? '请输入' : ''}
+                onChange={(e) => {
+                  inputOnChange(e.target.value, 'remark');
+                }}
+                className={styles.inputItem}
+              />
+            </td>
+          </tr>
+          <tr>
             <td style={{ display: specialRoles ? 'table-cell' : 'none' }}>归属大区</td>
             <td style={{ display: specialRoles ? 'table-cell' : 'none' }}>
               <Select
@@ -352,35 +380,6 @@ export default function BasicMsgInput(props: any) {
                 onChange={(e) => {
                   inputTransportOrderInfo(e.target.checked ? '1' : '0', 'externalCustomerSwitch');
                 }}
-              />
-            </td>
-
-            <td>备注说明</td>
-            <td>
-              <Input
-                disabled={!editable}
-                maxLength={1000}
-                title={orderInfo.remark}
-                value={orderInfo.remark}
-                placeholder={editable ? '请输入' : ''}
-                onChange={(e) => {
-                  inputOnChange(e.target.value, 'remark');
-                }}
-                className={styles.inputItem}
-              />
-            </td>
-            <td>卸货时间</td>
-            <td>
-              <DatePicker
-                id="unloadingTime"
-                showTime={isOneToMultiUnload ? false : true}
-                disabled={!editable}
-                value={getMomentDate(orderInfo.unloadingTime)}
-                onChange={(e) => {
-                  inputOnChange(getFormatDate(e), 'unloadingTime');
-                }}
-                className={styles.inputItem}
-                status={!editable || orderInfo.unloadingTime ? '' : 'error'}
               />
             </td>
           </tr>
