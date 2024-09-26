@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-09-19 11:22:07
+ * @LastEditTime: 2024-09-26 13:10:07
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -85,6 +85,7 @@ export default function MileageCost(props: any) {
   const [fullTrajectoryLoading, setfFullTrajectoryLoading] = useState(false); // GPS全程里程运输轨迹loading
   const [VehicleTrajectoryLoading, setVehicleTrajectoryLoading] = useState(false); // GPS重车里程运输轨迹loading
   const { detailInfo, updateData, setMapVisible } = props;
+  const feedReweightDetail = detailInfo.feedReweightDetail || [];
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
   const orderInfo = detailInfo?.orderInfo || {};
@@ -505,6 +506,12 @@ export default function MileageCost(props: any) {
     const initValue = _.get(detailInfo, initData, 0);
     return newValue !== initValue ? 'red' : '#000';
   };
+  const showToolTip = () => {
+    if (Array.isArray(feedReweightDetail) && feedReweightDetail.length > 1) {
+      return '(复磅合单总计)';
+    }
+    return '';
+  };
 
   return (
     <>
@@ -574,12 +581,9 @@ export default function MileageCost(props: any) {
           ''
         )}
         {transportOrderInfo.orderType == '1' ? (
-          <Descriptions.Item label="损耗数（KG）" className={styles.rowStyle}>
+          <Descriptions.Item label={`损耗数（KG）${showToolTip()}`} className={styles.rowStyle}>
             <InputNumber
-              // disabled={
-              //   isDisabled
-              // }
-              disabled
+              disabled={isDisabled}
               value={transportOrderInfo.lossQuantity}
               min={0}
               maxLength={50}
