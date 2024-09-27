@@ -59,6 +59,7 @@ import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/servi
 import { cloneDeep, differenceBy, differenceWith, filter } from 'lodash';
 import {
   DATE_RANGE,
+  IMAGE_PATH,
   regionCenterPigDisplayColumns,
   SETTLE_EXPORT_PIG_COMMON,
 } from '@/utils/common';
