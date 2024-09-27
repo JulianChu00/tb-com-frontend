@@ -59,6 +59,7 @@ import { cloneDeep, differenceBy, differenceWith, filter } from 'lodash';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
 import {
   DATE_RANGE,
+  IMAGE_PATH,
   regionCenterFeedDisplayColumns,
   SETTLE_EXPORT_CARRIER_FEED,
 } from '@/utils/common';
