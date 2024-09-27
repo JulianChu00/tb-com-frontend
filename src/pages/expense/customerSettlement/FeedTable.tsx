@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-09-27 13:42:28
+ * @LastEditTime: 2024-09-27 13:59:04
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -2351,8 +2351,9 @@ function FeedTable(props: any, ref: any) {
       },
       { value: settlementMileage, hideInTable: hideColumns(displayColumns, 'settlementMileage') },
       { value: heavyVehicleToll, hideInTable: hideColumns(displayColumns, 'heavyVehicleToll') },
-      { value: otherExpenses, hideInTable: hideColumns(displayColumns, 'otherExpenses') },
       { value: tonnageFreight, hideInTable: hideColumns(displayColumns, 'tonnageFreight') },
+      { value: otherExpenses, hideInTable: hideColumns(displayColumns, 'otherExpenses') },
+
       { value: rentalFee, hideInTable: hideColumns(displayColumns, 'rentalFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },

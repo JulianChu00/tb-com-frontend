@@ -66,6 +66,7 @@ import { DEFAULT_ROLE, TEXT_COLOR_MAP } from '../common';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
 import {
   DATE_RANGE,
+  IMAGE_PATH,
   regionCarrierPigDisplayColumns,
   SETTLE_EXPORT_PIG_COMMON,
 } from '@/utils/common';
