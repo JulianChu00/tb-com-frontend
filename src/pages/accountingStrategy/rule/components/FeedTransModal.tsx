@@ -13,6 +13,8 @@ import {
   Space,
   Tag,
 } from 'antd';
+import { history } from 'umi';
+
 import { EditOutlined, DeleteOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import {
   deleteRowById,
@@ -21,9 +23,10 @@ import {
   updateRuleItemApply,
   updateItemRule,
 } from '@/services/Rules';
+
 import type { ActionType } from '@ant-design/pro-components';
 import { EditableProTable } from '@ant-design/pro-components';
-import { cloneDeep, merge } from 'lodash';
+import { cloneDeep, merge, get } from 'lodash';
 import { useModel } from 'umi';
 import CustomCascader from '@/components/CascaderCustom';
 import { getCarrierList } from '@/services/Basic';
@@ -76,6 +79,9 @@ const editColumnsData = [
 const { confirm } = Modal;
 const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const { initialState } = useModel('@@initialState');
+  const loadingFarm = get(history, 'location.query.loadingFarm', ''); //从运输单详情页跳转
+  const unloadingFarm = get(history, 'location.query.unloadingFarm', ''); //从运输单详情页跳转
+
   const currentUser = initialState?.currentUser?.user;
   const { dept: { deptName } = {} } = currentUser;
   const actionRef = useRef<ActionType>();
@@ -106,8 +112,9 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
   const [carrierList, setCarrierList] = useState([]); //承运商下拉
   const [queryParams, setQueryParams] = useState({
     ...QUERY_PARAMS,
+    loadingFarm,
+    unloadingFarm,
   });
-
   const columns = [
     {
       title: '装货场名称',

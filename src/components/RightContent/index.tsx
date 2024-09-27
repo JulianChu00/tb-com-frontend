@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-06-05 14:44:23
+ * @LastEditTime: 2024-09-27 09:09:59
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -250,30 +250,49 @@ const GlobalHeaderRight: React.FC = (props) => {
       </Menu.Item>
     </Menu>
   );
+  const deptDropdown = (
+    <div style={{ width: 300, padding: 10 }}>
+      <div>所属部门：</div>
+      {currentDepts.map((it) => {
+        return <span>【{it.deptName}】</span>;
+      })}
+      <div>角色：</div>
+      {currentRoles.map((it) => {
+        return <span>【{it.roleName}】</span>;
+      })}
+    </div>
+  );
   return (
     <Space>
-      {
-        isSP?'':
-<Button
-        type="text"
-        disabled={user?.roles?.some((val) => val.roleKey == 'zcnq')}
-        icon={
-          <Badge dot={total + auditTotal > 0}>
-            <MessageOutlined style={{ fontSize: 16, color: '#1890ff' }} />
-          </Badge>
-        }
-        onClick={() => openNotification(null, '0', queryParams)}
-      />
-      }
-      
+      {isSP ? (
+        ''
+      ) : (
+        <Button
+          type="text"
+          disabled={user?.roles?.some((val) => val.roleKey == 'zcnq')}
+          icon={
+            <Badge dot={total + auditTotal > 0}>
+              <MessageOutlined style={{ fontSize: 16, color: '#1890ff' }} />
+            </Badge>
+          }
+          onClick={() => openNotification(null, '0', queryParams)}
+        />
+      )}
+
       {/* 通知遮罩 */}
       {showOverlay ? <div className={styles.overlay} /> : null}
-      <HeaderDropdown overlay={loginOutDropdown}>
-        <Space style={{ cursor: 'pointer' }}>
+
+      <Space style={{ cursor: 'pointer' }}>
+        <HeaderDropdown overlay={loginOutDropdown}>
           <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
-          <span>{user?.nickName}</span>
-        </Space>
-      </HeaderDropdown>
+        </HeaderDropdown>
+
+        <HeaderDropdown overlay={deptDropdown}>
+          <span>
+            {user?.nickName}({user?.userName})
+          </span>
+        </HeaderDropdown>
+      </Space>
     </Space>
   );
 };

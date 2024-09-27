@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-09-26 13:10:07
+ * @LastEditTime: 2024-09-26 16:58:50
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -26,7 +26,7 @@ import _ from 'lodash';
 import { history } from 'umi';
 import styles from '../dispatchStyle.less';
 import { setGpsParams } from '@/utils/session';
-import { getMomentDate, hasRole } from '@/utils/utils';
+import { getMomentDate, hasRole, openNewRoute } from '@/utils/utils';
 import { useModel } from 'umi';
 import { getRole } from '@/utils/session';
 
@@ -44,6 +44,8 @@ import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
 import { handleAutoCalc } from '@/services/Logistics';
 import ImagePreview from '@/components/ImagePreview';
+import { querySettleRuleDetailByTransportOrderNo } from '@/services/Rules';
+import { OAUrl } from '@/utils/common';
 function isFound(arr1: any, arr2: any, isPigOrder: boolean) {
   let found = false;
   // 如果是安徽大区 只能是生猪才能看见
@@ -84,6 +86,7 @@ export default function MileageCost(props: any) {
   const [gpsFullLoading, setGpsFullLoading] = useState(false); // GPS重车里程loading
   const [fullTrajectoryLoading, setfFullTrajectoryLoading] = useState(false); // GPS全程里程运输轨迹loading
   const [VehicleTrajectoryLoading, setVehicleTrajectoryLoading] = useState(false); // GPS重车里程运输轨迹loading
+  const [customerRule, setCustomerRule] = useState({}); // 结算规则
   const { detailInfo, updateData, setMapVisible } = props;
   const feedReweightDetail = detailInfo.feedReweightDetail || [];
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
@@ -261,10 +264,38 @@ export default function MileageCost(props: any) {
       }
     });
   };
+  // 查询规则
+  const queryRule = () => {
+    if (!transportOrderInfo.transportOrderNo) return;
+    querySettleRuleDetailByTransportOrderNo({
+      transportOrderNo: transportOrderInfo.transportOrderNo,
+    }).then((res: any) => {
+      if (res.code === 200) {
+        const customerRule = res?.data?.customerRule || {};
+        setCustomerRule(customerRule);
+      } else {
+        message.error(res.msg || '未查询到结算规则');
+      }
+    });
+  };
   useEffect(() => {
     getCompanyOptions();
     getTrunkRoutePolicy();
+    queryRule();
   }, []);
+  const handleOpenRule = () => {
+    const ruleFlag = customerRule?.ruleFlag || false;
+    if (ruleFlag) {
+      const ruleCode = _.get(customerRule, 'settleRule.ruleCode', '');
+      const loadingFarm = _.get(customerRule, 'loadingFarm', '');
+      const unloadingFarm = _.get(customerRule, 'unloadingFarm', '');
+      openNewRoute(
+        `/#/accountingStrategy/rule?ruleCode=${ruleCode}&loadingFarm=${loadingFarm}&unloadingFarm=${unloadingFarm}`,
+      );
+    } else {
+      window.open(OAUrl);
+    }
+  };
 
   // 获取重车导航里程
   const handleGetDis = (name: string) => {
@@ -630,7 +661,14 @@ export default function MileageCost(props: any) {
               />
             </Descriptions.Item>
             <Descriptions.Item
-              label="吨运价(元/吨)"
+              label={
+                <>
+                  <span>吨运价(元/吨)</span>
+                  <Button onClick={handleOpenRule} size="small" style={{ marginLeft: 8 }}>
+                    快捷维护/补充
+                  </Button>
+                </>
+              }
               className={styles.rowStyle}
               contentStyle={{ background: '#fafafa' }}
             >

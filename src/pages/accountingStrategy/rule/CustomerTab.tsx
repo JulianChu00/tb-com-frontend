@@ -3,7 +3,7 @@
  * @Description:计费规则-客户结算规则
  * @Autor: zsf
  * @Date: 2022-12-01 13:32:32
- * @LastEditTime: 2024-09-18 10:24:05
+ * @LastEditTime: 2024-09-26 16:50:58
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -20,6 +20,7 @@ import { Tooltip, Space, Switch, message, InputNumber, Popconfirm, Tag } from 'a
 import { useCallbackState, formatDictData, getRowSpanDataNoSort } from '@/utils/utils';
 import styles from './ruleStyle.less';
 import lodash, { get } from 'lodash';
+import { history } from 'umi';
 const { cloneDeep } = lodash;
 
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
@@ -76,6 +77,7 @@ const editColumnsData = [
   },
 ];
 export default function CustomerTab() {
+  const defaultRuleCode = get(history, 'location.query.ruleCode', ''); //从运输单详情页跳转
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
 
   const tableRef = useRef<ActionType>();
@@ -168,6 +170,7 @@ export default function CustomerTab() {
       carSubAttributeCodeListStr: carSubAttributeCodeListStr?.toString(),
       carTypeCodeListStr: carTypeCodeListStr?.toString(),
       category: 1,
+      ruleCode: defaultRuleCode,
     };
     return newParams;
   };
@@ -187,6 +190,7 @@ export default function CustomerTab() {
         setTableData(data);
         setInitTableData(data);
         setTotalData(res.total);
+        initFeedModal(data);
         editableKeys.forEach((val) => tableRef?.current?.cancelEditable(val));
       })
       .catch((err) => {
@@ -203,6 +207,14 @@ export default function CustomerTab() {
     //   setYData(getResidueHeightByDOMRect(0));
     // }, 0);
   }, []);
+  const initFeedModal = (data: any) => {
+    if (!Array.isArray(data) || !data.length) return;
+    if (!defaultRuleCode) return;
+    if (defaultRuleCode) {
+      setCurrentRow(data[0]);
+      setFeedTransModal(true);
+    }
+  };
   // 分页查询
   const handlePageParams = (obj: any) => {
     setPageParams(obj, (pages: any) => {
