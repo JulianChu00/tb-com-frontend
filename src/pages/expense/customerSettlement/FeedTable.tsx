@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-09-18 14:51:59
+ * @LastEditTime: 2024-09-27 13:42:28
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -2320,6 +2320,7 @@ function FeedTable(props: any, ref: any) {
     rentalFee,
     lossPenalty,
     total,
+    specialAmount,
     otherExpenses,
     deptName,
   }: any) => {
@@ -2355,6 +2356,8 @@ function FeedTable(props: any, ref: any) {
       { value: rentalFee, hideInTable: hideColumns(displayColumns, 'rentalFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
+      { value: specialAmount, hideInTable: hideColumns(displayColumns, 'specialAmount') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'applyFiles') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },

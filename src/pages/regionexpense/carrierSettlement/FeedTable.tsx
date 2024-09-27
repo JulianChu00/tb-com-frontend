@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-15 09:48:32
- * @LastEditTime: 2024-09-19 09:55:09
+ * @LastEditTime: 2024-09-27 13:47:35
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import type { InputRef } from 'antd';
@@ -2511,6 +2511,7 @@ function FeedTable(props: any, ref: any) {
     tonnageFreight,
     lossPenalty,
     total,
+    specialAmount,
   }: any) => {
     const totalRenderList = [
       { value: plateNumber },
@@ -2547,6 +2548,8 @@ function FeedTable(props: any, ref: any) {
       { value: otherExpenses, hideInTable: hideColumns(displayColumns, 'otherExpenses') },
       { value: tonnageFreight, hideInTable: hideColumns(displayColumns, 'tonnageFreight') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
+      { value: specialAmount, hideInTable: hideColumns(displayColumns, 'specialAmount') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'applyFiles') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },

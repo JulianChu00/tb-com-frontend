@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-09-19 09:53:55
+ * @LastEditTime: 2024-09-27 13:50:15
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -2333,6 +2333,7 @@ function PigTable(props: any, ref: any) {
     rentalFee,
     subsidyFee,
     lossPenalty,
+    specialAmount,
     total,
   }: any) => {
     const totalRenderList = [
@@ -2372,6 +2373,8 @@ function PigTable(props: any, ref: any) {
       { value: subsidyFee, hideInTable: hideColumns(displayColumns, 'subsidyFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
+      { value: specialAmount, hideInTable: hideColumns(displayColumns, 'specialAmount') },
+
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },
