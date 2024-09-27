@@ -2135,6 +2135,7 @@ function FeedTable(props: any, ref: any) {
     rentalFee,
     lossPenalty,
     total,
+    specialAmount,
   }: any) => {
     const totalRenderList = [
       { value: plateNumber },
@@ -2167,6 +2168,8 @@ function FeedTable(props: any, ref: any) {
       { value: rentalFee, hideInTable: hideColumns(displayColumns, 'rentalFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
+      { value: specialAmount, hideInTable: hideColumns(displayColumns, 'specialAmount') },
+
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },

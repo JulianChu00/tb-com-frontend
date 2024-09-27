@@ -2380,6 +2380,7 @@ function FeedTable(props: any, ref: any) {
     tonnageFreight,
     lossPenalty,
     total,
+    specialAmount,
   }: any) => {
     const totalRenderList = [
       { value: plateNumber },
@@ -2418,6 +2419,9 @@ function FeedTable(props: any, ref: any) {
       { value: otherExpenses, hideInTable: hideColumns(displayColumns, 'otherExpenses') },
       { value: tonnageFreight, hideInTable: hideColumns(displayColumns, 'tonnageFreight') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
+      { value: specialAmount, hideInTable: hideColumns(displayColumns, 'specialAmount') },
+      { value: '-', hideInTable: hideColumns(displayColumns, 'applyFiles') },
+
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },

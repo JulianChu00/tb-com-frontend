@@ -2519,6 +2519,7 @@ function PigTable(props: any, ref: any) {
     mileageFee,
     lossPenalty,
     total,
+    specialAmount,
   }: any) => {
     const totalRenderList = [
       { value: plateNumber },
@@ -2568,6 +2569,8 @@ function PigTable(props: any, ref: any) {
       { value: mileageFee, hideInTable: hideColumns(displayColumns, 'mileageFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
       { value: total, hideInTable: hideColumns(displayColumns, 'total') },
+      { value: specialAmount, hideInTable: hideColumns(displayColumns, 'specialAmount') },
+
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'stateDesc') },
