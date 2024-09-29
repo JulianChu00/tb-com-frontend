@@ -2139,7 +2139,14 @@ function FeedTable(props: any, ref: any) {
         const total = record.total ? Number(record.total) : 0;
         return (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ color: specialAmount > total ? '#FF0000' : '#32B515' }}>{text}</span>
+            <span
+              style={{
+                color:
+                  specialAmount == total ? '#000' : specialAmount > total ? '#FF0000' : '#32B515',
+              }}
+            >
+              {text}
+            </span>
             {specialAmount == total || !specialAmount ? (
               ''
             ) : specialAmount > total ? (
@@ -2155,7 +2162,7 @@ function FeedTable(props: any, ref: any) {
       title: '审核依据',
       dataIndex: 'applyFiles',
       key: 'applyFiles',
-      width: 100,
+      width: 110,
       align: align,
       search: false,
       hideInTable: hideColumns(displayColumns, 'applyFiles'),
@@ -2175,7 +2182,7 @@ function FeedTable(props: any, ref: any) {
             </Button>
           );
         }
-        return '-';
+        return '匹配标准结算';
       },
     },
     {
