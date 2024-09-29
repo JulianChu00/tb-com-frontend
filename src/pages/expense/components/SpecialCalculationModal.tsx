@@ -49,7 +49,7 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
       ?.join(';');
     handleManuallyModify({
       ...rest,
-      total: selectRowItem.total,
+      // total: selectRowItem.total,
       applyFiles: attachmentIds,
     });
   };
@@ -99,6 +99,7 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
           totalMileage: selectRowItem.totalMileage,
           settlementMileage: selectRowItem.settlementMileage,
           heavyVehicleMileage: selectRowItem.heavyVehicleMileage,
+          total: selectRowItem.total,
           ...getInitvalue(),
         }}
         onFinish={handleFinish}
@@ -155,11 +156,7 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
             );
           })}
           <Col span={12}>
-            <Form.Item
-              label="合计"
-              name="specialAmount"
-              rules={[{ required: true, message: '请输入' }]}
-            >
+            <Form.Item label="合计" name="total" rules={[{ required: true, message: '请输入' }]}>
               <InputNumber style={{ width: '100%' }} precision={2} addonAfter="元" />
             </Form.Item>
           </Col>
