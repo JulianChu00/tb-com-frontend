@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-18 09:48:50
- * @LastEditTime: 2024-09-19 10:13:20
+ * @LastEditTime: 2024-09-29 10:55:05
  */
 import React, { useEffect, useState } from 'react';
 import {
@@ -744,7 +744,13 @@ export const RightNormalAction = (props: any) => {
     <Space>
       {shareVisible ? <ShareModal {...shareModalProps} /> : ''}
       {/* 财务数据导出 */}
-      {['feedCustomer', 'feedCarrier', 'carrierCold'].includes(fromType) ? (
+      {[
+        'feedCustomer',
+        'feedCarrier',
+        'carrierCold',
+        'regionFeedCustomer',
+        'regionFeedCarrier',
+      ].includes(fromType) ? (
         ''
       ) : isOperate ? (
         ''
