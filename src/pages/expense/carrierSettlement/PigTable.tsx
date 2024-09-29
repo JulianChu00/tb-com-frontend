@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-09-29 08:37:15
+ * @LastEditTime: 2024-09-29 10:27:01
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -1865,6 +1865,15 @@ function PigTable(props: any, ref: any) {
     },
     {
       title: '预结算金额',
+      dataIndex: 'specialAmount',
+      key: 'specialAmount',
+      width: 100,
+      align: align,
+      search: false,
+      hideInTable: hideColumns(displayColumns, 'specialAmount'),
+    },
+    {
+      title: '结算金额',
       dataIndex: 'total',
       key: 'total',
       width: 100,
@@ -1874,49 +1883,28 @@ function PigTable(props: any, ref: any) {
       sorter: (a: any, b: any) => a.total - b.total,
       render: (text: number, record: DataType) => {
         const { calcProcess } = record;
-        return (
-          <Tooltip placement="top" title={calcProcess}>
-            <span
-              onMouseLeave={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-            >
-              {text}
-            </span>
-          </Tooltip>
-        );
-      },
-    },
-    {
-      title: '结算金额',
-      dataIndex: 'specialAmount',
-      key: 'specialAmount',
-      width: 100,
-      align: align,
-      search: false,
-      hideInTable: hideColumns(displayColumns, 'specialAmount'),
-      render: (text: number, record: DataType) => {
         const specialAmount = record.specialAmount ? Number(record.specialAmount) : 0;
         const total = record.total ? Number(record.total) : 0;
         return (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span
-              style={{
-                color:
-                  specialAmount == total ? '#000' : specialAmount > total ? '#FF0000' : '#32B515',
-              }}
-            >
-              {text}
-            </span>
-            {specialAmount == total || !specialAmount ? (
-              ''
-            ) : specialAmount > total ? (
-              <img src={`${IMAGE_PATH}/arrow-up.png`} style={{ width: 12 }} />
-            ) : (
-              <img src={`${IMAGE_PATH}/arrow-down.png`} style={{ width: 12 }} />
-            )}
-          </div>
+          <Tooltip placement="top" title={calcProcess}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span
+                style={{
+                  color:
+                    specialAmount == total ? '#000' : total > specialAmount ? '#FF0000' : '#32B515',
+                }}
+              >
+                {text}
+              </span>
+              {specialAmount == total || !total ? (
+                ''
+              ) : total > specialAmount ? (
+                <img src={`${IMAGE_PATH}/arrow-up.png`} style={{ width: 12 }} />
+              ) : (
+                <img src={`${IMAGE_PATH}/arrow-down.png`} style={{ width: 12 }} />
+              )}
+            </div>
+          </Tooltip>
         );
       },
     },
@@ -2379,8 +2367,8 @@ function PigTable(props: any, ref: any) {
       { value: rentalFee, hideInTable: hideColumns(displayColumns, 'rentalFee') },
       { value: subsidyFee, hideInTable: hideColumns(displayColumns, 'subsidyFee') },
       { value: lossPenalty, hideInTable: hideColumns(displayColumns, 'lossPenalty') },
-      { value: total, hideInTable: hideColumns(displayColumns, 'total') },
       { value: specialAmount, hideInTable: hideColumns(displayColumns, 'specialAmount') },
+      { value: total, hideInTable: hideColumns(displayColumns, 'total') },
 
       { value: '-', hideInTable: hideColumns(displayColumns, 'remark') },
       { value: '-', hideInTable: hideColumns(displayColumns, 'settleTime') },

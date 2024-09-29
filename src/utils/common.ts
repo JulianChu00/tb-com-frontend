@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-09-14 09:37:21
+ * @LastEditTime: 2024-09-29 10:29:54
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -858,13 +858,13 @@ export const carrierPigDisplayColumns = [
     exportTitle: '罚款',
   },
   {
-    key: 'total',
+    key: 'specialAmount',
     title: '预结算金额',
     description: '',
     exportTitle: '预结算金额',
   },
   {
-    key: 'specialAmount',
+    key: 'total',
     title: '结算金额',
     description: '',
     exportTitle: '结算金额',
@@ -1073,13 +1073,13 @@ export const carrierFeedDisplayColumns = [
     exportTitle: '吨位运费',
   },
   {
-    key: 'total',
+    key: 'specialAmount',
     title: '预结算金额',
     description: '',
     exportTitle: '预结算金额',
   },
   {
-    key: 'specialAmount',
+    key: 'total',
     title: '结算金额',
     description: '',
     exportTitle: '结算金额',
@@ -1305,13 +1305,13 @@ export const customerPigDisplayColumns = [
     exportTitle: '罚款',
   },
   {
-    key: 'total',
+    key: 'specialAmount',
     title: '预结算金额',
     description: '',
     exportTitle: '预结算金额',
   },
   {
-    key: 'specialAmount',
+    key: 'total',
     title: '结算金额',
     description: '',
     exportTitle: '结算金额',
@@ -1489,13 +1489,13 @@ export const customerFeedDisplayColumns = [
     exportTitle: '罚款',
   },
   {
-    key: 'total',
+    key: 'specialAmount',
     title: '预结算金额',
     description: '',
     exportTitle: '预结算金额',
   },
   {
-    key: 'specialAmount',
+    key: 'total',
     title: '结算金额',
     description: '',
     exportTitle: '结算金额',
@@ -1927,13 +1927,13 @@ export const regionCarrierFeedDisplayColumns = [
     exportTitle: '吨位运费',
   },
   {
-    key: 'total',
+    key: 'specialAmount',
     title: '预结算金额',
     description: '',
     exportTitle: '预结算金额',
   },
   {
-    key: 'specialAmount',
+    key: 'total',
     title: '结算金额',
     description: '',
     exportTitle: '结算金额',
@@ -2152,13 +2152,13 @@ export const regionCenterPigDisplayColumns = [
     exportTitle: '罚款',
   },
   {
-    key: 'total',
+    key: 'specialAmount',
     title: '预结算金额',
     description: '',
     exportTitle: '预结算金额',
   },
   {
-    key: 'specialAmount',
+    key: 'total',
     title: '结算金额',
     description: '',
     exportTitle: '结算金额',
@@ -2323,13 +2323,13 @@ export const regionCenterFeedDisplayColumns = [
     exportTitle: '罚款',
   },
   {
-    key: 'total',
+    key: 'specialAmount',
     title: '预结算金额',
     description: '',
     exportTitle: '预结算金额',
   },
   {
-    key: 'specialAmount',
+    key: 'total',
     title: '结算金额',
     description: '',
     exportTitle: '结算金额',
