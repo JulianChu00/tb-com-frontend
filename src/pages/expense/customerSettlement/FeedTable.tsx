@@ -3,7 +3,7 @@
  * @Description:客户结算单-饲料
  * @Autor: zsf
  * @Date: 2022-11-28 13:38:55
- * @LastEditTime: 2024-09-27 13:59:04
+ * @LastEditTime: 2024-09-29 08:35:42
  */
 
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
@@ -1859,7 +1859,14 @@ function FeedTable(props: any, ref: any) {
         const total = record.total ? Number(record.total) : 0;
         return (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ color: specialAmount > total ? '#FF0000' : '#32B515' }}>{text}</span>
+            <span
+              style={{
+                color:
+                  specialAmount == total ? '#000' : specialAmount > total ? '#FF0000' : '#32B515',
+              }}
+            >
+              {text}
+            </span>
             {specialAmount == total || !specialAmount ? (
               ''
             ) : specialAmount > total ? (
@@ -1875,13 +1882,14 @@ function FeedTable(props: any, ref: any) {
       title: '审核依据',
       dataIndex: 'applyFiles',
       key: 'applyFiles',
-      width: 100,
+      width: 110,
       align: align,
       search: false,
       hideInTable: hideColumns(displayColumns, 'applyFiles'),
       render: (text: number, record: DataType) => {
         const applyFiles = record.applyFiles;
         const applyReason = record.applyReason;
+
         if (applyFiles) {
           return (
             <Button
@@ -1895,7 +1903,7 @@ function FeedTable(props: any, ref: any) {
             </Button>
           );
         }
-        return '-';
+        return '匹配标准结算';
       },
     },
     {
