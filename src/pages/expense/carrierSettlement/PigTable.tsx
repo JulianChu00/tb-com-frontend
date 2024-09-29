@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-04-21 14:39:45
- * @LastEditTime: 2024-09-27 13:50:15
+ * @LastEditTime: 2024-09-29 08:37:15
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
 import { Form, InputRef } from 'antd';
@@ -1901,7 +1901,14 @@ function PigTable(props: any, ref: any) {
         const total = record.total ? Number(record.total) : 0;
         return (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ color: specialAmount > total ? '#FF0000' : '#32B515' }}>{text}</span>
+            <span
+              style={{
+                color:
+                  specialAmount == total ? '#000' : specialAmount > total ? '#FF0000' : '#32B515',
+              }}
+            >
+              {text}
+            </span>
             {specialAmount == total || !specialAmount ? (
               ''
             ) : specialAmount > total ? (

@@ -61,7 +61,12 @@ import {
   combinationParams,
   getDownLoadName,
 } from '../util';
-import { customerPigDisplayColumns, DATE_RANGE, SETTLE_EXPORT_PIG_COMMON } from '@/utils/common';
+import {
+  customerPigDisplayColumns,
+  DATE_RANGE,
+  IMAGE_PATH,
+  SETTLE_EXPORT_PIG_COMMON,
+} from '@/utils/common';
 import { LoadingG } from '@/components/Loading';
 import { dynamicTableSave, getSapCostCenterList, listByTableName } from '@/services/Logistics';
 import type { TransferItem } from 'antd/lib/transfer';
@@ -1978,7 +1983,14 @@ function PigTable(props: any, ref: any) {
         const total = record.total ? Number(record.total) : 0;
         return (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ color: specialAmount > total ? '#FF0000' : '#32B515' }}>{text}</span>
+            <span
+              style={{
+                color:
+                  specialAmount == total ? '#000' : specialAmount > total ? '#FF0000' : '#32B515',
+              }}
+            >
+              {text}
+            </span>
             {specialAmount == total || !specialAmount ? (
               ''
             ) : specialAmount > total ? (
