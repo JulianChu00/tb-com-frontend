@@ -3,7 +3,11 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
+<<<<<<< HEAD
  * @LastEditTime: 2024-09-27 09:09:59
+=======
+ * @LastEditTime: 2024-09-29 13:58:30
+>>>>>>> test
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -126,7 +130,17 @@ const GlobalHeaderRight: React.FC = (props) => {
       readi: params.status === 'all' ? '' : params.status,
     }).then((res: any) => {
       if (res.code == 200) {
-        setData(res.rows);
+        const filterData = Array.isArray(res.rows)
+          ? res.rows.filter(
+              (it) =>
+                ![
+                  'sys_order_unschedule',
+                  'sys_torder_timeout_unreceive',
+                  'sys_porder_change',
+                ].includes(it.noticeCode),
+            )
+          : [];
+        setData(filterData);
         // setTotal(res.total);
         if (flag == 'isLogin' && !res.total) return;
         sessionStorage.removeItem('isLogin');
@@ -183,7 +197,7 @@ const GlobalHeaderRight: React.FC = (props) => {
           description: (
             <MessagesList
               currentUser={currentUser}
-              data={res.rows}
+              data={filterData}
               getMsgTotal={getMsgTotal}
               setShowOverlay={setShowOverlay}
             />
