@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-06-05 14:44:23
+ * @LastEditTime: 2024-09-29 13:58:30
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
@@ -126,7 +126,17 @@ const GlobalHeaderRight: React.FC = (props) => {
       readi: params.status === 'all' ? '' : params.status,
     }).then((res: any) => {
       if (res.code == 200) {
-        setData(res.rows);
+        const filterData = Array.isArray(res.rows)
+          ? res.rows.filter(
+              (it) =>
+                ![
+                  'sys_order_unschedule',
+                  'sys_torder_timeout_unreceive',
+                  'sys_porder_change',
+                ].includes(it.noticeCode),
+            )
+          : [];
+        setData(filterData);
         // setTotal(res.total);
         if (flag == 'isLogin' && !res.total) return;
         sessionStorage.removeItem('isLogin');
@@ -183,7 +193,7 @@ const GlobalHeaderRight: React.FC = (props) => {
           description: (
             <MessagesList
               currentUser={currentUser}
-              data={res.rows}
+              data={filterData}
               getMsgTotal={getMsgTotal}
               setShowOverlay={setShowOverlay}
             />
@@ -252,20 +262,21 @@ const GlobalHeaderRight: React.FC = (props) => {
   );
   return (
     <Space>
-      {
-        isSP?'':
-<Button
-        type="text"
-        disabled={user?.roles?.some((val) => val.roleKey == 'zcnq')}
-        icon={
-          <Badge dot={total + auditTotal > 0}>
-            <MessageOutlined style={{ fontSize: 16, color: '#1890ff' }} />
-          </Badge>
-        }
-        onClick={() => openNotification(null, '0', queryParams)}
-      />
-      }
-      
+      {isSP ? (
+        ''
+      ) : (
+        <Button
+          type="text"
+          disabled={user?.roles?.some((val) => val.roleKey == 'zcnq')}
+          icon={
+            <Badge dot={total + auditTotal > 0}>
+              <MessageOutlined style={{ fontSize: 16, color: '#1890ff' }} />
+            </Badge>
+          }
+          onClick={() => openNotification(null, '0', queryParams)}
+        />
+      )}
+
       {/* 通知遮罩 */}
       {showOverlay ? <div className={styles.overlay} /> : null}
       <HeaderDropdown overlay={loginOutDropdown}>

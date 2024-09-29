@@ -109,7 +109,6 @@ const App: React.FC = (props: any) => {
       setList(data);
     }
   }, [data]);
-  console.log(list, 'list');
   return (
     <>
       {list?.length ? (
