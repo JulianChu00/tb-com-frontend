@@ -19,6 +19,11 @@ export default function TimeConsuming(props: any) {
 
   const timeConsumingRef = useRef(null);
   const chartInstance = useRef(null);
+  const convertMinutesToHours = (minutes: number | string) => {
+    // 使用除法将分钟转换为小时
+    const hours = Number(minutes) / 60;
+    return `${hours.toFixed(1)}小时`;
+  };
   const initCharts = () => {
     if (!timeConsumingRef.current) return;
     chartInstance.current = echarts.init(timeConsumingRef.current);
@@ -157,6 +162,9 @@ export default function TimeConsuming(props: any) {
           <span>每单平均耗时：</span>
           <span className={styles.heavyVehiclesValue}>
             {money2Thousandth(avgTimePerOrderList?.total?.toFixed(2) || 0)}
+          </span>
+          <span className={styles.convertValue}>
+            ≈{convertMinutesToHours(avgTimePerOrderList?.total?.toFixed(2) || 0)}
           </span>
         </div>
       ) : (

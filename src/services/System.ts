@@ -154,6 +154,10 @@ export const qryNoticeUnreadCount = async () => {
 export const qryAuditNoticeUnreadCount = async (data: any) => {
   return await apiGet(`/logistics/notice/qryAuditNoticeUnreadCount`, data);
 };
+// 消息标记已读
+export const batchReadOperation = async (data: any) => {
+  return await apiGet(`/logistics/notice/batchReadOperation`, data);
+};
 
 // 参数管理-查询
 export const breedingRegionList = async (params: any) => {
@@ -217,4 +221,8 @@ export const updateSigner = async (params: any) => {
 // 签收人-养户&技术员-删除
 export const deleteSigner = async (params: any) => {
   return await apiPost(`/system/farmer/delete`, params);
+};
+// 签收人-养户&技术员-刷新数据
+export const refreshOrderReceiver = async (params: any) => {
+  return await apiPost(`/system/farmer/refreshOrderReceiver`, params);
 };
