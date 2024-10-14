@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-09-19 09:37:50
+ * @LastEditTime: 2024-10-14 14:01:32
  */
 import { useState, useEffect } from 'react';
 import {
@@ -165,7 +165,10 @@ export default function TransportOrderDetail(props: object) {
         }),
         transportOrderInfo: {
           ...transportOrderInfo,
-          lossQuantity: lossQuantitySum,
+          lossQuantity:
+            transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+              ? transportOrderInfo.lossQuantity
+              : lossQuantitySum,
           lackQuantity: lackQuantitySum,
           deathQuantity: deathQuantitySum,
           sapPerson:
