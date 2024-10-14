@@ -109,7 +109,10 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
   return {
     rightContentRender: (props) => {
       return initialState?.currentUser?.user?.userName ? (
-        <RightContent currentUser={initialState?.currentUser?.user} />
+        <RightContent
+          currentUser={initialState?.currentUser?.user}
+          sysUserFarmRels={initialState?.currentUser?.sysUserFarmRels}
+        />
       ) : (
         ''
       );
