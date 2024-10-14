@@ -55,6 +55,10 @@ export const addCarrier = async (data: any) => {
 export const getCarrierById = async (data: any) => {
   return await apiGet(`/logistics/carrier/getCarrierById`, data);
 };
+// 修改承运商信息是否允许调度员在PC端进行初审开启关闭按钮
+export const updateCarrierDispatcherAudit = async (data: any) => {
+  return await apiPost(`/logistics/carrier/updateCarrierDispatcherAudit`, data);
+};
 // 上传文件
 export const uploadPictures = async (data: any) => {
   return await apiPost(`/fileStorage/uploadFile`, data);

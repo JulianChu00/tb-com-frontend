@@ -27,7 +27,7 @@ const { RangePicker } = DatePicker;
 const typeList = [
   {
     value: 1,
-    label: '养户',
+    label: '养户/猪场负责人',
   },
   {
     value: 2,
@@ -193,6 +193,12 @@ export default function UserManage() {
   };
   // 刷新签收人信息
   const handleRefresh = () => {
+    const formParams = formRef?.current?.getFieldsValue();
+    const { deptName } = formParams;
+    if (!deptName) {
+      message.warn('请输入部门');
+      return;
+    }
     setRefreshVisible(true);
   };
   const handleChangeDate = (dates: any, dateString: any) => {

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-09-26 16:58:50
+ * @LastEditTime: 2024-10-14 14:31:39
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -284,6 +284,9 @@ export default function MileageCost(props: any) {
     queryRule();
   }, []);
   const handleOpenRule = () => {
+    window.open(OAUrl);
+
+    return;
     const ruleFlag = customerRule?.ruleFlag || false;
     if (ruleFlag) {
       const ruleCode = _.get(customerRule, 'settleRule.ruleCode', '');

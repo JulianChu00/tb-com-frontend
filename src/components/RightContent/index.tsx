@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-10-10 15:38:49
+ * @LastEditTime: 2024-10-14 11:38:10
  */
 
 import { Menu, Space, Radio, Select, Button, notification, Badge, message } from 'antd';
@@ -301,8 +301,9 @@ const GlobalHeaderRight: React.FC = (props) => {
     <div style={{ width: 300, padding: 10 }}>
       {/* 大区-张三（工号）-角色-服务部 */}
       <div>
-        {currentUser?.dept?.deptName}-{user?.nickName}({user?.userName})-{getRolesName()}-
-        {getDeptsName()}
+        {currentUser?.dept?.deptName}
+        {`-${user?.nickName}`}({user?.userName}){`-${getRolesName()}`}
+        {`-${getDeptsName()}`}
       </div>
     </div>
   );

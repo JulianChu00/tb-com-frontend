@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-10-14 14:01:32
+ * @LastEditTime: 2024-10-14 14:36:38
  */
 import { useState, useEffect } from 'react';
 import {
@@ -13,7 +13,7 @@ import {
   UploadOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
-import { Space, Button, Modal, message, Input, Upload, Image } from 'antd';
+import { Space, Button, Modal, message, Input, Upload, Image, Checkbox } from 'antd';
 import { history } from 'umi';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from '../orderListManage/components/BasicMag';
@@ -116,6 +116,7 @@ export default function TransportOrderDetail(props: object) {
   const [settleLoading, setSettleLoading] = useState(false);
   const [noRule, setNoRule] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
+  const [backSignFlag, setBackSignFlag] = useState(0);
 
   const toSettlePage = ({ remark, settleNo, settleTypeCode }: any) => {
     return `${location.origin}/#/${mapList[remark][settleTypeCode]}?from=transportDetail&settleNo=${settleNo}`;
@@ -473,9 +474,15 @@ export default function TransportOrderDetail(props: object) {
   const confirmInfo = async () => {
     setConfirmVisible(false);
     try {
-      const { mileageAndFeeInfo, transportOrderInfo, orderGoods, transportGoodsList } = orderDetail;
+      const {
+        mileageAndFeeInfo,
+        transportOrderInfo,
+        orderGoods,
+        transportGoodsList,
+        transportOrderVehicle,
+      } = orderDetail;
       transportOrderInfo.emptyMileage = null;
-
+      // transportOrderVehicle[0].dispatcherAudit
       setLoading(true);
       const result: any = await confirmTransportOrder({
         mileageAndFeeInfo: {
@@ -485,6 +492,10 @@ export default function TransportOrderDetail(props: object) {
             fillInMileage: getFillInMileage(),
           },
         },
+        dispatcherAudit:
+          Array.isArray(transportOrderVehicle) && transportOrderVehicle.length
+            ? transportOrderVehicle[0].dispatcherAudit
+            : 0,
         transportOrderInfo,
         orderGoods,
         transportGoodsList,
@@ -688,7 +699,7 @@ export default function TransportOrderDetail(props: object) {
   const returnStatus = (reason: string) => {
     setReturnModal(false);
     setLoading(true);
-    stateFallback({ transportOrderNo, reason })
+    stateFallback({ transportOrderNo, reason, backSignFlag })
       .then((res: any) => {
         if (res.code == 200) {
           message.success('退回成功');
@@ -838,6 +849,10 @@ export default function TransportOrderDetail(props: object) {
         setSettleList(res.data || []);
       })
       .finally(() => setSettleLoading(false));
+  };
+  // 是否退回标记
+  const handleChangBackFlag = (e: any) => {
+    setBackSignFlag(e.target.checked ? 1 : 0);
   };
   const orderDetailProps = {
     detailInfo: orderDetail || {},
@@ -1187,6 +1202,14 @@ export default function TransportOrderDetail(props: object) {
         <p>需司机通过手机端再次操作才可完成运输。</p>
         <p style={{ color: 'red' }}>请仔细核对谨慎操作，一旦确认不可取消！</p>
         <p>确认回退请点击【确认】，若误操作请【取消】！</p>
+        <div>
+          <Checkbox checked={backSignFlag == 1 ? true : false} onChange={handleChangBackFlag}>
+            是否直接回退到签收人节点
+          </Checkbox>
+          <span style={{ color: 'red', textDecoration: 'underline' }}>
+            注意：勾选则还需要签收人重新签收
+          </span>
+        </div>
         <TextArea
           placeholder="输入退回原因"
           value={cancelReason}
