@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-03-21 10:45:44
+ * @LastEditTime: 2024-10-14 13:48:43
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -12,11 +12,17 @@ import { useModel } from 'umi';
 
 import type { ActionType } from '@ant-design/pro-components';
 import { ProList } from '@ant-design/pro-components';
-import { Button, Space, Modal, message, Badge } from 'antd';
+import { Button, Space, Modal, message, Badge, Switch, Tooltip, Popconfirm } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { getFilePath, getOwnRoleRegionList } from '@/services/Common';
 // import { getAllL3DeptList } from '@/services/System';
-import { getCarrierList, getCarrierById, deleteCarrier, updateCarrier } from '@/services/Basic';
+import {
+  getCarrierList,
+  getCarrierById,
+  deleteCarrier,
+  updateCarrier,
+  updateCarrierDispatcherAudit,
+} from '@/services/Basic';
 import styles from './carrierStyle.less';
 import AddForm from './add/AddForm';
 import { getMomentDate, exportFile, isWeakRole } from '@/utils/utils';
@@ -28,6 +34,7 @@ import AssociatedDriver from './AssociatedDriver';
 import RelationRegionModal from './RelationRegionModal';
 import AddCarrierModal from './add/AddCarrierModal';
 import OperateModal from './OperateModal';
+import e from 'express';
 const { confirm } = Modal;
 function getDeptsList(data: string | any[]) {
   const obj = {};
@@ -287,6 +294,27 @@ export default function Index() {
   const setOperater = (row: any) => {
     setEditItem(row);
     setOperaterVisible(true);
+  };
+  // 是否开启审核
+  const handleChangeAudit = (row: any, checked: boolean) => {
+    const { id, dispatcherAudit } = row;
+    confirm({
+      title: dispatcherAudit == 1 ? '确定关闭吗？' : '确定开启吗？',
+      icon: <ExclamationCircleOutlined />,
+      onOk() {
+        updateCarrierDispatcherAudit({ id, dispatcherAudit: checked ? 1 : 0 }).then((res: any) => {
+          if (res.code === 200) {
+            message.success('操作成功');
+            refreshData();
+          } else {
+            message.error(res.msg);
+          }
+        });
+      },
+      onCancel() {
+        console.log('Cancel');
+      },
+    });
   };
   const addFormProps = {
     addFormVisible,
@@ -636,6 +664,23 @@ export default function Index() {
                     </div>
                   </div>
                   <Space>
+                    {/* 关闭则必须承运商在邦运通进行初审 */}
+
+                    <Tooltip
+                      title={
+                        row.dispatcherAudit == 1
+                          ? '关闭则必须承运商在邦运通进行初审'
+                          : '开启则允许在物流系统进行承运商初审'
+                      }
+                    >
+                      <Switch
+                        checked={row.dispatcherAudit == 1 ? true : false}
+                        onChange={(checked) => {
+                          handleChangeAudit(row, checked);
+                        }}
+                      />
+                    </Tooltip>
+
                     <Button
                       type="primary"
                       onClick={(e) => {
@@ -643,9 +688,12 @@ export default function Index() {
                         e.stopPropagation();
                         setOperater(row);
                       }}
-                      style={{background:row.operatorFlag?'#4CCB6A':'#2586FF',borderColor:row.operatorFlag?'#4CCB6A':'#2586FF'}}
+                      style={{
+                        background: row.operatorFlag ? '#4CCB6A' : '#2586FF',
+                        borderColor: row.operatorFlag ? '#4CCB6A' : '#2586FF',
+                      }}
                     >
-                     {row.operatorFlag?'查看操作员':'配置操作员'}
+                      {row.operatorFlag ? '查看操作员' : '配置操作员'}
                     </Button>
                     <Button
                       type="primary"

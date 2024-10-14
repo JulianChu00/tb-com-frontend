@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2024-09-25 15:17:51
+ * @LastEditTime: 2024-10-14 11:19:02
  */
 
 import React, { useState } from 'react';
@@ -124,7 +124,7 @@ const AddForm: React.FC<addFromProps> = (props) => {
     >
       <Form
         labelCol={{
-          span: 8,
+          span: 6,
         }}
         wrapperCol={{
           span: 16,
@@ -206,8 +206,9 @@ const AddForm: React.FC<addFromProps> = (props) => {
                   required: true,
                 },
               ]}
+              style={{ marginBottom: 8 }}
             >
-              <Select disabled={editItem.id}>
+              <Select>
                 {typeList.map((it: any) => {
                   return (
                     <Option key={it.value} value={it.value}>
@@ -217,18 +218,26 @@ const AddForm: React.FC<addFromProps> = (props) => {
                 })}
               </Select>
             </Form.Item>
+            <div style={{ color: 'red', paddingLeft: 100 }}>
+              说明：切换用户类型会清理原绑定的养户或者技术员信息，请注意需要重新关联！
+            </div>
           </Col>
           <Col span={12}>
-            <Form.Item label="状态" name="state">
+            <Form.Item label="状态" name="state" style={{ marginBottom: 8 }}>
               <Radio.Group disabled={editItem.id}>
                 <Radio value={0}>正常</Radio>
                 <Radio value={1}>停用</Radio>
               </Radio.Group>
             </Form.Item>
           </Col>
-          <Col span={12}>
-            <Form.Item label="是否特殊养户" name="specialFlag" valuePropName="checked">
+        </Row>
+        <Row>
+          <Col span={24}>
+            <Form.Item label="是否特殊养户/猪场负责人" name="specialFlag" valuePropName="checked">
               <Switch />
+              <span style={{ color: '#2586FF', paddingLeft: 5 }}>
+                说明：特殊养户是可以同时多猪场或家庭农场进行签收和管理
+              </span>
             </Form.Item>
           </Col>
         </Row>
