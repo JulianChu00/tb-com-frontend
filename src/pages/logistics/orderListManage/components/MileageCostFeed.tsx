@@ -284,9 +284,6 @@ export default function MileageCost(props: any) {
     queryRule();
   }, []);
   const handleOpenRule = () => {
-    window.open(OAUrl);
-
-    return;
     const ruleFlag = customerRule?.ruleFlag || false;
     if (ruleFlag) {
       const ruleCode = _.get(customerRule, 'settleRule.ruleCode', '');

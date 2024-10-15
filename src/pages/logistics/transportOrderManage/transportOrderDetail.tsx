@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-10-14 14:36:38
+ * @LastEditTime: 2024-10-14 16:57:42
  */
 import { useState, useEffect } from 'react';
 import {
@@ -50,6 +50,7 @@ import { hasRole } from '@/utils/utils';
 import { MAX_LENGTH } from '@/utils/common';
 import MileageCostFeed from '../orderListManage/components/MileageCostFeed';
 import { importPetro } from '@/services/CarCenter';
+import { querySettleRuleDetailByTransportOrderNo } from '@/services/Rules';
 const { TextArea } = Input;
 const { confirm } = Modal;
 const getArraySum = (arr: any, filed: string) => {
@@ -127,18 +128,67 @@ export default function TransportOrderDetail(props: object) {
       setAllLevelLoadingFactory(res.data || []);
     });
   };
+  // 获取结算数据
+  const getSettleData = (ruleData: any) => {
+    if (!ruleData)
+      return {
+        referMileage: 0,
+        referPrice: 0,
+        unitPrice: 0,
+      };
+    const settleRuleFixedFeeDTOList = ruleData.settleRuleFixedFeeDTOList;
+    // 找出吨位运费
+    const dwtFee = settleRuleFixedFeeDTOList?.find((item: any) => item.feeName === '吨位运费');
+    const settleRuleItemDTOList = dwtFee ? dwtFee.settleRuleItemDTOList : [];
+    return {
+      referMileage:
+        Array.isArray(settleRuleItemDTOList) && settleRuleItemDTOList.length
+          ? settleRuleItemDTOList[0].referMileage
+          : 0,
+      referPrice:
+        Array.isArray(settleRuleItemDTOList) && settleRuleItemDTOList.length
+          ? settleRuleItemDTOList[0].referPrice
+          : 0,
+      unitPrice:
+        Array.isArray(settleRuleItemDTOList) && settleRuleItemDTOList.length
+          ? settleRuleItemDTOList[0].unitPrice
+          : 0,
+    };
+  };
   const getOrderDetail = async (nextTransportOrderNo?: any) => {
     setLoading(true);
     try {
       const result: any = await getTransportOrderDetailInfo({
         transportOrderNo: nextTransportOrderNo || transportOrderNo,
       });
+      // 查询规则
+      const ruleRes: any = await querySettleRuleDetailByTransportOrderNo({
+        transportOrderNo: nextTransportOrderNo || transportOrderNo,
+      });
+      let customerRule: any = {};
+      let carrierRule: any = {};
+      if (ruleRes.code === 200) {
+        customerRule = ruleRes?.data?.customerRule || {};
+        carrierRule = ruleRes?.data?.carrierRule || {};
+      }
+
       if (result.code !== 200) {
         message.error(result.msg);
         return;
       }
-      const { transportGoodsList, transportOrderInfo, mileageAndFeeInfo, orderInfo, feedReweight } =
-        result.data;
+      const {
+        transportGoodsList,
+        transportOrderInfo,
+        mileageAndFeeInfo,
+        orderInfo,
+        feedReweight,
+        transportOrderVehicle,
+      } = result.data;
+      const isKAIWU =
+        Array.isArray(transportOrderVehicle) && transportOrderVehicle.length > 0
+          ? transportOrderVehicle[0].manageCompanyCode == 100
+          : false;
+      const defaultRule = isKAIWU ? customerRule : carrierRule; //.      结算规则
       const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
       const orderType = orderInfo.orderType;
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
@@ -190,12 +240,19 @@ export default function TransportOrderDetail(props: object) {
           journeyInfo: {
             ...journeyInfo,
             // 饲料单子 结算里程 未完成默认是结算运距
+            // settlementMileage:
+            //   orderType === '1'
+            //     ? transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
+            //       ? journeyInfo.settlementMileage
+            //       : journeyInfo.referMileage
+            //     : journeyInfo.settlementMileage,
             settlementMileage:
               orderType === '1'
                 ? transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
                   ? journeyInfo.settlementMileage
-                  : journeyInfo.referMileage
+                  : getSettleData(defaultRule).referMileage
                 : journeyInfo.settlementMileage,
+            ...getSettleData(defaultRule),
             gpsFullMileage: gpsFullMileage || journeyInfo.gpsFullMileage || 0,
             gpsLoadedVehicleMileage:
               gpsLoadedVehicleMileage || journeyInfo.gpsLoadedVehicleMileage || 0,
@@ -827,15 +884,43 @@ export default function TransportOrderDetail(props: object) {
   };
   // 展示确认信息按钮
   const showConfirmBtn = () => {
+    const { transportOrderVehicle } = orderDetail;
+    const dispatcherAudit =
+      Array.isArray(transportOrderVehicle) && transportOrderVehicle.length
+        ? transportOrderVehicle[0].dispatcherAudit
+        : 0;
     if (orderDetail?.transportOrderInfo?.orderType == '1') {
+      //开启时候  随便  关闭时候 必须是3的时候才能操作
       return (
-        ['3', '4'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus == '3'
+        (['3', '4'].includes(orderStatusObj.orderStatus) &&
+          orderStatusObj.operationStatus == '3' &&
+          dispatcherAudit == 0) ||
+        (['3', '4'].includes(orderStatusObj.orderStatus) &&
+          ['1', '3'].includes(orderStatusObj.operationStatus) &&
+          dispatcherAudit == 1)
       );
     } else {
       return (
         ['3', '4'].includes(orderStatusObj.orderStatus) && orderStatusObj.operationStatus != '2'
       );
     }
+  };
+  // 退回按钮
+  const showReturnBtn = () => {
+    const { transportOrderVehicle } = orderDetail;
+    const dispatcherAudit =
+      Array.isArray(transportOrderVehicle) && transportOrderVehicle.length
+        ? transportOrderVehicle[0].dispatcherAudit
+        : 0;
+
+    return (
+      (orderStatusObj.orderStatus == '4' &&
+        dispatcherAudit == 1 &&
+        ['1', '3'].includes(orderStatusObj.operationStatus)) ||
+      (orderStatusObj.orderStatus == '4' &&
+        dispatcherAudit == 0 &&
+        ['3'].includes(orderStatusObj.operationStatus))
+    );
   };
   const viewSettle = () => {
     setSettleLoading(true);
@@ -1017,7 +1102,7 @@ export default function TransportOrderDetail(props: object) {
         ) : (
           <></>
         )}
-        {orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1' ? (
+        {showReturnBtn() ? (
           <Button type="primary" disabled={hasRole('zcnq')} onClick={() => setReturnModal(true)}>
             退回运输中
           </Button>
