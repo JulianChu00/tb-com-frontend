@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 08:16:09
- * @LastEditTime: 2023-09-05 10:42:04
+ * @LastEditTime: 2024-10-15 15:01:42
  */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
@@ -554,25 +554,25 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
         );
       },
     },
-    {
-      title: '耗损数（KG）',
-      dataIndex: 'lossQuantity',
-      key: 'lossQuantity',
-      align: 'center',
-      render: (text: any, record: any) => {
-        return (
-          <InputNumber
-            min={0}
-            precision={2}
-            max={record.goodsAvgWeight}
-            disabled
-            value={text}
-            placeholder="请输入"
-            onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)}
-          />
-        );
-      },
-    },
+    // {
+    //   title: '耗损数（KG）',
+    //   dataIndex: 'lossQuantity',
+    //   key: 'lossQuantity',
+    //   align: 'center',
+    //   render: (text: any, record: any) => {
+    //     return (
+    //       <InputNumber
+    //         min={0}
+    //         precision={2}
+    //         max={record.goodsAvgWeight}
+    //         disabled
+    //         value={text}
+    //         placeholder="请输入"
+    //         onChange={(e) => handleUpdateRow(record, 'lossQuantity', e)}
+    //       />
+    //     );
+    //   },
+    // },
     {
       title: '备注说明',
       dataIndex: 'remark',
