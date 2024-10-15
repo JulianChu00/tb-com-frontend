@@ -1,4 +1,11 @@
 /*
+ * @Author: zsf
+ * @Date: 2024-09-10 09:56:53
+ * @fileName:
+ * @LastEditTime: 2024-10-15 08:58:01
+ * @Description:
+ */
+/*
  * @fileTile: 调度信息查看
  * @Description:
  * @Autor: zsf
@@ -7,7 +14,7 @@
  */
 
 import React, { useState } from 'react';
-import { Table, Image, message, Badge } from 'antd';
+import { Table, Image, message, Badge, Button } from 'antd';
 import axios from 'axios';
 import { getToken } from '@/utils/session';
 import { Loading } from '@/components/Loading';
@@ -22,6 +29,8 @@ export default function DispatchTableDetail(props: any) {
   const [imgIds, setImgIds] = useState([]);
   const [curIdx, setCurIdx] = useState(0);
   const [visible, setVisible] = useState(false);
+  const [addFileVisible, setAddFileVisible] = useState(false);
+  const [currentNode, setCurrentNode] = useState(null);
 
   // get请求预览图片
   const preViewImg = async (id: any) => {
@@ -51,6 +60,11 @@ export default function DispatchTableDetail(props: any) {
         setLoading(false);
         message.error('接口超时');
       });
+  };
+  // 补充附件
+  const handleAddFile = (record: any) => {
+    setAddFileVisible(true);
+    setCurrentNode(record);
   };
   const columns = [
     {
@@ -133,16 +147,14 @@ export default function DispatchTableDetail(props: any) {
       dataIndex: 'attachmentValue',
       key: 'attachmentValue',
       align: 'center',
-      render: (
-        text,
-        {
+      render: (text, record) => {
+        const {
           mileageAttachmentValue,
           outboundAttachmentValue,
           attachmentValue,
           transportAttachmentValue,
           attachmentRequired,
-        },
-      ) => {
+        } = record;
         const mileageAttachment: any = mileageAttachmentValue
           ? mileageAttachmentValue?.split(';')
           : [];
@@ -159,23 +171,35 @@ export default function DispatchTableDetail(props: any) {
           transportAttachment,
           attachment,
         );
-        return attachmentArr.length && attachmentRequired == 1 ? (
-          <Badge size="small" count={attachmentArr.length > 1 ? attachmentArr.length : 0}>
-            <Image
-              preview={{ visible: false }}
-              width={80}
-              height={50}
-              src={`${envHost}logistics/fileUploadBase/download?id=${attachmentArr?.[0]}`}
+        return (
+          <>
+            {attachmentArr.length && attachmentRequired == 1 ? (
+              <Badge size="small" count={attachmentArr.length > 1 ? attachmentArr.length : 0}>
+                <Image
+                  preview={{ visible: false }}
+                  width={80}
+                  height={50}
+                  src={`${envHost}logistics/fileUploadBase/download?id=${attachmentArr?.[0]}`}
+                  onClick={() => {
+                    setImgIds(attachmentArr);
+                    setTimeout(() => {
+                      setVisible(true);
+                    }, 100);
+                  }}
+                />
+              </Badge>
+            ) : (
+              <></>
+            )}
+            <Button
+              type="link"
               onClick={() => {
-                setImgIds(attachmentArr);
-                setTimeout(() => {
-                  setVisible(true);
-                }, 100);
+                handleAddFile(record);
               }}
-            />
-          </Badge>
-        ) : (
-          <></>
+            >
+              补充附件
+            </Button>
+          </>
         );
       },
     },

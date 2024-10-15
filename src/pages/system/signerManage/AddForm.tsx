@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2024-10-14 11:19:02
+ * @LastEditTime: 2024-10-14 15:07:02
  */
 
 import React, { useState } from 'react';
@@ -58,6 +58,13 @@ const AddForm: React.FC<addFromProps> = (props) => {
       params.deptName = dept.label;
       params.childDeptCode = '';
       params.childDeptName = '';
+    } else if (option.length === 1) {
+      const value = option[0].value;
+      const label = option[0].label;
+      if (value.indexOf('add') > -1) {
+        params.deptCode = '-1';
+        params.deptName = label;
+      }
     }
     setEditItem({
       ...editItem,
