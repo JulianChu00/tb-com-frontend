@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-10-14 16:57:42
+ * @LastEditTime: 2024-10-15 10:43:09
  */
 import { useState, useEffect } from 'react';
 import {
@@ -118,6 +118,7 @@ export default function TransportOrderDetail(props: object) {
   const [noRule, setNoRule] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [backSignFlag, setBackSignFlag] = useState(0);
+  const [ruleItem, setRuleItem] = useState(null);
 
   const toSettlePage = ({ remark, settleNo, settleTypeCode }: any) => {
     return `${location.origin}/#/${mapList[remark][settleTypeCode]}?from=transportDetail&settleNo=${settleNo}`;
@@ -189,6 +190,13 @@ export default function TransportOrderDetail(props: object) {
           ? transportOrderVehicle[0].manageCompanyCode == 100
           : false;
       const defaultRule = isKAIWU ? customerRule : carrierRule; //.      结算规则
+
+      const settleRuleFixedFeeDTOList = defaultRule.settleRuleFixedFeeDTOList;
+      // 找出吨位运费
+      const dwtFee = settleRuleFixedFeeDTOList?.find((item: any) => item.feeName === '吨位运费');
+      const settleRuleItemDTOList = dwtFee ? dwtFee.settleRuleItemDTOList : [];
+      setRuleItem(settleRuleItemDTOList[0]);
+
       const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
       const orderType = orderInfo.orderType;
       const deathQuantitySum = getArraySum(transportGoodsList, 'deathQuantity');
@@ -948,6 +956,7 @@ export default function TransportOrderDetail(props: object) {
     specialRoles,
     allLevelLoadingFactory,
     getOrderDetail,
+    ruleItem,
   };
   const basicProps = {
     ...orderDetailProps,
