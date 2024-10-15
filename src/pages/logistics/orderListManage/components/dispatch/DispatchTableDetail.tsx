@@ -2,7 +2,7 @@
  * @Author: zsf
  * @Date: 2024-09-10 09:56:53
  * @fileName:
- * @LastEditTime: 2024-10-15 08:58:01
+ * @LastEditTime: 2024-10-15 13:21:06
  * @Description:
  */
 /*
@@ -18,9 +18,11 @@ import { Table, Image, message, Badge, Button } from 'antd';
 import axios from 'axios';
 import { getToken } from '@/utils/session';
 import { Loading } from '@/components/Loading';
+import AddFileModal from './AddFileModal';
 import { concat } from 'lodash';
+import { hasRole } from '@/utils/utils';
 export default function DispatchTableDetail(props: any) {
-  const { detailInfo } = props;
+  const { detailInfo, getOrderDetail } = props;
   const envHost = sessionStorage.getItem('host');
   const dataSource = detailInfo.nodeRequiredList;
   const orderType = detailInfo.orderInfo?.orderType;
@@ -31,7 +33,12 @@ export default function DispatchTableDetail(props: any) {
   const [visible, setVisible] = useState(false);
   const [addFileVisible, setAddFileVisible] = useState(false);
   const [currentNode, setCurrentNode] = useState(null);
+  const transportOrderInfo = detailInfo.transportOrderInfo || {};
 
+  const isDisabled =
+    transportOrderInfo.status == '5' ||
+    transportOrderInfo.operationStatus == '2' ||
+    hasRole('zcnq');
   // get请求预览图片
   const preViewImg = async (id: any) => {
     setLoading(true);
@@ -63,8 +70,48 @@ export default function DispatchTableDetail(props: any) {
   };
   // 补充附件
   const handleAddFile = (record: any) => {
+    const { mileageAttachmentValue, outboundAttachmentValue, attachmentValue } = record;
     setAddFileVisible(true);
-    setCurrentNode(record);
+    const mileageAttachment: any = mileageAttachmentValue ? mileageAttachmentValue?.split(';') : [];
+    const outboundAttachment: any = outboundAttachmentValue
+      ? outboundAttachmentValue?.split(';')
+      : [];
+
+    const attachment: any = attachmentValue ? attachmentValue?.split(';') : [];
+
+    setCurrentNode({
+      ...record,
+      fileList: [
+        {
+          typeName: '码表',
+          name: 'mileageAttachmentValue',
+
+          fileList: getImgUrls(mileageAttachment, '码表'),
+        },
+        {
+          typeName: '磅单',
+          name: 'outboundAttachmentValue',
+
+          fileList: getImgUrls(outboundAttachment, '其他'),
+        },
+        {
+          typeName: '其他',
+          name: 'attachmentValue',
+          fileList: getImgUrls(attachment, '其他'),
+        },
+      ],
+    });
+  };
+  const getImgUrls = (imgIds: any, name: string) => {
+    const result = imgIds.map((item: any) => {
+      return {
+        url: `${envHost}logistics/fileUploadBase/preview?id=${item}`,
+        name,
+        status: 'done',
+        id: item,
+      };
+    });
+    return result;
   };
   const columns = [
     {
@@ -179,7 +226,7 @@ export default function DispatchTableDetail(props: any) {
                   preview={{ visible: false }}
                   width={80}
                   height={50}
-                  src={`${envHost}logistics/fileUploadBase/download?id=${attachmentArr?.[0]}`}
+                  src={`${envHost}logistics/fileUploadBase/preview?id=${attachmentArr?.[0]}`}
                   onClick={() => {
                     setImgIds(attachmentArr);
                     setTimeout(() => {
@@ -191,22 +238,36 @@ export default function DispatchTableDetail(props: any) {
             ) : (
               <></>
             )}
-            <Button
-              type="link"
-              onClick={() => {
-                handleAddFile(record);
-              }}
-            >
-              补充附件
-            </Button>
+            {!isDisabled && ['1', '2'].includes(record.nodeType) ? (
+              <Button
+                type="link"
+                onClick={() => {
+                  handleAddFile(record);
+                }}
+              >
+                补充附件
+              </Button>
+            ) : (
+              ''
+            )}
           </>
         );
       },
     },
   ];
+  const addFileProps = {
+    addFileVisible,
+    setAddFileVisible,
+    currentNode,
+    setCurrentNode,
+    fromType: 'node',
+    getOrderDetail,
+  };
   return (
     <>
       <Loading show={loading} tip="加载中" />
+      {addFileVisible ? <AddFileModal {...addFileProps} /> : ''}
+
       {/* 附件左右切换预览 */}
       <div style={{ display: 'none' }}>
         <Image.PreviewGroup
