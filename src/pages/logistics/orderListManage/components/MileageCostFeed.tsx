@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-10-15 13:18:44
+ * @LastEditTime: 2024-10-15 15:07:21
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -528,7 +528,8 @@ export default function MileageCost(props: any) {
   };
   const showToolTip = () => {
     if (Array.isArray(feedReweightDetail) && feedReweightDetail.length > 1) {
-      return '(复磅合单总计)';
+      // return '(复磅合单总计)';
+      return '合单耗损(KG)';
     }
     return '';
   };
@@ -643,7 +644,11 @@ export default function MileageCost(props: any) {
           ''
         )}
         {transportOrderInfo.orderType == '1' ? (
-          <Descriptions.Item label={`损耗数（KG）${showToolTip()}`} className={styles.rowStyle}>
+          <Descriptions.Item
+            label={showToolTip() ? showToolTip() : `损耗数（KG）`}
+            className={styles.rowStyle}
+            style={{ color: showToolTip() ? 'red' : '' }}
+          >
             <InputNumber
               disabled={isDisabled}
               value={transportOrderInfo.lossQuantity}
