@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-10-15 17:07:56
+ * @LastEditTime: 2024-10-16 11:26:53
  */
 import { useState, useEffect } from 'react';
 import {
@@ -559,7 +559,7 @@ export default function TransportOrderDetail(props: object) {
         },
         dispatcherAudit:
           Array.isArray(transportOrderVehicle) && transportOrderVehicle.length
-            ? transportOrderVehicle[0].dispatcherAudit
+            ? transportOrderVehicle[0].dispatcherAudit && transportOrderVehicle[0].dispatcherAudit
             : 0,
         transportOrderInfo,
         orderGoods,
@@ -894,9 +894,12 @@ export default function TransportOrderDetail(props: object) {
   const showConfirmBtn = () => {
     const { transportOrderVehicle } = orderDetail;
     const dispatcherAudit =
-      Array.isArray(transportOrderVehicle) && transportOrderVehicle.length
+      Array.isArray(transportOrderVehicle) &&
+      transportOrderVehicle.length &&
+      transportOrderVehicle[0].dispatcherAudit
         ? transportOrderVehicle[0].dispatcherAudit
         : 0;
+
     if (orderDetail?.transportOrderInfo?.orderType == '1') {
       //开启时候  随便  关闭时候 必须是3的时候才能操作
       return (
@@ -918,7 +921,7 @@ export default function TransportOrderDetail(props: object) {
     const { transportOrderVehicle } = orderDetail;
     const dispatcherAudit =
       Array.isArray(transportOrderVehicle) && transportOrderVehicle.length
-        ? transportOrderVehicle[0].dispatcherAudit
+        ? transportOrderVehicle[0].dispatcherAudit && transportOrderVehicle[0].dispatcherAudit
         : 0;
 
     return (
