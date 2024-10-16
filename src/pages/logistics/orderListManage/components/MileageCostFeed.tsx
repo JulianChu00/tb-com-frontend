@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-10-15 15:07:21
+ * @LastEditTime: 2024-10-16 15:32:49
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -282,7 +282,7 @@ export default function MileageCost(props: any) {
         `/#/accountingStrategy/rule?ruleCode=${ruleCode}&loadingFarm=${loadingFarm}&unloadingFarm=${unloadingFarm}`,
       );
     } else {
-      window.open(OAUrl);
+      window.open(OAUrl, '_blank');
     }
   };
 
@@ -718,23 +718,32 @@ export default function MileageCost(props: any) {
               />
             </Descriptions.Item>
             <Descriptions.Item label="*结算里程" className={styles.rowStyle}>
-              <InputNumber
-                min={0}
-                maxLength={50}
-                precision={2}
-                disabled={isDisabled}
-                width="100%"
-                className={`${
-                  isDisabled ||
-                  (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
-                    ? ''
-                    : styles.error
-                }`}
-                value={journeyInfo.settlementMileage}
-                onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
-                }}
-              />
+              <Tooltip
+                title={
+                  journeyInfo.referMileage &&
+                  journeyInfo.settlementMileage != journeyInfo.referMileage
+                    ? '结算里程与标准不一样，请确认！'
+                    : ''
+                }
+              >
+                <InputNumber
+                  min={0}
+                  maxLength={50}
+                  precision={2}
+                  disabled={isDisabled}
+                  width="100%"
+                  className={`${
+                    isDisabled ||
+                    (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
+                      ? ''
+                      : styles.error
+                  }`}
+                  value={journeyInfo.settlementMileage}
+                  onChange={(e) => {
+                    inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
+                  }}
+                />
+              </Tooltip>
               <div
                 style={{
                   fontSize: 10,

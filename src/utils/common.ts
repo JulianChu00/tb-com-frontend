@@ -20,10 +20,10 @@ const redirectUrlMap = {
 };
 // oa地址
 const OAUrlMap = {
-  localhost: 'https://testhaoa.tianbang.com/wui/index.html',
-  test: 'https://testhaoa.tianbang.com/wui/index.html',
-  dev: 'https://testhaoa.tianbang.com/wui/index.html',
-  prod: 'https://oa.tianbang.com:17888/wui/index.html',
+  localhost: 'https://testhaoa.tianbang.com/wui/index.html/',
+  test: 'https://testhaoa.tianbang.com/wui/index.html/',
+  dev: 'https://testhaoa.tianbang.com/wui/index.html/',
+  prod: 'https://oa.tianbang.com:17888/wui/index.html/',
 };
 // 车辆附件预览接口
 const fileUrlMap = {

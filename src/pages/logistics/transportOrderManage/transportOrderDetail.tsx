@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-10-16 11:35:44
+ * @LastEditTime: 2024-10-16 13:38:55
  */
 import { useState, useEffect } from 'react';
 import {
@@ -925,15 +925,18 @@ export default function TransportOrderDetail(props: object) {
       transportOrderVehicle[0].dispatcherAudit
         ? transportOrderVehicle[0].dispatcherAudit
         : 0;
-
-    return (
-      (orderStatusObj.orderStatus == '4' &&
-        dispatcherAudit == 1 &&
-        ['1', '3'].includes(orderStatusObj.operationStatus)) ||
-      (orderStatusObj.orderStatus == '4' &&
-        dispatcherAudit == 0 &&
-        ['3'].includes(orderStatusObj.operationStatus))
-    );
+    if (orderDetail?.transportOrderInfo?.orderType == '1') {
+      return (
+        (orderStatusObj.orderStatus == '4' &&
+          dispatcherAudit == 1 &&
+          ['1', '3'].includes(orderStatusObj.operationStatus)) ||
+        (orderStatusObj.orderStatus == '4' &&
+          dispatcherAudit == 0 &&
+          ['3'].includes(orderStatusObj.operationStatus))
+      );
+    } else {
+      return orderStatusObj.orderStatus == '4' && orderStatusObj.operationStatus == '1';
+    }
   };
   const viewSettle = () => {
     setSettleLoading(true);
