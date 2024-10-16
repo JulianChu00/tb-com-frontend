@@ -282,7 +282,8 @@ export default function MileageCost(props: any) {
         `/#/accountingStrategy/rule?ruleCode=${ruleCode}&loadingFarm=${loadingFarm}&unloadingFarm=${unloadingFarm}`,
       );
     } else {
-      window.open(OAUrl, '_blank');
+      // window.open(OAUrl, '_blank');
+      window.open('https://tbwlmanagetest.tianbang.com', '_blank');
     }
   };
 
