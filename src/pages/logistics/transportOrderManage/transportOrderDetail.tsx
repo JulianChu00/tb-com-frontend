@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-10-15 10:43:09
+ * @LastEditTime: 2024-10-15 17:07:56
  */
 import { useState, useEffect } from 'react';
 import {
@@ -526,11 +526,11 @@ export default function TransportOrderDetail(props: object) {
   const getFillInMileage = () => {
     const { mileageAndFeeInfo, orderInfo } = orderDetail;
     const orderType = orderInfo.orderType;
-    // 重车里程
-    const loadedVehicleMileage = _.get(mileageAndFeeInfo, 'journeyInfo.loadedVehicleMileage', 0);
-    // 饲料订单  全程里程=重车里程*2
-    const fillInMileageFeed = loadedVehicleMileage
-      ? Number((Number(loadedVehicleMileage) * 2).toFixed(2))
+    // 结算里程
+    const settlementMileage = _.get(mileageAndFeeInfo, 'journeyInfo.settlementMileage', 0);
+    // 饲料订单  全程里程=结算里程*2
+    const fillInMileageFeed = settlementMileage
+      ? Number((Number(settlementMileage) * 2).toFixed(2))
       : 0;
     const fillInMileage = _.get(mileageAndFeeInfo, 'journeyInfo.fillInMileage', 0);
     return orderType == '1' ? fillInMileageFeed : fillInMileage;
