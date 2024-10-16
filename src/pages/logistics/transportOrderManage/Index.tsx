@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-09-18 15:32:11
+ * @LastEditTime: 2024-10-16 11:29:44
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -24,7 +24,7 @@ import {
 } from 'antd';
 import { FullscreenExitOutlined, FullscreenOutlined, SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
-import { getCompanyOrigin } from '@/services/Basic';
+import { getCompanyOrigin, getListByDeptIdAndUserRel } from '@/services/Basic';
 
 import {
   DATE_RANGE,
@@ -138,6 +138,16 @@ export default function Index(props: any) {
     carrierId: [],
   });
   const [carrierList, setCarrierList] = useState([]); //承运商列表
+  // 查询承运商列表
+  const queryListByDeptIdAndUserRel = () => {
+    getListByDeptIdAndUserRel({ deptId: deptNo }).then((res: any) => {
+      if (res.code !== 200) {
+        setCarrierList([]);
+        return;
+      }
+      setCarrierList(res.rows);
+    });
+  };
   // 展示操作状态
   const showInfoType = (paymentStatus: any) => {
     if (paymentStatus === null || paymentStatus === undefined || paymentStatus == 0)
@@ -419,6 +429,7 @@ export default function Index(props: any) {
     getRelFarm();
     getCompanyList();
     getListByDict();
+    queryListByDeptIdAndUserRel();
   }, []);
   // 获取已完成-状态字典
   const getListByDict = () => {
