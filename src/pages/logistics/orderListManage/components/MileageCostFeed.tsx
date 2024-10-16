@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-10-16 14:46:55
+ * @LastEditTime: 2024-10-16 14:50:44
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -283,7 +283,6 @@ export default function MileageCost(props: any) {
       );
     } else {
       window.open(OAUrl, '_blank');
-      // window.open('https://tbwlmanagetest.tianbang.com', '_blank');
     }
   };
 
@@ -703,42 +702,6 @@ export default function MileageCost(props: any) {
                   <span>吨运价(元/吨)</span>
                   <Button onClick={handleOpenRule} size="small" style={{ marginLeft: 8 }}>
                     快捷维护/补充
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      window.open('https://testhaoa.tianbang.com/wui/index.html');
-                    }}
-                    size="small"
-                    style={{ marginLeft: 8 }}
-                  >
-                    222
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      window.open('https://testhaoa.tianbang.com/wui/index.html', '_blank');
-                    }}
-                    size="small"
-                    style={{ marginLeft: 8 }}
-                  >
-                    333
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      window.open('https://oa.tianbang.com:17888/wui/index.html/');
-                    }}
-                    size="small"
-                    style={{ marginLeft: 8 }}
-                  >
-                    444
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      window.open('https://oa.tianbang.com:17888/wui/index.html/', '_blank');
-                    }}
-                    size="small"
-                    style={{ marginLeft: 8 }}
-                  >
-                    555
                   </Button>
                 </>
               }
