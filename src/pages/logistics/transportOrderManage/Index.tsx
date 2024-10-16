@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-10-16 11:29:44
+ * @LastEditTime: 2024-10-16 11:39:21
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -1182,6 +1182,18 @@ export default function Index(props: any) {
                   )}
                 </>
               );
+            },
+          },
+          signStatus: {
+            ellipsis: true,
+            align: 'center',
+            hideInTable: true,
+            dataIndex: 'signStatus',
+            formItemProps: { label: '是否签收' },
+            valueType: 'select',
+            valueEnum: {
+              1: { text: '已签收' },
+              0: { text: '未签收' },
             },
           },
         }}
