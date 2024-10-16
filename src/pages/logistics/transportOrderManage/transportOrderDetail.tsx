@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-10-16 11:26:53
+ * @LastEditTime: 2024-10-16 11:35:44
  */
 import { useState, useEffect } from 'react';
 import {
@@ -920,8 +920,10 @@ export default function TransportOrderDetail(props: object) {
   const showReturnBtn = () => {
     const { transportOrderVehicle } = orderDetail;
     const dispatcherAudit =
-      Array.isArray(transportOrderVehicle) && transportOrderVehicle.length
-        ? transportOrderVehicle[0].dispatcherAudit && transportOrderVehicle[0].dispatcherAudit
+      Array.isArray(transportOrderVehicle) &&
+      transportOrderVehicle.length &&
+      transportOrderVehicle[0].dispatcherAudit
+        ? transportOrderVehicle[0].dispatcherAudit
         : 0;
 
     return (
