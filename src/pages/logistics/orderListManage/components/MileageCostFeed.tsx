@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-10-16 13:55:48
+ * @LastEditTime: 2024-10-16 14:38:43
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -282,7 +282,8 @@ export default function MileageCost(props: any) {
         `/#/accountingStrategy/rule?ruleCode=${ruleCode}&loadingFarm=${loadingFarm}&unloadingFarm=${unloadingFarm}`,
       );
     } else {
-      window.open(OAUrl, '_blank');
+      // window.open(OAUrl, '_blank');
+      window.open('http://10.35.2.61:8080/#/index', '_blank');
     }
   };
 
