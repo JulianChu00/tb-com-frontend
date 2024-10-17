@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-10-16 13:38:55
+ * @LastEditTime: 2024-10-17 20:02:30
  */
 import { useState, useEffect } from 'react';
 import {
@@ -168,9 +168,11 @@ export default function TransportOrderDetail(props: object) {
       });
       let customerRule: any = {};
       let carrierRule: any = {};
+      let carrierRegionRule: any = {};
       if (ruleRes.code === 200) {
         customerRule = ruleRes?.data?.customerRule || {};
         carrierRule = ruleRes?.data?.carrierRule || {};
+        carrierRegionRule = ruleRes?.data?.carrierRegionRule || {};
       }
 
       if (result.code !== 200) {
@@ -189,7 +191,11 @@ export default function TransportOrderDetail(props: object) {
         Array.isArray(transportOrderVehicle) && transportOrderVehicle.length > 0
           ? transportOrderVehicle[0].manageCompanyCode == 100
           : false;
-      const defaultRule = isKAIWU ? customerRule : carrierRule; //.      结算规则
+      const defaultRule = isKAIWU
+        ? customerRule
+        : !carrierRule || JSON.stringify(carrierRule) == '{}'
+        ? carrierRegionRule
+        : carrierRule; //.      结算规则
 
       const settleRuleFixedFeeDTOList = defaultRule.settleRuleFixedFeeDTOList;
       // 找出吨位运费
