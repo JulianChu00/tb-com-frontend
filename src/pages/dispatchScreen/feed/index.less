@@ -4,13 +4,12 @@
 @headerHeight: (80/1080) * 100vh;
 
 .nodataBox {
-  width: 100%;
-  height: calc(100% - 40px);
-
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  height: calc(100% - 40px);
   color: #4ab5ff;
   font-size: 16px;
   font-family: PingFang SC;
@@ -131,7 +130,7 @@
       }
     }
   }
- 
+
   .feedLeftTopContent {
     position: relative;
     width: calc((100% - 40px) / 3);
@@ -365,6 +364,10 @@
         .px2font(24);
         font-family: Impact;
       }
+      .convertValue {
+        .px2font(16);
+        font-family: Impact;
+      }
     }
     .heavyVehiclesContent {
       height: calc(100% - 80px);
@@ -498,9 +501,8 @@
         .px2vh(margin-top, 10);
       }
     }
-    .transportationCostNo{
+    .transportationCostNo {
       height: calc(100% - @boxHeaderHeight);
-
     }
   }
 

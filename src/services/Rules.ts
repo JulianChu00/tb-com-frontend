@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-30 13:43:07
- * @LastEditTime: 2024-05-23 14:40:28
+ * @LastEditTime: 2024-09-26 16:07:30
  */
 /**
  * 计费规则
@@ -173,4 +173,9 @@ export const updateSettleRuleFile = async (data: any) => {
 // 更新注规则（走OA申请）
 export const updateSettleRuleApply = async (data: any) => {
   return await apiPost(`/logistics/settleRule/updateSettleRuleApply`, data);
+};
+
+// 运输单预结算规则查询
+export const querySettleRuleDetailByTransportOrderNo = async (data: any) => {
+  return await apiGet(`/logistics/settleRule/querySettleRuleDetailByTransportOrderNo`, data);
 };

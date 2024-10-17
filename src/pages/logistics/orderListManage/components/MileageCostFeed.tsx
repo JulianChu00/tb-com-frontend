@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-09-26 13:10:07
+ * @LastEditTime: 2024-10-16 15:32:49
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -26,7 +26,7 @@ import _ from 'lodash';
 import { history } from 'umi';
 import styles from '../dispatchStyle.less';
 import { setGpsParams } from '@/utils/session';
-import { getMomentDate, hasRole } from '@/utils/utils';
+import { getMomentDate, hasRole, openNewRoute } from '@/utils/utils';
 import { useModel } from 'umi';
 import { getRole } from '@/utils/session';
 
@@ -44,6 +44,10 @@ import TrunkRoutePolicyModal from './TrunkRoutePolicyModal';
 import { usePublish } from '@/utils/pubsubHook';
 import { handleAutoCalc } from '@/services/Logistics';
 import ImagePreview from '@/components/ImagePreview';
+import { querySettleRuleDetailByTransportOrderNo } from '@/services/Rules';
+import { OAUrl } from '@/utils/common';
+import AddFileModal from './dispatch/AddFileModal';
+
 function isFound(arr1: any, arr2: any, isPigOrder: boolean) {
   let found = false;
   // 如果是安徽大区 只能是生猪才能看见
@@ -84,7 +88,7 @@ export default function MileageCost(props: any) {
   const [gpsFullLoading, setGpsFullLoading] = useState(false); // GPS重车里程loading
   const [fullTrajectoryLoading, setfFullTrajectoryLoading] = useState(false); // GPS全程里程运输轨迹loading
   const [VehicleTrajectoryLoading, setVehicleTrajectoryLoading] = useState(false); // GPS重车里程运输轨迹loading
-  const { detailInfo, updateData, setMapVisible } = props;
+  const { detailInfo, updateData, setMapVisible, ruleItem, getOrderDetail } = props;
   const feedReweightDetail = detailInfo.feedReweightDetail || [];
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const mileageAndFeeInfo = detailInfo.mileageAndFeeInfo || {};
@@ -100,6 +104,8 @@ export default function MileageCost(props: any) {
   const { roadTollPic, otherFeePic } = freightInfo;
   const roadTollPicList: any = roadTollPic ? roadTollPic?.split(';') : [];
   const otherFeePicList: any = otherFeePic ? otherFeePic?.split(';') : [];
+  const [addFileVisible, setAddFileVisible] = useState(false);
+  const [currentNode, setCurrentNode] = useState(null);
 
   const [closeVisible, setCloseVisible] = useState(journeyInfo.minMileage ? true : false);
   const { orderType } = orderInfo;
@@ -261,10 +267,24 @@ export default function MileageCost(props: any) {
       }
     });
   };
+
   useEffect(() => {
     getCompanyOptions();
     getTrunkRoutePolicy();
   }, []);
+  const handleOpenRule = () => {
+    const ruleFlag = ruleItem?.ruleFlag || false;
+    if (ruleFlag) {
+      const ruleCode = _.get(ruleItem, 'settleRule.ruleCode', '');
+      const loadingFarm = _.get(ruleItem, 'loadingFarm', '');
+      const unloadingFarm = _.get(ruleItem, 'unloadingFarm', '');
+      openNewRoute(
+        `/#/accountingStrategy/rule?ruleCode=${ruleCode}&loadingFarm=${loadingFarm}&unloadingFarm=${unloadingFarm}`,
+      );
+    } else {
+      window.open(OAUrl, '_blank');
+    }
+  };
 
   // 获取重车导航里程
   const handleGetDis = (name: string) => {
@@ -508,9 +528,50 @@ export default function MileageCost(props: any) {
   };
   const showToolTip = () => {
     if (Array.isArray(feedReweightDetail) && feedReweightDetail.length > 1) {
-      return '(复磅合单总计)';
+      // return '(复磅合单总计)';
+      return '合单耗损(KG)';
     }
     return '';
+  };
+  // 补充附件
+  const handleAddFile = () => {
+    setAddFileVisible(true);
+    setCurrentNode({
+      ...freightInfo,
+      orderNo: transportOrderInfo.orderNo,
+      transportOrderNo: transportOrderInfo.transportOrderNo,
+      fileList: [
+        {
+          typeName: '过路费',
+          name: 'roadTollPic',
+          fileList: getImgUrls(roadTollPicList, '码表'),
+        },
+        {
+          typeName: '其他费用',
+          name: 'otherFeePic',
+          fileList: getImgUrls(otherFeePicList, '其他'),
+        },
+      ],
+    });
+  };
+  const getImgUrls = (imgIds: any, name: string) => {
+    const result = imgIds.map((item: any) => {
+      return {
+        url: `${envHost}logistics/fileUploadBase/preview?id=${item}`,
+        name,
+        status: 'done',
+        id: item,
+      };
+    });
+    return result;
+  };
+  const addFileProps = {
+    addFileVisible,
+    setAddFileVisible,
+    currentNode,
+    setCurrentNode,
+    fromType: 'millage',
+    getOrderDetail,
   };
 
   return (
@@ -520,6 +581,8 @@ export default function MileageCost(props: any) {
       ) : (
         ''
       )}
+      {addFileVisible ? <AddFileModal {...addFileProps} /> : ''}
+
       {trunkRoutePolicyVisible ? <TrunkRoutePolicyModal {...trunkRoutePolicyModalProps} /> : ''}
       <Divider>里程&费用信息</Divider>
       <Descriptions bordered column={4}>
@@ -581,7 +644,11 @@ export default function MileageCost(props: any) {
           ''
         )}
         {transportOrderInfo.orderType == '1' ? (
-          <Descriptions.Item label={`损耗数（KG）${showToolTip()}`} className={styles.rowStyle}>
+          <Descriptions.Item
+            label={showToolTip() ? showToolTip() : `损耗数（KG）`}
+            className={styles.rowStyle}
+            style={{ color: showToolTip() ? 'red' : '' }}
+          >
             <InputNumber
               disabled={isDisabled}
               value={transportOrderInfo.lossQuantity}
@@ -630,7 +697,14 @@ export default function MileageCost(props: any) {
               />
             </Descriptions.Item>
             <Descriptions.Item
-              label="吨运价(元/吨)"
+              label={
+                <>
+                  <span>吨运价(元/吨)</span>
+                  <Button onClick={handleOpenRule} size="small" style={{ marginLeft: 8 }}>
+                    快捷维护/补充
+                  </Button>
+                </>
+              }
               className={styles.rowStyle}
               contentStyle={{ background: '#fafafa' }}
             >
@@ -644,23 +718,32 @@ export default function MileageCost(props: any) {
               />
             </Descriptions.Item>
             <Descriptions.Item label="*结算里程" className={styles.rowStyle}>
-              <InputNumber
-                min={0}
-                maxLength={50}
-                precision={2}
-                disabled={isDisabled}
-                width="100%"
-                className={`${
-                  isDisabled ||
-                  (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
-                    ? ''
-                    : styles.error
-                }`}
-                value={journeyInfo.settlementMileage}
-                onChange={(e) => {
-                  inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
-                }}
-              />
+              <Tooltip
+                title={
+                  journeyInfo.referMileage &&
+                  journeyInfo.settlementMileage != journeyInfo.referMileage
+                    ? '结算里程与标准不一样，请确认！'
+                    : ''
+                }
+              >
+                <InputNumber
+                  min={0}
+                  maxLength={50}
+                  precision={2}
+                  disabled={isDisabled}
+                  width="100%"
+                  className={`${
+                    isDisabled ||
+                    (journeyInfo.settlementMileage !== null && journeyInfo.settlementMileage > 0)
+                      ? ''
+                      : styles.error
+                  }`}
+                  value={journeyInfo.settlementMileage}
+                  onChange={(e) => {
+                    inputOnChange(e, journeyInfo, 'journeyInfo.settlementMileage');
+                  }}
+                />
+              </Tooltip>
               <div
                 style={{
                   fontSize: 10,
@@ -822,24 +905,36 @@ export default function MileageCost(props: any) {
                 }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.roadToll')}
-              {roadTollPicList.length ? (
-                <Badge size="small" count={roadTollPicList.length > 1 ? roadTollPicList.length : 0}>
-                  <Image
-                    preview={{ visible: false }}
-                    width={80}
-                    height={50}
-                    src={`${envHost}logistics/fileUploadBase/download?id=${roadTollPicList?.[0]}`}
-                    onClick={() => {
-                      setImgIds(roadTollPicList);
-                      setTimeout(() => {
-                        setVisible(true);
-                      }, 100);
-                    }}
-                  />
-                </Badge>
-              ) : (
-                ''
-              )}
+              <>
+                {roadTollPicList.length ? (
+                  <Badge
+                    size="small"
+                    count={roadTollPicList.length > 1 ? roadTollPicList.length : 0}
+                  >
+                    <Image
+                      preview={{ visible: false }}
+                      width={80}
+                      height={50}
+                      src={`${envHost}logistics/fileUploadBase/download?id=${roadTollPicList?.[0]}`}
+                      onClick={() => {
+                        setImgIds(roadTollPicList);
+                        setTimeout(() => {
+                          setVisible(true);
+                        }, 100);
+                      }}
+                    />
+                  </Badge>
+                ) : (
+                  ''
+                )}
+                {isDisabled ? (
+                  ''
+                ) : (
+                  <Button type="link" onClick={handleAddFile}>
+                    补充附件
+                  </Button>
+                )}
+              </>
             </Descriptions.Item>
             <Descriptions.Item label="垫付油费" className={styles.rowStyle}>
               <InputNumber
@@ -1055,24 +1150,36 @@ export default function MileageCost(props: any) {
                 }}
               />
               {initFreightCom('mileageAndFeeInfoInit.freightInfo.otherFee')}
-              {otherFeePicList.length ? (
-                <Badge size="small" count={otherFeePicList.length > 1 ? otherFeePicList.length : 0}>
-                  <Image
-                    preview={{ visible: false }}
-                    width={80}
-                    height={50}
-                    src={`${envHost}logistics/fileUploadBase/download?id=${otherFeePicList?.[0]}`}
-                    onClick={() => {
-                      setImgIds(otherFeePicList);
-                      setTimeout(() => {
-                        setVisible(true);
-                      }, 100);
-                    }}
-                  />
-                </Badge>
-              ) : (
-                ''
-              )}
+              <>
+                {otherFeePicList.length ? (
+                  <Badge
+                    size="small"
+                    count={otherFeePicList.length > 1 ? otherFeePicList.length : 0}
+                  >
+                    <Image
+                      preview={{ visible: false }}
+                      width={80}
+                      height={50}
+                      src={`${envHost}logistics/fileUploadBase/download?id=${otherFeePicList?.[0]}`}
+                      onClick={() => {
+                        setImgIds(otherFeePicList);
+                        setTimeout(() => {
+                          setVisible(true);
+                        }, 100);
+                      }}
+                    />
+                  </Badge>
+                ) : (
+                  ''
+                )}
+                {isDisabled ? (
+                  ''
+                ) : (
+                  <Button type="link" onClick={handleAddFile}>
+                    补充附件
+                  </Button>
+                )}
+              </>
             </Descriptions.Item>
             <Descriptions.Item label="备注信息">
               <Input

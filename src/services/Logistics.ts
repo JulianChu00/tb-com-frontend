@@ -424,3 +424,7 @@ export const getFarmerContactPerson = async (data: any) => {
 export const getUploadFileListByIds = async (data: any) => {
   return await apiGet(`/logistics/fileUploadBase/getUploadFileListByIds`, data);
 };
+// 补充附件
+export const uploadNodeAndFeeFiles = async (data: any) => {
+  return await apiPost(`/logistics/transportOrder/driver/uploadNodeAndFeeFiles`, data);
+};

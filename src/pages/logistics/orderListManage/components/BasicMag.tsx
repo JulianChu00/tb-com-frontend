@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2024-09-14 10:09:03
+ * @LastEditTime: 2024-10-15 15:18:57
  */
 import React, { Fragment, useState } from 'react';
 import { message } from 'antd';
@@ -94,6 +94,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       return;
     }
     const currentFarm: any = option?.slice(-1)?.[0];
+    const isAdd = currentFarm?.value?.includes('_add');
     // 2023-11-16 校验取消
     // const isAdd = !!currentFarm?.value?.includes('_add');
     // if (isAdd) {
@@ -128,9 +129,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             loadingFarm: currentFarm?.label,
             freightAttributionId: result?.depId,
             freightAttribution: result?.depName,
-            loadingFarmDesc: option?.reduce((a: any, b: any) => {
-              return a + (a ? '/' : '') + b.label;
-            }, ''),
+            loadingFarmDesc: isAdd
+              ? currentFarm?.label
+              : option?.reduce((a: any, b: any) => {
+                  return a + (a ? '/' : '') + b.label;
+                }, ''),
           },
           'orderInfo',
         );
@@ -143,9 +146,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           ...orderInfo,
           loadingFarmId: currentFarm?.value,
           loadingFarm: currentFarm?.label,
-          loadingFarmDesc: option?.reduce((a: any, b: any) => {
-            return a + (a ? '/' : '') + b.label;
-          }, ''),
+          loadingFarmDesc: isAdd
+            ? currentFarm?.label
+            : option?.reduce((a: any, b: any) => {
+                return a + (a ? '/' : '') + b.label;
+              }, ''),
         },
         'orderInfo',
       );
@@ -166,6 +171,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       return;
     }
     const currentFarm: any = option?.slice(-1)?.[0];
+    const isAdd = currentFarm?.value?.includes('_add');
 
     const desc = currentFarm.desc;
     const deptName = desc ? desc.split('/')[0] : '';
@@ -215,9 +221,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
             unloadingFarm: currentFarm?.label,
             freightAttributionId: result?.depId,
             freightAttribution: result?.depName,
-            unloadingFarmDesc: option?.reduce((a: any, b: any) => {
-              return a + (a ? '/' : '') + b.label;
-            }, ''),
+            unloadingFarmDesc: isAdd
+              ? currentFarm?.label
+              : option?.reduce((a: any, b: any) => {
+                  return a + (a ? '/' : '') + b.label;
+                }, ''),
           },
           'orderInfo',
         );
@@ -232,9 +240,11 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
           unloadingPointTelephone,
           unloadingFarmId: currentFarm?.value,
           unloadingFarm: currentFarm?.label,
-          unloadingFarmDesc: option?.reduce((a: any, b: any) => {
-            return a + (a ? '/' : '') + b.label;
-          }, ''),
+          unloadingFarmDesc: isAdd
+            ? currentFarm?.label
+            : option?.reduce((a: any, b: any) => {
+                return a + (a ? '/' : '') + b.label;
+              }, ''),
         },
         'orderInfo',
       );

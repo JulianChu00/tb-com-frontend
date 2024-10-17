@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-09-18 15:32:11
+ * @LastEditTime: 2024-10-17 10:50:07
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -24,7 +24,7 @@ import {
 } from 'antd';
 import { FullscreenExitOutlined, FullscreenOutlined, SwapOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
-import { getCompanyOrigin } from '@/services/Basic';
+import { getCompanyOrigin, getListByDeptIdAndUserRel } from '@/services/Basic';
 
 import {
   DATE_RANGE,
@@ -138,6 +138,16 @@ export default function Index(props: any) {
     carrierId: [],
   });
   const [carrierList, setCarrierList] = useState([]); //承运商列表
+  // 查询承运商列表
+  const queryListByDeptIdAndUserRel = () => {
+    getListByDeptIdAndUserRel({ deptId: deptNo }).then((res: any) => {
+      if (res.code !== 200) {
+        setCarrierList([]);
+        return;
+      }
+      setCarrierList(res.rows);
+    });
+  };
   // 展示操作状态
   const showInfoType = (paymentStatus: any) => {
     if (paymentStatus === null || paymentStatus === undefined || paymentStatus == 0)
@@ -300,6 +310,9 @@ export default function Index(props: any) {
     }
   };
   const handleParams = (params: object) => {
+    const { carrierFlag, carrierId } = carrierFlagParams;
+    const carrierIds = carrierId ? carrierId.map((it) => it.value).join(',') : ''; //指派承运商
+
     const formParams = { ...formRef.current?.getFieldsValue() };
     if (formParams.createTime) {
       formParams.startTime = getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
@@ -330,6 +343,8 @@ export default function Index(props: any) {
     if (carrierValue) formParams.carrierId = carrierValue;
     if (formParams.deptNo) formParams.deptNo = formParams.deptNo.toString();
 
+    formParams.carrierFlag = carrierFlag;
+    formParams.carrierIds = carrierFlag == '1' ? carrierIds : '';
     delete formParams.createTime;
     delete formParams.unLoadingTime;
     delete formParams.loadingTime;
@@ -419,6 +434,7 @@ export default function Index(props: any) {
     getRelFarm();
     getCompanyList();
     getListByDict();
+    queryListByDeptIdAndUserRel();
   }, []);
   // 获取已完成-状态字典
   const getListByDict = () => {
@@ -1171,6 +1187,18 @@ export default function Index(props: any) {
                   )}
                 </>
               );
+            },
+          },
+          signStatus: {
+            ellipsis: true,
+            align: 'center',
+            hideInTable: true,
+            dataIndex: 'signStatus',
+            formItemProps: { label: '是否签收' },
+            valueType: 'select',
+            valueEnum: {
+              1: { text: '已签收' },
+              0: { text: '未签收' },
             },
           },
         }}

@@ -3,10 +3,10 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-05-09 09:16:37
- * @LastEditTime: 2024-09-29 13:58:30
+ * @LastEditTime: 2024-10-14 11:38:10
  */
 
-import { Menu, Space, Radio, Select, Button, notification, Badge } from 'antd';
+import { Menu, Space, Radio, Select, Button, notification, Badge, message } from 'antd';
 import { LogoutOutlined, MessageOutlined, SearchOutlined } from '@ant-design/icons';
 import type { MenuInfo } from 'rc-menu/lib/interface';
 import React, { useState, useEffect } from 'react';
@@ -21,7 +21,12 @@ import HeaderDropdown from '@/components/HeaderDropdown';
 import styles from './index.less';
 import { history } from 'umi';
 import MessagesList from './MessagesList';
-import { getMsgList, qryNoticeUnreadCount, qryAuditNoticeUnreadCount } from '@/services/System';
+import {
+  getMsgList,
+  qryNoticeUnreadCount,
+  qryAuditNoticeUnreadCount,
+  batchReadOperation,
+} from '@/services/System';
 const { Option } = Select;
 notification.config({
   maxCount: 1,
@@ -45,7 +50,7 @@ const msgOptions = [
 ];
 
 const GlobalHeaderRight: React.FC = (props) => {
-  const { currentUser } = props;
+  const { currentUser, sysUserFarmRels } = props;
   const { initialState } = useModel('@@initialState');
   // const currentUser = initialState?.currentUser?.user;
   const currentRoles = currentUser?.roles || [];
@@ -116,6 +121,21 @@ const GlobalHeaderRight: React.FC = (props) => {
 
     queryList(flag, new_params);
   };
+  const handleBatchReadOperation = (key: string) => {
+    batchReadOperation({
+      ...queryParams,
+    }).then((res: any) => {
+      if (res.code === 200) {
+        message.success('标记已读成功');
+        setShowOverlay(false);
+        if (key) {
+          notification.close(key);
+        }
+      } else {
+        message.error(res.msg || '标记已读失败');
+      }
+    });
+  };
   const queryList = (flag: any, params: any) => {
     setQueryParams({
       ...params,
@@ -143,8 +163,9 @@ const GlobalHeaderRight: React.FC = (props) => {
         setShowOverlay(true);
         const isDefPwd = localStorage.isDefPwd;
         if (isDefPwd === 'true') return;
-
+        const key = `open${Date.now()}`;
         notification.open({
+          key,
           message: (
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <Space>
@@ -186,10 +207,17 @@ const GlobalHeaderRight: React.FC = (props) => {
                     </span>
                   );
                 })}
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    handleBatchReadOperation(key);
+                  }}
+                >
+                  标记已读
+                </Button>
               </Space>
             </div>
           ),
-          key: 'message',
           description: (
             <MessagesList
               currentUser={currentUser}
@@ -260,6 +288,25 @@ const GlobalHeaderRight: React.FC = (props) => {
       </Menu.Item>
     </Menu>
   );
+  const getRolesName = () => {
+    let rolesName = currentRoles.map((it) => it.roleName).join('/');
+    return rolesName;
+  };
+  const getDeptsName = () => {
+    let farmName = sysUserFarmRels.map((it) => it.farmName).join('/');
+
+    return farmName;
+  };
+  const deptDropdown = (
+    <div style={{ width: 300, padding: 10 }}>
+      {/* 大区-张三（工号）-角色-服务部 */}
+      <div>
+        {currentUser?.dept?.deptName}
+        {`-${user?.nickName}`}({user?.userName}){`-${getRolesName()}`}
+        {`-${getDeptsName()}`}
+      </div>
+    </div>
+  );
   return (
     <Space>
       {isSP ? (
@@ -279,12 +326,18 @@ const GlobalHeaderRight: React.FC = (props) => {
 
       {/* 通知遮罩 */}
       {showOverlay ? <div className={styles.overlay} /> : null}
-      <HeaderDropdown overlay={loginOutDropdown}>
-        <Space style={{ cursor: 'pointer' }}>
+
+      <Space style={{ cursor: 'pointer' }}>
+        <HeaderDropdown overlay={loginOutDropdown}>
           <img width={34} height={34} src={`${IMAGE_PATH}/header.png`}></img>
-          <span>{user?.nickName}</span>
-        </Space>
-      </HeaderDropdown>
+        </HeaderDropdown>
+
+        <HeaderDropdown overlay={deptDropdown}>
+          <span className={styles.usernme}>
+            {user?.nickName}({user?.userName})
+          </span>
+        </HeaderDropdown>
+      </Space>
     </Space>
   );
 };

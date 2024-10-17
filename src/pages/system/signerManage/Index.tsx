@@ -3,21 +3,31 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2024-09-23 11:11:23
+ * @LastEditTime: 2024-10-10 11:37:50
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Modal, Popconfirm, Select, Space, Tag } from 'antd';
-import { getFarmerCustodianList, updateSigner, stateChange, deleteSigner } from '@/services/System';
+import { Button, message, Modal, Popconfirm, Select, Space, Tag, DatePicker } from 'antd';
+import {
+  getFarmerCustodianList,
+  updateSigner,
+  stateChange,
+  deleteSigner,
+  refreshOrderReceiver,
+} from '@/services/System';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
 import { PAGE_PROPS } from '@/utils/common';
 import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
 import AddForm from './AddForm';
+import moment from 'moment';
+import { ProFormInstance } from '@ant-design/pro-form';
+import { exportData } from '@/utils/utils';
+const { RangePicker } = DatePicker;
 const typeList = [
   {
     value: 1,
-    label: '养户',
+    label: '养户/猪场负责人',
   },
   {
     value: 2,
@@ -37,18 +47,27 @@ const deleteBtnStyle = {
 
 export default function UserManage() {
   const ref = useRef<ActionType>();
+  const formRef = useRef<ProFormInstance>(); //表格表单
+
   const [addFormVisible, setAddFormVisible] = useState(false); //新增/编辑弹窗
   const [isModalOpen, setIsModalOpen] = useState(false); //关联
   // 显示loading加载
   const [loading, setLoading] = useState(false);
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [exportLoading, setExportLoading] = useState(false); //导出loading
 
   const [deptList, setDeptList] = useState([]); //组织&部门列表
   const [relevanceList, setRelevanceList] = useState([]); //关联下拉列表
 
   const [editItem, setEditItem] = useState({}); //编辑数据
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
+  const [refreshVisible, setRefreshVisible] = useState(false);
+  // moment获取前三天
 
+  const [refreshDate, setRefreshDate] = useState([
+    moment().subtract(3, 'days'),
+    moment().add(3, 'days'),
+  ]);
   // 获取当前登录人对应角色大区列表
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
@@ -136,13 +155,16 @@ export default function UserManage() {
       message.warn(`请选择关联${editItem.type == 1 ? '技术员' : '养户'}`);
       return;
     }
+    setConfirmLoading(true);
     updateSigner({ ...editItem }).then((res: any) => {
       if (res.code === 200) {
         message.success('操作成功');
         refreshData();
         handleCancel();
+        setConfirmLoading(false);
       } else {
         message.error(res.msg || '关联失败');
+        setConfirmLoading(false);
       }
     });
   };
@@ -168,6 +190,63 @@ export default function UserManage() {
         message.error(res.msg);
       }
     });
+  };
+  // 刷新签收人信息
+  const handleRefresh = () => {
+    const formParams = formRef?.current?.getFieldsValue();
+    const { deptName } = formParams;
+    if (!deptName) {
+      message.warn('请输入部门');
+      return;
+    }
+    setRefreshVisible(true);
+  };
+  const handleChangeDate = (dates: any, dateString: any) => {
+    setRefreshDate(dates);
+  };
+
+  const handleConfirm = () => {
+    const formParams = formRef?.current?.getFieldsValue();
+    const { createTime, ...rest } = formParams;
+    setConfirmLoading(true);
+
+    refreshOrderReceiver({
+      ...rest,
+      pageNum: 1,
+      pageSize: 99999,
+      startTime: createTime ? moment(createTime[0]).format('YYYY-MM-DD') : '',
+      endTime: createTime ? moment(createTime[1]).format('YYYY-MM-DD') : '',
+      startOrderTime: moment(refreshDate[0]).format('YYYY-MM-DD 00:00:00'),
+      endOrderTime: moment(refreshDate[1]).format('YYYY-MM-DD 23:59:59'),
+    }).then((res: any) => {
+      if (res.code === 200) {
+        setRefreshVisible(false);
+        refreshData();
+        setConfirmLoading(false);
+      } else {
+        message.error(res.msg || '刷新失败');
+        setConfirmLoading(false);
+      }
+    });
+  };
+  const handleExport = () => {
+    const formParams = formRef?.current?.getFieldsValue();
+    const { createTime, ...rest } = formParams;
+    setExportLoading(true);
+    const params = {
+      ...rest,
+      pageNum: 1,
+      pageSize: 99999,
+      startTime: createTime ? moment(createTime[0]).format('YYYY-MM-DD') : '',
+      endTime: createTime ? moment(createTime[1]).format('YYYY-MM-DD') : '',
+    };
+    exportData(
+      '/system/farmer/exportFarmerCustodianList',
+      { ...params },
+      setExportLoading,
+      `签收人数据.xlsx`,
+      'post',
+    );
   };
   const columns = [
     {
@@ -366,7 +445,7 @@ export default function UserManage() {
       <Modal
         title={editItem.type == 1 ? '关联技术员' : '关联养户'}
         destroyOnClose={true}
-        visible={isModalOpen}
+        open={isModalOpen}
         centered={true}
         confirmLoading={confirmLoading}
         onOk={handleOk}
@@ -396,10 +475,28 @@ export default function UserManage() {
           })}
         </Select>
       </Modal>
+
+      <Modal
+        title="操作提示"
+        open={refreshVisible}
+        onOk={handleConfirm}
+        confirmLoading={confirmLoading}
+        onCancel={() => {
+          setRefreshVisible(false);
+        }}
+      >
+        <p>刷新签收人信息到对应的订单和运输单中的收货人信息</p>
+        <p style={{ color: 'red' }}>
+          *适用：饲料计划推送的收货人信息不是最新的，此处维护后对应的订单和运单中的信息还是原始信息
+        </p>
+        <RangePicker value={refreshDate} onChange={handleChangeDate} allowClear={false} />
+      </Modal>
+
       <ProTable
         columns={columns}
         loading={loading}
         actionRef={ref}
+        formRef={formRef}
         options={false}
         tableAlertRender={false}
         scroll={{ x: 1200 }}
@@ -408,7 +505,23 @@ export default function UserManage() {
           setLoading(false);
           return item;
         }}
+        headerTitle={
+          <Space>
+            <Button key="refresh" type="primary" onClick={handleRefresh}>
+              刷新签收人信息
+            </Button>
+            <span style={{ color: 'red' }}>*请选择养殖单元查询后进行刷新</span>
+          </Space>
+        }
         toolBarRender={() => [
+          <Button
+            key="export"
+            onClick={handleExport}
+            disabled={exportLoading}
+            loading={exportLoading}
+          >
+            导出
+          </Button>,
           <Button
             key="create"
             type="primary"
@@ -432,7 +545,7 @@ export default function UserManage() {
             ...rest,
             pageNum: current,
             startTime: createTime ? createTime[0] : '',
-            endTime: createTime ? createTime[0] : '',
+            endTime: createTime ? createTime[1] : '',
           };
           return getFarmerCustodianList(new_params);
         }}

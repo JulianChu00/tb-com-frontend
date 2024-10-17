@@ -451,7 +451,25 @@ export default function CarrierTab() {
           width: 100,
           search: false,
           render: (text: string, record: any) => {
-            const { orderType, tonnageFeeEnableFlag, tonnageFeeRuleId, isEditing } = record;
+            const {
+              orderTypeDesc,
+              carTypeDesc,
+              orderType,
+              tonnageFeeEnableFlag,
+              tonnageFeeRuleId,
+              isEditing,
+            } = record;
+            if (orderTypeDesc === '外部客户' && carTypeDesc === '饲料车（通用）') {
+              return (
+                <a
+                  onClick={() => {
+                    viewRules(record, 'tonnageFee');
+                  }}
+                >
+                  查看规则
+                </a>
+              );
+            }
             return orderType == 1 ? (
               tonnageFeeEnableFlag == '1' ? (
                 tonnageFeeRuleId ? (

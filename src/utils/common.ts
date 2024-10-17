@@ -14,8 +14,16 @@ export const APPID = 'dingfhvorjzyfb2rdpna';
 
 const redirectUrlMap = {
   test: 'http://tbwlmanagetest.tianbang.com/#/login',
+  localhost: 'http://tbwlmanagetest.tianbang.com/#/login',
   dev: 'http://tbwlmanagedev.tianbang.com/#/login',
   prod: 'https://tbwlmanage.tianbang.com/#/login',
+};
+// oa地址
+const OAUrlMap = {
+  localhost: 'https://testhaoa.tianbang.com/wui/index.html/',
+  test: 'https://testhaoa.tianbang.com/wui/index.html/',
+  dev: 'https://testhaoa.tianbang.com/wui/index.html/',
+  prod: 'https://oa.tianbang.com:17888/wui/index.html/',
 };
 // 车辆附件预览接口
 const fileUrlMap = {
@@ -31,6 +39,7 @@ const corpMap = {
   prod: 'ding3e586e63f936448b', //天邦股份
 };
 export const vmpFileUrl = fileUrlMap[dingEnv]; //车辆
+export const OAUrl = OAUrlMap[dingEnv]; //车辆
 
 // 预警中心-食品设备统计-环宇易流页面
 export const deviceSumUrl = 'http://www.hye6.com?name=tbgf&pass=a4c87f5d242550efa9547cf1c1c2453b';
