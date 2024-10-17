@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-10-16 11:39:21
+ * @LastEditTime: 2024-10-17 10:50:07
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -310,6 +310,9 @@ export default function Index(props: any) {
     }
   };
   const handleParams = (params: object) => {
+    const { carrierFlag, carrierId } = carrierFlagParams;
+    const carrierIds = carrierId ? carrierId.map((it) => it.value).join(',') : ''; //指派承运商
+
     const formParams = { ...formRef.current?.getFieldsValue() };
     if (formParams.createTime) {
       formParams.startTime = getFormatDate(formParams.createTime[0], 'YYYY-MM-DD') + ' 00:00:00';
@@ -340,6 +343,8 @@ export default function Index(props: any) {
     if (carrierValue) formParams.carrierId = carrierValue;
     if (formParams.deptNo) formParams.deptNo = formParams.deptNo.toString();
 
+    formParams.carrierFlag = carrierFlag;
+    formParams.carrierIds = carrierFlag == '1' ? carrierIds : '';
     delete formParams.createTime;
     delete formParams.unLoadingTime;
     delete formParams.loadingTime;
