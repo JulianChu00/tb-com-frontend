@@ -525,7 +525,7 @@
         .px2vh(margin-top, 20);
       }
     }
-    .feedRight {
+    .pigRight {
       width: calc((100% - 60px) / 4);
       height: calc(100% - 40px);
       margin-top: 20px;
@@ -575,6 +575,26 @@
             letter-spacing: 0px;
             .px2font(28);
           }
+        }
+      }
+    }
+    .feedRight {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: calc((100% - 60px) / 4);
+      height: calc(100% - 40px);
+      margin-top: 20px;
+      .feedRightBox {
+        position: relative;
+        width: 100%;
+        height: calc((100% - 20px) / 2);
+        background: rgba(11, 45, 105, 0.6);
+        border: 1px solid #094a9f;
+        filter: blur(0px);
+        .feedLeftTopWarp {
+          display: flex;
+          height: calc(100% - 40px);
         }
       }
     }

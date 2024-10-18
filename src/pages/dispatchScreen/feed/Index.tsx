@@ -3,7 +3,7 @@
  * @Description: 饲料大屏首页
  * @Autor: zsf
  * @Date: 2024-05-06 10:15:50
- * @LastEditTime: 2024-08-07 17:50:05
+ * @LastEditTime: 2024-10-18 13:41:00
  */
 import React, { useEffect, useState } from 'react';
 import _ from 'lodash';
@@ -41,6 +41,8 @@ import {
 } from '@/services/Screen';
 import { typeList } from '../common';
 import moment from 'moment';
+import SignTimer from './SignTimer';
+import CarrierCheckTimer from './CarrierCheckTimer';
 interface DataType {
   cnt: number;
   cntM: number;
@@ -676,20 +678,27 @@ export default function Index(props: any) {
           </div>
         </div>
         {/* 大区汇总 */}
-        <RegionSum
-          activeTab={activeTab}
-          dataList={
-            activeTab === 'food'
-              ? [
-                  {
-                    cardName: '车次统计',
-                    name: '全部',
-                    value: totalTrainData.cnt,
-                  },
-                ]
-              : getRegionSumData()
-          }
-        />
+        {activeTab == 'feed' ? (
+          <div className={styles.feedRight}>
+            <SignTimer deptNoStr={deptNoStr} />
+            <CarrierCheckTimer deptNoStr={deptNoStr} />
+          </div>
+        ) : (
+          <RegionSum
+            activeTab={activeTab}
+            dataList={
+              activeTab === 'food'
+                ? [
+                    {
+                      cardName: '车次统计',
+                      name: '全部',
+                      value: totalTrainData.cnt,
+                    },
+                  ]
+                : getRegionSumData()
+            }
+          />
+        )}
       </div>
     </div>
   );
