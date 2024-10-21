@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 17:48:24
- * @LastEditTime: 2024-09-14 11:46:52
+ * @LastEditTime: 2024-10-21 10:01:01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { Tabs } from 'antd';
@@ -14,7 +14,10 @@ import CustomerTab from './CustomerTab';
 import CustomerTabToRegion from './CustomerTabToRegion';
 import ColdCarrierTab from './ColdCarrierTab';
 import { getRolesAuthority } from '@/utils/utils';
+import lodash, { get } from 'lodash';
+import { history } from 'umi';
 export default function Index() {
+  const [activeTab, setActiveTab] = useState('1');
   const { initialState } = useModel('@@initialState');
   const currentUserRole = initialState?.currentUser?.roles || [];
   const roles = ['dqcw', 'wlnq']; // 大区财务，物流内勤
@@ -50,8 +53,17 @@ export default function Index() {
     //   isShow: isAdmin || isRoles,
     // },
   ];
+  const handleChange = (key: string) => {
+    setActiveTab(key);
+  };
+  useEffect(() => {
+    const defaultActive = get(history, 'location.query.active', '1'); //从运输单详情页跳转
+    if (defaultActive) {
+      setActiveTab(defaultActive);
+    }
+  }, []);
   return (
-    <Tabs style={{ padding: 10 }}>
+    <Tabs style={{ padding: 10 }} activeKey={activeTab} onChange={handleChange}>
       {rulesTab.map((it) => {
         return it.isShow ? (
           <Tabs.TabPane tab={<span>{it.title}</span>} key={it.key}>
