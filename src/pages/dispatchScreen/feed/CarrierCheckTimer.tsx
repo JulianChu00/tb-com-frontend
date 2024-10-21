@@ -8,6 +8,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
 import BoxHeader from '../components/BoxHeader';
+import { getFeedAvgAuditTimes, getFeedAuditCount } from '@/services/Screen';
 
 export default function CarrierCheckTimer(props: any) {
   const { deptNoStr } = props;

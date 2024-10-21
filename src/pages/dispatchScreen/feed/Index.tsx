@@ -680,8 +680,8 @@ export default function Index(props: any) {
         {/* 大区汇总 */}
         {activeTab == 'feed' ? (
           <div className={styles.feedRight}>
-            <SignTimer deptNoStr={deptNoStr} />
-            <CarrierCheckTimer deptNoStr={deptNoStr} />
+            <SignTimer deptNoStr={deptNoStr} currentMonth={currentMonth} />
+            <CarrierCheckTimer deptNoStr={deptNoStr} currentMonth={currentMonth} />
           </div>
         ) : (
           <RegionSum

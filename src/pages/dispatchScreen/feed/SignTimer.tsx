@@ -2,25 +2,72 @@
  * @Author: zsf
  * @Date: 2024-10-18 11:06:12
  * @fileName:
- * @LastEditTime: 2024-10-18 16:54:04
+ * @LastEditTime: 2024-10-21 09:49:12
  * @Description:
  */
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styles from './index.less';
 import BoxHeader from '../components/BoxHeader';
+import { getFeedAvgSignTimes, getFeedSignCount } from '@/services/Screen';
+import moment from 'moment';
 
 export default function SignTimer(props: any) {
-  const { deptNoStr } = props;
-
+  const { deptNoStr, currentMonth } = props;
+  const [dateType, setDateType] = useState('1');
   const signTimerRef = useRef(null);
 
   const chartInstance = useRef(null);
 
-  const queryData = () => {};
-  const initCharts = () => {
+  // 签收时效
+  const queryFeedAvgSignTimes = () => {
+    const params = {
+      startMonth: moment(currentMonth).format('YYYY-MM'),
+    };
+    getFeedAvgSignTimes({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        const newData = res.data.map((it) => {
+          return {
+            ...it,
+            value: it.avg_times,
+            label: it.dept_name,
+          };
+        });
+        initCharts(newData);
+      }
+    });
+  };
+  // 签收次数
+  const queryFeedSignCount = (type?: string) => {
+    const queryType = type || dateType;
+    const lastDaysNum = queryType == '1' ? 7 : 15;
+    const params = {
+      // moment获取前15天
+      startDate: moment(currentMonth).subtract(lastDaysNum, 'days').format('YYYY-MM-DD'),
+      endDate: moment(currentMonth).format('YYYY-MM-DD'),
+      deptNoStr: deptNoStr ? deptNoStr.toString() : '',
+    };
+    getFeedSignCount({ ...params }).then((res: any) => {
+      if (res.code === 200) {
+        // const newData = res.data.map((it) => {
+        //   return {
+        //     ...it,
+        //     value: it.avg_times,
+        //     name: it.dept_name,
+        //   };
+        // });
+        console.log(res.data, ' res.data');
+        initTimesCharts(res.data);
+      }
+    });
+  };
+  const initCharts = (chartsData: any) => {
+    console.log(chartsData, 'chartsData');
+    if (!chartsData || !chartsData.length) return;
+
     if (!signTimerRef.current) return;
     chartInstance.current = echarts.init(signTimerRef.current);
     chartInstance.current.clear();
+    const xAxisData = chartsData.map((item: any) => item.label);
     const option = {
       grid: {
         top: '10%',
@@ -38,8 +85,11 @@ export default function SignTimer(props: any) {
           color: '#fff',
         },
         formatter: (params: any) => {
+          console.log(params, 'sdsdss');
+          const name = params.data.label;
+          const value = params.data.value;
           return `<div style="color: #FFFFFF;font-family: PingFang SC;padding: 10px;background: rgba(10, 50, 120, 0.9);border-radius: 4px;border: 1px solid #0062BF;">
-          <div style="font-size: 14px;">江西大区：23小时</div>
+          <div style="font-size: 14px;">${name}：${value}小时</div>
           <div style="font-size: 12px;">
           <span>同比</span>
           <span style="color:#FF2C2C">+15%↑</span>
@@ -51,7 +101,7 @@ export default function SignTimer(props: any) {
         {
           type: 'category',
           color: '#59588D',
-          data: [11, 22, 33, 44],
+          data: xAxisData,
           axisPointer: {
             type: 'line',
           },
@@ -94,9 +144,9 @@ export default function SignTimer(props: any) {
       ],
       series: [
         {
-          name: 'Evaporation',
+          name: '签收时效',
           type: 'bar',
-          data: [11, 22, 33, 44],
+          data: chartsData,
           barWidth: '20px',
           itemStyle: {
             normal: {
@@ -117,16 +167,26 @@ export default function SignTimer(props: any) {
   };
   useEffect(() => {
     // if (loading) return;
-    // initCharts();
-    initTimesCharts();
+    if (deptNoStr && deptNoStr.length) {
+      queryFeedSignCount();
+    } else {
+      queryFeedAvgSignTimes();
+    }
     window.addEventListener('resize', resizeChart);
     // 清理函数，移除事件监听
     return () => window.removeEventListener('resize', resizeChart);
-  }, []);
-  const initTimesCharts = () => {
+  }, [deptNoStr, currentMonth]);
+  const initTimesCharts = (chartsData: any) => {
+    if (!chartsData || !chartsData.length) return;
+
     if (!signTimerRef.current) return;
-    chartInstance.current = echarts.init(signTimerRef.current);
-    chartInstance.current.clear();
+    if (!chartInstance.current) {
+      chartInstance.current = echarts.init(signTimerRef.current);
+      chartInstance.current.clear();
+    }
+    const xAxisData = chartsData.map((item: any) => item.date_value);
+    const seriesTotal = chartsData.map((item: any) => item.total);
+    const seriesCnt = chartsData.map((item: any) => item.cnt);
     const option = {
       grid: {
         top: '10%',
@@ -168,6 +228,7 @@ export default function SignTimer(props: any) {
           color: '#fff',
         },
         formatter: (params: any) => {
+          console.log(params, 'ssss');
           return `<div style="color: #FFFFFF;font-family: PingFang SC;padding: 10px;background: rgba(10, 50, 120, 0.9);border-radius: 4px;border: 1px solid #0062BF;">
           <div style="font-size: 14px;">2024-03-05</div>
           <div style="font-size: 12px;">运单总数：222</div>
@@ -179,7 +240,7 @@ export default function SignTimer(props: any) {
         {
           type: 'category',
           color: '#59588D',
-          data: [11, 22, 33, 44],
+          data: xAxisData,
           axisPointer: {
             type: 'line',
           },
@@ -224,7 +285,7 @@ export default function SignTimer(props: any) {
         {
           name: '运单总数',
           type: 'bar',
-          data: [11, 22, 33, 44],
+          data: seriesTotal,
           barWidth: '20px',
           itemStyle: {
             normal: {
@@ -241,7 +302,7 @@ export default function SignTimer(props: any) {
         {
           name: '已签收数',
           type: 'bar',
-          data: [34, 23, 4, 656],
+          data: seriesCnt,
           barWidth: '20px',
           itemStyle: {
             normal: {
@@ -266,7 +327,7 @@ export default function SignTimer(props: any) {
   };
   return (
     <div className={styles.feedRightBox}>
-      <BoxHeader title={deptNoStr ? '签收完成情况' : '签收时效'} queryData={queryData} />
+      <BoxHeader title={deptNoStr ? '签收完成情况' : '签收时效'} queryData={queryFeedSignCount} />
       <div className={styles.feedLeftTopWarp} ref={signTimerRef}></div>
     </div>
   );
