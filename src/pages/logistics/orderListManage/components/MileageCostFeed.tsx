@@ -731,8 +731,7 @@ export default function MileageCost(props: any) {
                   min={0}
                   maxLength={50}
                   precision={2}
-                  // 5.4.3版本新加  有规则匹配的 禁止输入
-                  disabled={isDisabled || (ruleItem && ruleItem.ruleFlag) ? true : false}
+                  disabled={isDisabled}
                   width="100%"
                   className={`${
                     isDisabled ||
