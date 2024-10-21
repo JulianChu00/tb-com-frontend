@@ -3,7 +3,7 @@
  * @Description: 大区对承运商
  * @Autor: zsf
  * @Date: 2023-05-08 09:37:30
- * @LastEditTime: 2024-09-18 15:55:53
+ * @LastEditTime: 2024-10-21 10:03:15
  */
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -20,6 +20,8 @@ import { Tooltip, Space, Switch, message, InputNumber, Popconfirm, Tag } from 'a
 import { useCallbackState, formatDictData, getRowSpanData } from '@/utils/utils';
 import styles from './ruleStyle.less';
 import lodash, { get } from 'lodash';
+import { history } from 'umi';
+
 const { cloneDeep } = lodash;
 
 import PaginationIndex from '@/pages/expense/components/PaginationIndex';
@@ -75,6 +77,8 @@ const editColumnsData = [
   },
 ];
 export default function CustomerTab() {
+  const defaultRuleCode = get(history, 'location.query.ruleCode', ''); //从运输单详情页跳转
+
   const tableRef = useRef<ActionType>();
   const [allRuleVisible, setAllRuleVisible] = useState(false);
   const [tableData, setTableData] = useState([]); //表格数据
@@ -154,6 +158,7 @@ export default function CustomerTab() {
       carSubAttributeCodeListStr: carSubAttributeCodeListStr?.toString(),
       carTypeCodeListStr: carTypeCodeListStr?.toString(),
       category: 3,
+      ruleCode: defaultRuleCode,
     };
 
     return newParams;
@@ -174,12 +179,22 @@ export default function CustomerTab() {
         setTableData(data);
         setInitTableData(data);
         setTotalData(res.total);
+        initFeedModal(data);
+
         editableKeys.forEach((val) => tableRef?.current?.cancelEditable(val));
       })
       .catch((err) => {
         setLoading(false);
         message.error(err);
       });
+  };
+  const initFeedModal = (data: any) => {
+    if (!Array.isArray(data) || !data.length) return;
+    if (!defaultRuleCode) return;
+    if (defaultRuleCode) {
+      setCurrentRow(data[0]);
+      setFeedTransModal(true);
+    }
   };
   useEffect(() => {
     queryDataList();

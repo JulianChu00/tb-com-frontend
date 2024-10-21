@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-10-17 20:02:30
+ * @LastEditTime: 2024-10-21 09:53:43
  */
 import { useState, useEffect } from 'react';
 import {
@@ -201,7 +201,7 @@ export default function TransportOrderDetail(props: object) {
       // 找出吨位运费
       const dwtFee = settleRuleFixedFeeDTOList?.find((item: any) => item.feeName === '吨位运费');
       const settleRuleItemDTOList = dwtFee ? dwtFee.settleRuleItemDTOList : [];
-      setRuleItem(settleRuleItemDTOList[0]);
+      setRuleItem(defaultRule);
 
       const journeyInfo = mileageAndFeeInfo.journeyInfo || {};
       const orderType = orderInfo.orderType;
