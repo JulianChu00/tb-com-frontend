@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-10-16 15:32:49
+ * @LastEditTime: 2024-10-21 09:57:51
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -276,10 +276,11 @@ export default function MileageCost(props: any) {
     const ruleFlag = ruleItem?.ruleFlag || false;
     if (ruleFlag) {
       const ruleCode = _.get(ruleItem, 'settleRule.ruleCode', '');
+      const category = _.get(ruleItem, 'settleRule.category', '');
       const loadingFarm = _.get(ruleItem, 'loadingFarm', '');
       const unloadingFarm = _.get(ruleItem, 'unloadingFarm', '');
       openNewRoute(
-        `/#/accountingStrategy/rule?ruleCode=${ruleCode}&loadingFarm=${loadingFarm}&unloadingFarm=${unloadingFarm}`,
+        `/#/accountingStrategy/rule?ruleCode=${ruleCode}&loadingFarm=${loadingFarm}&unloadingFarm=${unloadingFarm}&active=${category}`,
       );
     } else {
       window.open(OAUrl, '_blank');
