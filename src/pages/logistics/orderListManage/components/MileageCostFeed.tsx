@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 14:30:23
- * @LastEditTime: 2024-10-21 09:57:51
+ * @LastEditTime: 2024-10-21 16:48:03
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -731,7 +731,7 @@ export default function MileageCost(props: any) {
                   min={0}
                   maxLength={50}
                   precision={2}
-                  disabled={isDisabled}
+                  disabled={isDisabled || (ruleItem && ruleItem.ruleFlag) ? true : false}
                   width="100%"
                   className={`${
                     isDisabled ||

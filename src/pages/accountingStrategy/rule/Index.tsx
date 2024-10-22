@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-17 17:48:24
- * @LastEditTime: 2024-10-21 10:01:01
+ * @LastEditTime: 2024-10-22 09:04:01
  */
 import React, { useState, useEffect, useRef } from 'react';
 import { Tabs } from 'antd';
@@ -57,9 +57,12 @@ export default function Index() {
     setActiveTab(key);
   };
   useEffect(() => {
-    const defaultActive = get(history, 'location.query.active', '1'); //从运输单详情页跳转
+    const defaultActive = get(history, 'location.query.active', ''); //从运输单详情页跳转
     if (defaultActive) {
       setActiveTab(defaultActive);
+    } else {
+      const firstTab = rulesTab.find((it) => it.isShow);
+      setActiveTab(firstTab.key);
     }
   }, []);
   return (
