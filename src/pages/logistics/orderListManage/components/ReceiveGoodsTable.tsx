@@ -2,7 +2,7 @@
  * @Author: 你的名字
  * @Date: 2024-08-02 13:11:04
  * @LastEditors: Please set LastEditors
- * @LastEditTime: 2024-09-12 15:40:59
+ * @LastEditTime: 2024-10-24 13:34:11
  * @FilePath: \tb-com-frontend\src\pages\logistics\orderListManage\components\ReceiveGoodsTable.tsx
  * @Description:
  */
@@ -46,7 +46,7 @@ export default function ReceiveGoodsTable(props: any) {
   // 找出当前运输单的卸货点
   const unloadPoint = transportOrderNode.find((it) => it.nodeType == 2);
   // 有签收 标记
-  let signData = unloadPoint.otherValue ? unloadPoint : {};
+  let signData = unloadPoint.otherValue && unloadPoint.otherValue !== '0' ? unloadPoint : {};
 
   let allGoodsType = isPigOrder ? allPigType : isFeedOrder ? allFeedType : [];
   // 输入操作
