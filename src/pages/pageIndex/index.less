@@ -1,3 +1,6 @@
+@import url(../../global.less);
+@boxWidthSum: ((300 * 4+30)/1920) * 100vw;
+
 .indexNormal {
   position: absolute;
   top: 0;
@@ -8,10 +11,10 @@
     position: absolute;
     top: 0;
     bottom: 76px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: 100%;
+    :global(.ant-result) {
+      padding: 32px 32px 0 32px;
+    }
   }
   .footerWarp {
     position: absolute;
@@ -39,4 +42,74 @@
   text-indent: 12px;
   background: #fff;
   border: 1px solid #ccc;
+}
+.transportSumWarp {
+  width: @boxWidthSum;
+  margin: 0 auto;
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .px2vh(height, 40);
+    .px2vh(margin-bottom, 10);
+
+    .title {
+      color: #222222;
+      font-size: 20px;
+      font-family: PingFang SC;
+    }
+    .subTitle {
+      margin-left: 10px;
+      color: #ff0000;
+      font-size: 14px;
+      font-family: PingFang SC;
+    }
+    .datePicker {
+      .px2vw(width, 200);
+    }
+  }
+  .boxContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px; /* 水平和垂直间距 */
+
+    .box {
+      box-sizing: border-box; /* 确保padding和border不会影响宽度和高度 */
+      background-color: #fcfcfc; /* 你可以根据需要改变颜色 */
+      border: 1px solid #eaeaea;
+      border-radius: 8px;
+      .px2vw(width, 300);
+      .px2vh(height, 125);
+      .boxHeader {
+        .px2vh(height, 40);
+        .px2vw(padding-left, 14);
+        .px2vw(padding-right, 14);
+        color: #222222;
+        font-weight: bold;
+        font-family: PingFang SC;
+        background: #e7ecff;
+        .px2vh(line-height, 40);
+        .px2font(16);
+      }
+      .boxContent {
+        height: calc(100% - 40px);
+        .px2vw(padding-left, 14);
+        .px2vw(padding-right, 14);
+        .boxRow {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          height: calc(100% / 2);
+          .boxNum {
+            .px2font(16);
+            font-weight: bold;
+          }
+          :global(.ant-badge-status-text) {
+            margin-left: 3px;
+          }
+        }
+      }
+    }
+  }
 }
