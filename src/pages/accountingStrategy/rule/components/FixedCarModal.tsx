@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2023-02-15 09:02:37
- * @LastEditTime: 2024-09-18 15:58:16
+ * @LastEditTime: 2024-10-25 09:19:57
  */
 import React, { useState, useEffect } from 'react';
 import {
@@ -195,25 +195,17 @@ const CarModal: React.FC<modalProps> = (props) => {
           </Space>
         ) : (
           <Space style={{ color: '#1890ff', fontSize: '16px' }}>
-            {isShowAction(currentRow.deptName) ? (
-              record.approvalStatus === '审核中' ? (
-                ''
-              ) : (
-                <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
-              )
-            ) : (
-              '-'
-            )}
-            {isShowAction(currentRow.deptName) ? (
-              <SearchOutlined
-                onClick={() => {
-                  handleSelect(record);
-                }}
-                style={{ cursor: 'pointer' }}
-              />
-            ) : (
+            {record.approvalStatus === '审核中' ? (
               ''
+            ) : (
+              <EditOutlined onClick={() => editRow(record)} style={{ cursor: 'pointer' }} />
             )}
+            <SearchOutlined
+              onClick={() => {
+                handleSelect(record);
+              }}
+              style={{ cursor: 'pointer' }}
+            />
 
             {/* <Popconfirm
               title="删除此行?"
@@ -605,31 +597,21 @@ const CarModal: React.FC<modalProps> = (props) => {
       >
         <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between' }}>
           <Space>
-            {/* {isShowAction(currentRow.deptName) ? (
-              <Button type="primary" onClick={addRow}>
-                新增一行
-              </Button>
-            ) : (
-              ''
-            )} */}
+            {/* 2024-10-25产品提出规则1、3都支持操作 */}
+            <Button type="primary" onClick={addRow}>
+              新增一行
+            </Button>
 
             <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
               *注意：此处新增或删除后，会对结算有影响，请注意！！！
             </span>
-            {isShowAction(currentRow.deptName) ? (
-              <Button type="primary" onClick={handleAudit}>
-                提交审核
-              </Button>
-            ) : (
-              ''
-            )}
-            {isShowAction(currentRow.deptName) ? (
-              <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
-                批量删除
-              </Button>
-            ) : (
-              ''
-            )}
+            <Button type="primary" onClick={handleAudit}>
+              提交审核
+            </Button>
+
+            <Button onClick={handleBatchDelete} type="primary" disabled={!selectedRowKeys.length}>
+              批量删除
+            </Button>
           </Space>
           <div>
             <Search placeholder="输入车牌号查询" onSearch={handleSearch} enterButton="查询" />
