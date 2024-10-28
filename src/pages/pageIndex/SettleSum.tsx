@@ -5,6 +5,12 @@ import _ from 'lodash';
 import moment from 'moment';
 export default function SettleSum(props: any) {
   const [dataList, setDataList] = useState([]);
+  const showDate = () => {
+    const date = _.get(props, 'location.query.date', '');
+    if (!date) return '';
+    return moment(date).format('MM月DD日');
+  };
+
   const queryData = () => {
     const param = _.get(props, 'location.query.param', '');
     getFeedUnsignDetail({
@@ -68,7 +74,7 @@ export default function SettleSum(props: any) {
           fontSize: 20,
         }}
       >
-        {moment().format('MM月DD日')}饲料单据汇总-未签收
+        {showDate()}饲料单据汇总-未签收
       </div>
       <Table
         dataSource={dataList}
