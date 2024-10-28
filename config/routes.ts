@@ -1,3 +1,5 @@
+import { layout } from '@/app';
+
 /*
  * @fileTile:
  * @Description:
@@ -17,6 +19,13 @@ export default [
     name: '单据汇总详情',
     component: './pageIndex/SettleDetail',
     hideInMenu: true,
+  },
+  {
+    path: '/settleSum',
+    name: '单据汇总',
+    component: './pageIndex/SettleSum',
+    hideInMenu: true,
+    layout: false,
   },
   {
     path: '/authorizedPage',

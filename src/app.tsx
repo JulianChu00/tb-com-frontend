@@ -17,6 +17,7 @@ import { getAllDicts } from './services/System';
 import './global.less';
 import { getModelFile } from './services/Logistics';
 const loginPath = '/login'; // 登录页面路径
+const unLoginPath = '/settleSum'; //单据汇总页面无需登录
 /** 获取用户信息比较慢的时候会展示一个 loading */
 export const initialStateConfig = {
   loading: <PageLoading />,
@@ -143,7 +144,11 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
         sessionStorage.removeItem('alive');
 
       // 如果访问页面不在menuData中，重定向至404.防止在地址栏输入路由名称进入页面
-      if (initialState?.menuData?.length && location.pathname !== loginPath) {
+      if (
+        initialState?.menuData?.length &&
+        location.pathname !== loginPath &&
+        location.pathname !== unLoginPath
+      ) {
         let filterList = filterArrForKey(initialState?.menuData, location.pathname);
 
         const isInMenu = filterList.find((item) => {
