@@ -5,6 +5,7 @@ import _ from 'lodash';
 import moment from 'moment';
 export default function SettleSum(props: any) {
   const [dataList, setDataList] = useState([]);
+  const [loading, setLoading] = useState(false);
   const showDate = () => {
     const date = _.get(props, 'location.query.date', '');
     if (!date) return '';
@@ -12,14 +13,17 @@ export default function SettleSum(props: any) {
   };
 
   const queryData = () => {
+    setLoading(true);
     const param = _.get(props, 'location.query.param', '');
     getFeedUnsignDetail({
       param,
     }).then((res: any) => {
       if (res.code === 200) {
         setDataList(res.data);
+        setLoading(false);
       } else {
         setDataList([]);
+        setLoading(false);
       }
     });
   };
@@ -56,7 +60,7 @@ export default function SettleSum(props: any) {
     },
     {
       key: 'unloading_point_contact',
-      dataIndex: 'unloading_point_contact',
+      dataIndex: 'c',
       title: '签收人',
       width: '15%',
     },
@@ -81,7 +85,11 @@ export default function SettleSum(props: any) {
         columns={columns}
         pagination={false}
         bordered
-        scroll={{ y: document.body.clientHeight - 115 }}
+        loading={loading}
+        rowKey={(record: any) =>
+          `${record.car_no}${record.driver_name}${record.unloading_farm_desc}${record.unloading_farm_desc}${record.transport_order_no}`
+        }
+        scroll={{ y: document.body.clientHeight - 130 }}
       />
     </div>
   );
