@@ -3,7 +3,7 @@
  * @Description: 盒子标题
  * @Autor: zsf
  * @Date: 2024-04-19 10:47:03
- * @LastEditTime: 2024-08-12 11:13:55
+ * @LastEditTime: 2024-10-18 14:22:48
  */
 import React, { useEffect, useState } from 'react';
 import styles from './boxHeader.less';
@@ -40,6 +40,8 @@ export default function BoxHeader(props: any) {
     '路线/班次跟踪': <RealTime onClose={onClose} queryData={queryData} type="route" />,
     '物流可视化（各节点车辆数据）': <BoxCollapse title={title} onClose={onClose} />,
     运输成本: <TransportationCost onClose={onClose} queryData={queryData} />,
+    签收完成情况: <SignAndAudit queryData={queryData} />,
+    承运商初审完成情况: <SignAndAudit queryData={queryData} />,
   };
   return (
     <div className={styles.headerBoxWarp}>
@@ -282,6 +284,43 @@ function TransportationCost(props: any) {
       >
         头均
       </div>
+    </div>
+  );
+}
+// 签收完成情况、承运商初审完成情况
+function SignAndAudit(props: any) {
+  const { queryData } = props;
+  const [activeTab, setActiveTab] = useState('1');
+  const dateTagList = [
+    {
+      value: '1',
+      label: '近7天',
+    },
+    {
+      value: '2',
+      label: '近15天',
+    },
+  ];
+  const handleClick = (value: string) => {
+    setActiveTab(value);
+    queryData(value);
+  };
+  return (
+    <div className={styles.signAndAudit}>
+      {dateTagList.map((it) => {
+        return (
+          <div
+            onClick={() => {
+              handleClick(it.value);
+            }}
+            className={
+              activeTab === it.value ? styles.signAndAuditItemActive : styles.signAndAuditItem
+            }
+          >
+            {it.label}
+          </div>
+        );
+      })}
     </div>
   );
 }

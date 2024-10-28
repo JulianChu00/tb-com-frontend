@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:59:08
- * @LastEditTime: 2024-10-14 13:48:43
+ * @LastEditTime: 2024-10-18 13:55:09
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -436,8 +436,10 @@ export default function Index() {
             regionalIds,
             address,
             carrierType,
+            ...rest
           } = params;
           const newParams = {
+            ...rest,
             pageNum: current,
             pageSize: pageSize,
             carrierType,
@@ -453,7 +455,7 @@ export default function Index() {
           setSelectRowItem([]);
           return getCarrierList(newParams);
         }}
-        search={{ defaultCollapsed: false }}
+        search={{ defaultCollapsed: false, labelWidth: 120 }}
         pagination={{ ...PAGE_PROPS }}
         rowSelection={{
           ...rowSelection,
@@ -739,10 +741,11 @@ export default function Index() {
             },
             initialValue: currentDeptList.length === 1 ? currentDeptList[0].deptId.toString() : '',
           },
-          address: {
-            title: '公司地址',
-            search: true,
-          },
+          // address: {
+          //   title: '公司地址',
+          //   search: true,
+          // },
+
           date: {
             title: '创建时间',
             valueType: 'dateRange',
@@ -751,6 +754,25 @@ export default function Index() {
             title: '承运商属性',
             valueType: 'select',
             valueEnum: carrierAttribution,
+          },
+          operatorInfo: {
+            title: '操作员',
+            search: true,
+            fieldProps: {
+              placeholder: '请输入配置的操作姓名或手机号模糊查询',
+            },
+          },
+          hasConfiguredOperator: {
+            title: '是否配置操作员',
+            search: true,
+            valueType: 'radio',
+            initialValue: '0',
+            valueEnum: {
+              // 0:全部 1:是 2:否
+              0: { text: '全部' },
+              1: { text: '是' },
+              2: { text: '否' },
+            },
           },
         }}
       />
