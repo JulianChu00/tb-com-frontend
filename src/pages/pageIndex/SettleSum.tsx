@@ -1,3 +1,10 @@
+/*
+ * @Author: zsf
+ * @Date: 2024-10-28 13:14:06
+ * @fileName:
+ * @LastEditTime: 2024-10-29 08:09:27
+ * @Description:
+ */
 import React, { useEffect, useState } from 'react';
 import { Table } from 'antd';
 import { getFeedUnsignDetail } from '@/services/Common';
@@ -60,7 +67,7 @@ export default function SettleSum(props: any) {
     },
     {
       key: 'unloading_point_contact',
-      dataIndex: 'c',
+      dataIndex: 'unloading_point_contact',
       title: '签收人',
       width: '15%',
     },
