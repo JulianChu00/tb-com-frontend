@@ -2,7 +2,7 @@
  * @Author: zsf
  * @Date: 2024-10-28 13:14:06
  * @fileName:
- * @LastEditTime: 2024-10-29 08:09:27
+ * @LastEditTime: 2024-10-29 13:50:49
  * @Description:
  */
 import React, { useEffect, useState } from 'react';
@@ -10,8 +10,11 @@ import { Table } from 'antd';
 import { getFeedUnsignDetail } from '@/services/Common';
 import _ from 'lodash';
 import moment from 'moment';
+import * as dd from 'dingtalk-jsapi';
+
 export default function SettleSum(props: any) {
   const [dataList, setDataList] = useState([]);
+  const [isMobile, setIsmobile] = useState(false);
   const [loading, setLoading] = useState(false);
   const showDate = () => {
     const date = _.get(props, 'location.query.date', '');
@@ -36,6 +39,9 @@ export default function SettleSum(props: any) {
   };
   useEffect(() => {
     queryData();
+    if (dd.env.platform === 'android' || dd.env.platform === 'ios') {
+      setIsmobile(true);
+    }
   }, []);
   const columns = [
     {
@@ -98,6 +104,7 @@ export default function SettleSum(props: any) {
         }
         scroll={{ y: document.body.clientHeight - 130 }}
       />
+      {isMobile ? <div style={{ textAlign: 'center', paddingTop: 10 }}>请在pc端打开</div> : ''}
     </div>
   );
 }
