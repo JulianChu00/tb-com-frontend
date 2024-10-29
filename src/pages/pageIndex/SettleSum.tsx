@@ -2,7 +2,7 @@
  * @Author: zsf
  * @Date: 2024-10-28 13:14:06
  * @fileName:
- * @LastEditTime: 2024-10-29 08:09:27
+ * @LastEditTime: 2024-10-29 13:44:11
  * @Description:
  */
 import React, { useEffect, useState } from 'react';
@@ -10,6 +10,8 @@ import { Table } from 'antd';
 import { getFeedUnsignDetail } from '@/services/Common';
 import _ from 'lodash';
 import moment from 'moment';
+import * as dd from 'dingtalk-jsapi';
+
 export default function SettleSum(props: any) {
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -36,6 +38,7 @@ export default function SettleSum(props: any) {
   };
   useEffect(() => {
     queryData();
+    alert(dd.env.platform);
   }, []);
   const columns = [
     {
