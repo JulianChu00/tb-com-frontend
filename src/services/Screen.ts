@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2024-04-27 08:09:29
- * @LastEditTime: 2024-07-17 13:26:02
+ * @LastEditTime: 2024-10-21 08:39:07
  */
 import { apiPost, apiGet } from '@/utils/axiosFn';
 // 数据监控平台接口-全国
@@ -252,4 +252,20 @@ export const getFeedTransportMonthStatistics = async (params: any) => {
 // 饲料运输汇总-运输情况汇总-详细
 export const getFeedTransportMonthList = async (params: any) => {
   return await apiGet(`/logistics/bigPlatformPig/getFeedTransportMonthList`, params);
+};
+// 饲料签收时效（装货时间-签收时间）
+export const getFeedAvgSignTimes = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFeedAvgSignTimes`, params);
+};
+// 饲料初审时效（信息已上传-承运商已确认）
+export const getFeedAvgAuditTimes = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFeedAvgAuditTimes`, params);
+};
+// 1饲料已签收数量
+export const getFeedSignCount = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFeedSignCount`, params);
+};
+// 饲料初审数量
+export const getFeedAuditCount = async (params: any) => {
+  return await apiGet(`/logistics/bigPlatformDetail/getFeedAuditCount`, params);
 };

@@ -3,7 +3,7 @@
  * @Description: 公用配置
  * @Autor: zsf
  * @Date: 2022-07-07 10:46:55
- * @LastEditTime: 2024-09-29 10:29:54
+ * @LastEditTime: 2024-10-21 11:29:24
  */
 import env from './env';
 import dingEnv from './dingEnv';
@@ -1726,13 +1726,13 @@ export const regionCarrierPigDisplayColumns = [
     exportTitle: '罚款',
   },
   {
-    key: 'total',
+    key: 'specialAmount',
     title: '预结算金额',
     description: '',
     exportTitle: '预结算金额',
   },
   {
-    key: 'specialAmount',
+    key: 'total',
     title: '结算金额',
     description: '',
     exportTitle: '结算金额',

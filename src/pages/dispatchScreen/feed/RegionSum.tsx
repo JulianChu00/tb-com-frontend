@@ -3,7 +3,7 @@
  * @Description: 大区汇总
  * @Autor: zsf
  * @Date: 2024-05-07 08:56:04
- * @LastEditTime: 2024-07-18 15:17:35
+ * @LastEditTime: 2024-10-18 11:25:45
  */
 import React, { useState, useEffect } from 'react';
 import BoxHeader from '../components/BoxHeader';
@@ -130,7 +130,6 @@ export default function RegionSum(props: any) {
         };
       });
       dataListMap[activeTab](newData);
-
     }
   }, [dataList]);
 
@@ -140,10 +139,8 @@ export default function RegionSum(props: any) {
     food: dataListFood,
   };
   return (
-    <div className={styles.feedRight}>
-      <BoxHeader
-        title={`大区汇总`}
-      />
+    <div className={styles.pigRight}>
+      <BoxHeader title={`大区汇总`} />
       <div className={styles.rightWarp}>
         {dataListMap[activeTab].map((item: any) => {
           const number = item.value ? formatNumber(Number(item.value.toFixed(2))) : 0;

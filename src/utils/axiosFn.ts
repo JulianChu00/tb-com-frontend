@@ -3,16 +3,17 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-01-19 08:31:58
- * @LastEditTime: 2023-03-31 08:46:07
+ * @LastEditTime: 2024-10-28 13:57:55
  */
 import createAxiosFn from '@/utils/request';
 // getToken ()是用来获取当前项目中的token的
 import { getToken } from '@/utils/session';
 import { message } from 'antd';
 import { removeLocal } from '@/utils/session';
-
+import _ from 'lodash';
 import { history } from 'umi';
 export function apiGet(url: string, data: Object) {
+  const pathName = _.get(history, 'location.pathname', '');
   return new Promise((resolve, reject) => {
     return createAxiosFn(getToken())
       .get(url, { params: data })
@@ -21,12 +22,15 @@ export function apiGet(url: string, data: Object) {
           resolve('error');
           return;
         }
-        if (res.code === 401) {
-          history.push('/login');
-          resolve('error');
-          removeLocal();
-          return;
+        if (pathName !== '/settleSum') {
+          if (res.code === 401) {
+            history.push('/login');
+            resolve('error');
+            removeLocal();
+            return;
+          }
         }
+
         resolve(res);
       })
       .catch((error) => {

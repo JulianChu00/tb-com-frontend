@@ -89,3 +89,12 @@ export const batchUploadFileId = async (params: any) => {
 export const setOperlogLog = async (params: any) => {
   return await apiPost(`/system/operlog/log`, params);
 };
+//单据处理提醒
+export const getFeedTransportDataNotice = async (params: any) => {
+  return await apiGet(`/logistics/transportOrder/getFeedTransportDataNotice`, params);
+};
+
+//单据汇总
+export const getFeedUnsignDetail = async (params: any) => {
+  return await apiGet(`/logistics/transportOrder/getFeedUnsignDetail`, params);
+};

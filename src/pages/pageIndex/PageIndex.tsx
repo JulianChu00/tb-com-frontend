@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-26 13:24:47
- * @LastEditTime: 2024-06-14 11:11:42
+ * @LastEditTime: 2024-10-22 09:41:36
  */
 import React, { useState, useEffect } from 'react';
 import { Result, Modal, Form, Input, message } from 'antd';
@@ -14,17 +14,25 @@ import styles from './index.less';
 import { modifyPwd, logout, getEncryptKey, secretModifyPwd } from '@/services/User';
 import { removeLocal } from '@/utils/session';
 import { getAllDicts } from '@/services/System';
-import { encryption } from '@/utils/utils';
+import { encryption, getRolesAuthority } from '@/utils/utils';
 import Footer from '@/components/Footer';
 import SettleIndex from './SettleIndex';
+import TransportSum from './TransportSum';
 
 export default function PageIndex() {
   const [form] = Form.useForm();
   const isDefPwd = localStorage.isDefPwd;
   const { initialState } = useModel('@@initialState');
+  const currentUserRole = initialState?.currentUser?.roles || [];
+
   const currentUser = initialState?.currentUser?.user;
   const currentRoles = currentUser?.roles || [];
-  const isSP = currentRoles.filter((it: any) => it.roleKey.includes('SP')||it.roleKey.includes("SFWDGLY")).length;
+  const adminRole = ['admin', 'zbgl'];
+  const isAdmin = getRolesAuthority(currentUserRole, adminRole);
+
+  const isSP = currentRoles.filter(
+    (it: any) => it.roleKey.includes('SP') || it.roleKey.includes('SFWDGLY'),
+  ).length;
   const [open, setOpen] = useState(isDefPwd === 'true');
   const submitModal = async () => {
     try {
@@ -75,10 +83,9 @@ export default function PageIndex() {
         }
       }
     });
-  
   }, []);
   return (
-    <div>
+    <div className={styles.indexNormal}>
       {isDefPwd === 'true' ? (
         <Modal
           title="当前账号使用默认密码，请修改！"
@@ -156,7 +163,7 @@ export default function PageIndex() {
       ) : (
         <div className={styles.resultWarp}>
           <Result
-            icon={<UserOutlined style={{ fontSize: 80 }} />}
+            icon={<UserOutlined style={{ fontSize: 70 }} />}
             title={
               <div style={{ fontSize: 20 }}>
                 <div>{currentUser?.userName}</div>
@@ -165,6 +172,7 @@ export default function PageIndex() {
             }
             subTitle={<div style={{ fontSize: 32, color: '#000' }}>欢迎进入物流系统！</div>}
           />
+          {isAdmin ? <TransportSum /> : ''}
         </div>
       )}
 
