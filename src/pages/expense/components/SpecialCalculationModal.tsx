@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-11-23 13:27:30
- * @LastEditTime: 2024-09-18 14:52:51
+ * @LastEditTime: 2024-10-30 13:22:31
  */
 
 import React, { useState } from 'react';
@@ -44,9 +44,12 @@ const ManualCalculationModal: React.FC<ManualCalculationProp> = (props) => {
   };
   const handleFinish = (values: any) => {
     const { applyFiles, ...rest } = values;
-    const attachmentIds = applyFiles
-      ?.map((val: any) => val.response?.data?.[0]?.id || val.uid)
-      ?.join(';');
+    const attachmentIds = applyFiles?.map((val: any) => val.response?.data?.[0]?.id)?.join(';');
+
+    if (!attachmentIds) {
+      message.warn('请上传附件');
+      return;
+    }
     handleManuallyModify({
       ...rest,
       // total: selectRowItem.total,
