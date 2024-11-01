@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-10-21 09:53:43
+ * @LastEditTime: 2024-11-01 15:45:43
  */
 import { useState, useEffect } from 'react';
 import {
@@ -694,9 +694,7 @@ export default function TransportOrderDetail(props: object) {
 
       const { orderType } = transportOrderInfo;
       const isFeedOrder = orderType == '1'; // 饲料订单
-      if (!isFeedOrder) {
-        await validateData();
-      }
+      await validateData();
 
       // 校验责任人是不是存在sap
       const sapPerson = transportOrderInfo.sapPerson;

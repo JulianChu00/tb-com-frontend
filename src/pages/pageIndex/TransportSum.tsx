@@ -37,7 +37,7 @@ export default function TransportSum() {
     <div className={styles.transportSumWarp}>
       <div className={styles.header}>
         <div>
-          <span className={styles.title}>各大区运单情况数据汇总</span>
+          <span className={styles.title}>各大区饲料业务单据数据汇总</span>
           <span className={styles.subTitle}>默认查询前一天24小时的数据汇总</span>
         </div>
         <div>
