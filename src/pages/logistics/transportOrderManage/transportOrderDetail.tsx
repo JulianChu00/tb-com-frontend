@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-11-01 15:45:43
+ * @LastEditTime: 2024-11-01 16:14:34
  */
 import { useState, useEffect } from 'react';
 import {
@@ -391,6 +391,10 @@ export default function TransportOrderDetail(props: object) {
     return new Promise<void>((resolve, reject) => {
       const { nodeRequiredList, mileageAndFeeInfo, transportGoodsList, transportOrderInfo } =
         orderDetail;
+      const { orderType } = transportOrderInfo;
+
+      const isFeedOrder = orderType == '1'; // 饲料订单
+
       const { freightInfo, journeyInfo } = mileageAndFeeInfo;
       const validateKey = [
         // 'fillInMileage',
@@ -415,22 +419,25 @@ export default function TransportOrderDetail(props: object) {
         'loadedVehicleNavigationMileage',
         'settlementMileage',
       ];
-      nodeRequiredList.forEach((ele: any) => {
-        if (
-          (ele.timeRequired == 1 && !ele.timeValue) ||
-          (ele.addressRequired == 1 && !ele.addressValue) ||
-          (ele.mileageRequired == 1 && !ele.mileageValue) ||
-          (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
-          (ele.attachmentRequired == 1 &&
-            !ele.attachmentValue &&
-            !ele.mileageAttachmentValue &&
-            !ele.outboundAttachmentValue &&
-            !ele.transportAttachmentValue)
-        ) {
-          return reject([false, '请通知司机完善节点信息后再操作']);
-        }
-      });
-
+      const requiredKeyFeed = ['settlementMileage', 'loadedVehicleMileage'];
+      if (!isFeedOrder) {
+        // 生猪单子才要校验节点
+        nodeRequiredList.forEach((ele: any) => {
+          if (
+            (ele.timeRequired == 1 && !ele.timeValue) ||
+            (ele.addressRequired == 1 && !ele.addressValue) ||
+            (ele.mileageRequired == 1 && !ele.mileageValue) ||
+            (ele.orderGoodsRequired == 1 && !ele.orderGoodsValue) ||
+            (ele.attachmentRequired == 1 &&
+              !ele.attachmentValue &&
+              !ele.mileageAttachmentValue &&
+              !ele.outboundAttachmentValue &&
+              !ele.transportAttachmentValue)
+          ) {
+            return reject([false, '请通知司机完善节点信息后再操作']);
+          }
+        });
+      }
       // 订单页面---校验
       // if (from == 'orderList') {
       transportGoodsList.forEach((ele: any) => {
@@ -444,17 +451,29 @@ export default function TransportOrderDetail(props: object) {
       // }
 
       for (const key in journeyInfo) {
-        if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
-          if (journeyInfo[key] === null) {
-            return reject([false, null]);
+        if (isFeedOrder) {
+          if (
+            Object.prototype.hasOwnProperty.call(journeyInfo, key) &&
+            requiredKeyFeed.includes(key)
+          ) {
+            if (!Number(journeyInfo[key]) || journeyInfo[key] < 0) {
+              return reject([false, null]);
+            }
           }
-        }
-        if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && requiredKey.includes(key)) {
-          if (!Number(journeyInfo[key]) || journeyInfo[key] < 0) {
-            return reject([false, null]);
+        } else {
+          if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && validateKey.includes(key)) {
+            if (journeyInfo[key] === null) {
+              return reject([false, null]);
+            }
+          }
+          if (Object.prototype.hasOwnProperty.call(journeyInfo, key) && requiredKey.includes(key)) {
+            if (!Number(journeyInfo[key]) || journeyInfo[key] < 0) {
+              return reject([false, null]);
+            }
           }
         }
       }
+
       for (const key in freightInfo) {
         if (Object.prototype.hasOwnProperty.call(freightInfo, key) && validateKey.includes(key)) {
           if (freightInfo[key] === null) {
@@ -462,9 +481,11 @@ export default function TransportOrderDetail(props: object) {
           }
         }
       }
+
       if (!transportOrderInfo.costCenterCode) {
         return reject([false, '请选择成本中心']);
       }
+
       // if (!transportOrderInfo.sapPersonCode) {
       //   return reject([false, '请选择责任人']);
       // }
@@ -691,10 +712,9 @@ export default function TransportOrderDetail(props: object) {
   const validateFn = async () => {
     try {
       const { transportOrderInfo } = orderDetail;
-
       const { orderType } = transportOrderInfo;
       const isFeedOrder = orderType == '1'; // 饲料订单
-      await validateData();
+      const result = await validateData();
 
       // 校验责任人是不是存在sap
       const sapPerson = transportOrderInfo.sapPerson;
