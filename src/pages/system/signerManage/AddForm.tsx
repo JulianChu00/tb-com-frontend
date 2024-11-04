@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 15:10:50
- * @LastEditTime: 2024-10-14 15:07:02
+ * @LastEditTime: 2024-11-04 09:13:56
  */
 
 import React, { useState } from 'react';
@@ -240,12 +240,17 @@ const AddForm: React.FC<addFromProps> = (props) => {
         </Row>
         <Row>
           <Col span={24}>
-            <Form.Item label="是否特殊养户/猪场负责人" name="specialFlag" valuePropName="checked">
+            <Form.Item
+              label="是否特殊养户/猪场负责人"
+              name="specialFlag"
+              valuePropName="checked"
+              style={{ marginBottom: 0 }}
+            >
               <Switch />
-              <span style={{ color: '#2586FF', paddingLeft: 5 }}>
-                说明：特殊养户是可以同时多猪场或家庭农场进行签收和管理
-              </span>
             </Form.Item>
+            <span style={{ color: '#2586FF', position: 'absolute', left: 250, top: 6 }}>
+              说明：特殊养户是可以同时多猪场或家庭农场进行签收和管理
+            </span>
           </Col>
         </Row>
         <div style={{ display: 'flex', justifyContent: 'center' }}>
