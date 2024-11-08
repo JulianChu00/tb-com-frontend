@@ -79,6 +79,7 @@
       background-color: #fcfcfc; /* 你可以根据需要改变颜色 */
       border: 1px solid #eaeaea;
       border-radius: 8px;
+      cursor: pointer;
       .px2vw(width, 300);
       .px2vh(height, 125);
       .boxHeader {
@@ -108,6 +109,91 @@
           :global(.ant-badge-status-text) {
             margin-left: 3px;
           }
+        }
+      }
+    }
+  }
+}
+.settleSumWarp {
+  padding: 10px;
+  .settleSumTitle {
+    color: #2586ff;
+    font-weight: bold;
+    font-size: 16px;
+    line-height: 20px;
+    text-align: center;
+  }
+  .settleSumSubTitle {
+    color: #2586ff;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+  }
+  .settleSumContent {
+    margin-top: 8px;
+    .settleSumBox {
+      position: relative;
+      margin-bottom: 8px;
+      padding: 5px 8px;
+      background-color: #fcfcfc; /* 你可以根据需要改变颜色 */
+      border: 1px solid #eaeaea;
+      border-radius: 5px;
+      .indexCircle {
+        position: absolute;
+        top: 0;
+        right: 0;
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        color: #fff;
+        line-height: 20px;
+        text-align: center;
+        background: #2586ff;
+        border-radius: 0 5px 0 5px;
+      }
+      .plateNumber {
+        display: inline-block;
+        padding: 0 5px;
+        color: #222222;
+        font-weight: bold;
+        background: #efcf20;
+        border: 1px solid;
+        border-radius: 3px;
+      }
+      .dirverName {
+        padding-left: 5px;
+        color: #222222;
+        font-weight: bold;
+      }
+      .unloadingBox {
+        margin-top: 5px;
+        .unloadingTag {
+          display: inline-block;
+          width: 20px;
+          height: 20px;
+          margin-right: 5px;
+          color: #fff;
+          font-size: 12px;
+          line-height: 20px;
+          text-align: center;
+          background: #ff7b00;
+          border-radius: 50%;
+        }
+        .signTag {
+          display: inline-block;
+          width: 20px;
+          height: 20px;
+          margin-right: 5px;
+          color: #fff;
+          font-size: 12px;
+          line-height: 20px;
+          text-align: center;
+          background: #2586ff;
+          border-radius: 50%;
+        }
+        .signText {
+          white-space: normal;
+          word-break: break-all;
         }
       }
     }

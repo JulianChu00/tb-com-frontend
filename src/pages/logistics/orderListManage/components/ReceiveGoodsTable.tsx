@@ -2,7 +2,7 @@
  * @Author: 你的名字
  * @Date: 2024-08-02 13:11:04
  * @LastEditors: Please set LastEditors
- * @LastEditTime: 2024-10-24 13:34:11
+ * @LastEditTime: 2024-11-08 11:09:41
  * @FilePath: \tb-com-frontend\src\pages\logistics\orderListManage\components\ReceiveGoodsTable.tsx
  * @Description:
  */
@@ -23,8 +23,13 @@ export default function ReceiveGoodsTable(props: any) {
     mileageAndFeeInfo,
     transportOrderNode,
   } = detailInfo;
+  const envHost = sessionStorage.getItem('host');
+
   const [imgVisible, setVisible] = useState(false);
   const [imgIds, setImgIds] = useState([]);
+  const errorFilesList: any = transportOrderInfo.errorFiles
+    ? transportOrderInfo.errorFiles?.split(';')
+    : [];
 
   const entranceWeightAttachement = feedReweight?.entranceWeightAttachement
     ? feedReweight?.entranceWeightAttachement.split(',')
@@ -307,6 +312,7 @@ export default function ReceiveGoodsTable(props: any) {
       },
     },
   ];
+
   return (
     <>
       {imgVisible ? (
@@ -332,6 +338,36 @@ export default function ReceiveGoodsTable(props: any) {
         <span className={styles.remarkInfo}>提示：【收货复磅重量】可以对多个运输单合并复磅</span>
       </div>
       <div className={styles.signTable}>
+        <div className={styles.signTime}>
+          <span className={styles.signLabel}>签收状态：</span>
+          {signData.otherValue == '9' ? (
+            <span>
+              <span style={{ color: '#ff0000' }}>签收异常</span>
+              <span style={{ paddingRight: 5 }}>
+                ({transportOrderInfo.abnormalReason}
+                {transportOrderInfo.abnormalMsg ? `:${transportOrderInfo.abnormalMsg}` : ''})
+              </span>
+              <Badge size="small" count={errorFilesList.length > 1 ? errorFilesList.length : 0}>
+                <Image
+                  preview={{ visible: false }}
+                  width={50}
+                  height={30}
+                  src={`${envHost}logistics/fileUploadBase/download?id=${errorFilesList?.[0]}`}
+                  onClick={() => {
+                    setImgIds(errorFilesList);
+                    setTimeout(() => {
+                      setVisible(true);
+                    }, 100);
+                  }}
+                />
+              </Badge>
+            </span>
+          ) : !signData.otherValue ? (
+            ''
+          ) : (
+            <span>签收正常</span>
+          )}
+        </div>
         <div className={styles.signTime}>
           <span className={styles.signLabel}>签收时间：</span>
           <span>{signData?.timeValue}</span>
