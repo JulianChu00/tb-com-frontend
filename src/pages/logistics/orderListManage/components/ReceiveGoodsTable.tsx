@@ -2,7 +2,7 @@
  * @Author: 你的名字
  * @Date: 2024-08-02 13:11:04
  * @LastEditors: Please set LastEditors
- * @LastEditTime: 2024-11-08 11:09:41
+ * @LastEditTime: 2024-11-11 15:20:28
  * @FilePath: \tb-com-frontend\src\pages\logistics\orderListManage\components\ReceiveGoodsTable.tsx
  * @Description:
  */
@@ -374,7 +374,10 @@ export default function ReceiveGoodsTable(props: any) {
         </div>
         <div className={styles.signTime}>
           <span className={styles.signLabel}>签收人：</span>
-          <span>{signData?.nodeRemark}</span>
+          <span>
+            {signData?.nodeRemark}
+            {signData?.otherValueRemark}
+          </span>
         </div>
         <div className={styles.signAddr}>
           <span className={styles.signLabel}>签收地址：</span>
