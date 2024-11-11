@@ -98,3 +98,7 @@ export const getFeedTransportDataNotice = async (params: any) => {
 export const getFeedUnsignDetail = async (params: any) => {
   return await apiGet(`/logistics/transportOrder/getFeedUnsignDetail`, params);
 };
+//单据汇总-按大区
+export const getFeedUnsignDetailByDept = async (params: any) => {
+  return await apiGet(`/logistics/transportOrder/getFeedUnsignDetailByDept`, params);
+};

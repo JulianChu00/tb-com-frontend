@@ -1,14 +1,18 @@
-import { Badge, DatePicker } from 'antd';
+import { Badge, DatePicker, Modal } from 'antd';
 import React, { useEffect, useState } from 'react';
 import styles from './index.less';
 import { getFeedTransportDataNotice } from '@/services/Common';
 import moment from 'moment';
 import { Loading } from '@/components/Loading';
+import SettleSum from './SettleSum';
 export default function TransportSum() {
   // moment 获取 昨天
   const [dateValue, setDateValue] = useState(moment().subtract(1, 'days'));
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [deptNo, setDeptNo] = useState('');
+
   const queryData = (date: any) => {
     setLoading(true);
     getFeedTransportDataNotice({
@@ -33,6 +37,10 @@ export default function TransportSum() {
     setDateValue(date);
     queryData(date);
   };
+  const handleClick = (item: any) => {
+    setShowModal(true);
+    setDeptNo(item.dept_no);
+  };
   return (
     <div className={styles.transportSumWarp}>
       <div className={styles.header}>
@@ -56,7 +64,13 @@ export default function TransportSum() {
         <div className={styles.boxContainer}>
           {dataList.map((item: any, index: number) => {
             return (
-              <div className={styles.box} key={index}>
+              <div
+                className={styles.box}
+                key={index}
+                onClick={() => {
+                  handleClick(item);
+                }}
+              >
                 <div className={styles.boxHeader}>{item.dept_name}</div>
                 <div className={styles.boxContent}>
                   <div className={styles.boxRow}>
@@ -104,6 +118,23 @@ export default function TransportSum() {
             );
           })}
         </div>
+      )}
+
+      {showModal ? (
+        <Modal
+          title="未签收数据"
+          open={showModal}
+          footer={null}
+          onCancel={() => {
+            setShowModal(false);
+          }}
+          maskClosable={false}
+          width={1000}
+        >
+          <SettleSum fromPage="TransportSum" date={dateValue} deptNo={deptNo} />
+        </Modal>
+      ) : (
+        ''
       )}
     </div>
   );
