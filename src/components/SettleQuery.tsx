@@ -123,6 +123,11 @@ const queryParamsMap = [
     name: 'transportCreateTime',
     value: [],
   },
+  {
+    label: '是否特殊结算',
+    name: 'specialAmountFlag',
+    value: '',
+  },
 ];
 
 export const SettleQuery = ({
@@ -363,7 +368,7 @@ export const SettleQuery = ({
           layout="vertical"
           name="settleQueryForm"
           initialValues={{
-            settleTime: settleNo?[]:[moment().startOf('month'), moment()],
+            settleTime: settleNo ? [] : [moment().startOf('month'), moment()],
           }}
         >
           {['pigCarrier', 'feedCarrier', 'feedCustomer', 'pigCustomer'].includes(type) ? (
@@ -834,6 +839,35 @@ export const SettleQuery = ({
                 />
               </Form.Item>
             </Col>
+            {['feedCarrier', 'feedCustomer', 'regionFeedCarrier'].includes(type) ? (
+              <Col span={12}>
+                <Form.Item name="specialAmountFlag" label="是否特殊结算">
+                  <Select
+                    style={{ width: '100%' }}
+                    onChange={(value, option) =>
+                      handleQueryString({
+                        title: '是否特殊结算',
+                        inputType: 'select',
+                        label: 'label',
+                        data: [option],
+                      })
+                    }
+                    options={[
+                      {
+                        value: '1',
+                        label: '是',
+                      },
+                      {
+                        value: '0',
+                        label: '否',
+                      },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+            ) : (
+              ''
+            )}
           </Row>
         </Form>
       </Drawer>
