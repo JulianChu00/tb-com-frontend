@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-12 08:50:18
- * @LastEditTime: 2023-08-11 15:25:41
+ * @LastEditTime: 2024-11-04 10:56:24
  */
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -18,6 +18,7 @@ import {
   forceLogout,
   resetPwd,
   addSysUserFarmRoleRel,
+  roleListApi,
 } from '@/services/System';
 import { GridContent } from '@ant-design/pro-layout';
 import ProTable, { ActionType } from '@ant-design/pro-table';
@@ -56,6 +57,7 @@ export default function UserManage() {
   const [curRow, setCurRow] = useState({});
   const [farmValue, setFarmValue] = useState([]);
   const [confirmLoading, setConfirmLoading] = useState(false);
+  const [rolesData, setRolesData] = useState({});
 
   const [editItem, setEditItem] = useState<EditItem>({
     userId: 0,
@@ -128,9 +130,29 @@ export default function UserManage() {
       }
     });
   };
+  // 获取所有装卸货厂
+  const getRoleList = () => {
+    roleListApi({
+      pageNum: 1,
+      pageSize: 999999,
+    }).then((res: any) => {
+      if (Array.isArray(res.data) && res.data.length) {
+        let newData: any = {};
+        for (let i = 0; i < res.data.length; i++) {
+          newData[res.data[i].roleId] = {
+            text: res.data[i].roleName,
+          };
+        }
+        setRolesData(newData);
+      } else {
+        setRolesData({});
+      }
+    });
+  };
   useEffect(() => {
     queryDictByType();
     getAllFactory();
+    getRoleList();
   }, []);
   // 选择卸货场
   const changeFarm = (value: any, option: any) => {
@@ -261,16 +283,24 @@ export default function UserManage() {
       width: 100,
       align: 'center',
       ellipsis: true,
-      search: false,
       dataIndex: 'roleName',
+      key: 'roleIds',
+      valueType: 'select',
+      valueEnum: rolesData,
+      fieldProps: {
+        mode: 'multiple',
+      },
     },
     {
       title: '关联猪场',
       width: 140,
       align: 'center',
       ellipsis: true,
-      search: false,
       dataIndex: 'unitName',
+      key: 'farmNameList',
+      fieldProps: {
+        placeholder: '关键字搜索，多个用英文逗号隔开',
+      },
       render: (text, record) => {
         const arr = record.sysUserFarmRels || [];
         return !arr?.length ? (
@@ -584,13 +614,14 @@ export default function UserManage() {
         }}
         request={(params) => {
           setLoading(true);
-          const { createTime, current, userType } = params;
+          const { createTime, current, userType, roleIds } = params;
           delete params.createTime;
           delete params.current;
           delete params.userType;
           const new_params = {
             ...params,
             pageNum: current,
+            roleIds: roleIds ? roleIds.toString() : null,
             userId: params.userId ? params.userId.replace(/\s/g, '') : null,
             userName: params.userName ? params.userName.replace(/\s/g, '') : null,
             nickName: params.nickName ? params.nickName.replace(/\s/g, '') : null,
