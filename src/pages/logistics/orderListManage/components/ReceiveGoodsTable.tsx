@@ -2,7 +2,7 @@
  * @Author: 你的名字
  * @Date: 2024-08-02 13:11:04
  * @LastEditors: Please set LastEditors
- * @LastEditTime: 2024-11-11 15:20:28
+ * @LastEditTime: 2024-11-14 14:19:12
  * @FilePath: \tb-com-frontend\src\pages\logistics\orderListManage\components\ReceiveGoodsTable.tsx
  * @Description:
  */
@@ -27,6 +27,8 @@ export default function ReceiveGoodsTable(props: any) {
 
   const [imgVisible, setVisible] = useState(false);
   const [imgIds, setImgIds] = useState([]);
+  const [isUrl, setIsUrl] = useState(true);
+
   const errorFilesList: any = transportOrderInfo.errorFiles
     ? transportOrderInfo.errorFiles?.split(';')
     : [];
@@ -320,7 +322,7 @@ export default function ReceiveGoodsTable(props: any) {
           imgVisible={imgVisible}
           setImgVisible={setVisible}
           imgIds={imgIds}
-          previewUrl={`${vmpFileUrl}/api/sysFileInfo/preview-file`}
+          previewUrl={isUrl ? `${vmpFileUrl}/api/sysFileInfo/preview-file` : ''}
         />
       ) : (
         ''
@@ -347,20 +349,25 @@ export default function ReceiveGoodsTable(props: any) {
                 ({transportOrderInfo.abnormalReason}
                 {transportOrderInfo.abnormalMsg ? `:${transportOrderInfo.abnormalMsg}` : ''})
               </span>
-              <Badge size="small" count={errorFilesList.length > 1 ? errorFilesList.length : 0}>
-                <Image
-                  preview={{ visible: false }}
-                  width={50}
-                  height={30}
-                  src={`${envHost}logistics/fileUploadBase/download?id=${errorFilesList?.[0]}`}
-                  onClick={() => {
-                    setImgIds(errorFilesList);
-                    setTimeout(() => {
-                      setVisible(true);
-                    }, 100);
-                  }}
-                />
-              </Badge>
+              {errorFilesList.length ? (
+                <Badge size="small" count={errorFilesList.length > 1 ? errorFilesList.length : 0}>
+                  <Image
+                    preview={{ visible: false }}
+                    width={50}
+                    height={30}
+                    src={`${envHost}logistics/fileUploadBase/download?id=${errorFilesList?.[0]}`}
+                    onClick={() => {
+                      setIsUrl(false);
+                      setImgIds(errorFilesList);
+                      setTimeout(() => {
+                        setVisible(true);
+                      }, 100);
+                    }}
+                  />
+                </Badge>
+              ) : (
+                ''
+              )}
             </span>
           ) : !signData.otherValue ? (
             ''
