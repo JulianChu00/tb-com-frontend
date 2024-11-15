@@ -131,7 +131,7 @@ export default function TransportSum() {
           maskClosable={false}
           width={1000}
         >
-          <SettleSum fromPage="TransportSum" date={dateValue} deptNo={deptNo} />
+          <SettleSum fromPage="TransportSum" date={dateValue} deptNo={deptNo} yHeight={500} />
         </Modal>
       ) : (
         ''
