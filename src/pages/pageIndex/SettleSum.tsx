@@ -2,7 +2,7 @@
  * @Author: zsf
  * @Date: 2024-10-28 13:14:06
  * @fileName:
- * @LastEditTime: 2024-11-05 14:59:07
+ * @LastEditTime: 2024-11-15 09:08:01
  * @Description:
  */
 import React, { useEffect, useState } from 'react';
@@ -14,7 +14,7 @@ import * as dd from 'dingtalk-jsapi';
 import styles from './index.less';
 
 export default function SettleSum(props: any) {
-  const { fromPage, date, deptNo } = props;
+  const { fromPage, date, deptNo, yHeight } = props;
   const [dataList, setDataList] = useState([]);
   const [isMobile, setIsmobile] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -174,7 +174,7 @@ export default function SettleSum(props: any) {
             rowKey={(record: any) =>
               `${record.car_no}${record.driver_name}${record.unloading_farm_desc}${record.unloading_farm_desc}${record.transport_order_no}`
             }
-            scroll={{ y: document.body.clientHeight - 130 }}
+            scroll={{ y: yHeight || document.body.clientHeight - 130 }}
           />
         </div>
       )}
