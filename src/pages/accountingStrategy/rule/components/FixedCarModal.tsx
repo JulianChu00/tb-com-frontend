@@ -577,6 +577,7 @@ const CarModal: React.FC<modalProps> = (props) => {
     currentRow: selectItem,
     fixedFeeModalVisible,
     setFixedFeeModalVisible,
+    isShowAction,
   };
   const uploadModalProps = {
     uploadVisible,
