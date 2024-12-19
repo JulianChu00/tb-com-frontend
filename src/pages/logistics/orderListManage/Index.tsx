@@ -47,6 +47,7 @@ import {
   preOrderEditInfo,
   preOrderReturnApply,
   temporaryTransfer,
+  fastMergeOrderPig,
 } from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -141,7 +142,8 @@ export default function OrderListManage(props: any) {
     carrierId: [],
   });
   const [carrierList, setCarrierList] = useState([]); //承运商列表
-
+  // 合单的数据是猪还是饲料
+  const [orderType, setOrderType] = useState('feed');
   // 是否指派承运商
   const handleChangeCarrier = (val: any, name: string) => {
     setCarrierFlagParams({
@@ -1682,7 +1684,7 @@ export default function OrderListManage(props: any) {
   };
   const handleShortcutConfirm = () => {
     const noPermisson = selectedRows.some(
-      (val: any) => val.preOrderFlag != '1' || val.orderStatus != '1',
+      (val: any) => (val.preOrderFlag != '1' && val.preOrderFlag != '2') || val.orderStatus != '1',
     );
     if (noPermisson) {
       message.error('选择的单据中有不是预订单或订单状态不是"待处理"的单据，请核对后再操作！');
@@ -1691,7 +1693,8 @@ export default function OrderListManage(props: any) {
     setShortcutModal(false);
     setShortcutLoading(true);
     const params = selectedRows.map((val: any) => val.orderNo);
-    fastMergeOrder(params)
+    const submitUrl = orderType === 'feed' ? fastMergeOrder : fastMergeOrderPig;
+    submitUrl(params)
       .then((res: any) => {
         if (res.code !== 200) {
           message.error(res.msg);
@@ -1826,6 +1829,7 @@ export default function OrderListManage(props: any) {
   const mergeModalProps = {
     isModalOpen,
     setIsModalOpen,
+    orderType,
     allLevelLoadingFactory,
     realLevelLoadingFactory,
   };
@@ -1992,6 +1996,45 @@ export default function OrderListManage(props: any) {
       }
       message.success(res.msg);
     });
+  };
+  const areAllFieldsEqualToSameValueInArray = (arr: any, fieldName: string, valueArray: any) => {
+    if (arr.length === 0) return true; // 或者处理为空数组的情况
+
+    let firstValidValue = null;
+    for (const obj of arr) {
+      const fieldValue = obj[fieldName];
+      const isFieldValueInArray = valueArray.includes(fieldValue);
+
+      if (!isFieldValueInArray) {
+        return false;
+      }
+
+      // 如果是第一个有效值，则记录下来
+      if (firstValidValue === null) {
+        firstValidValue = fieldValue;
+      }
+      // 如果不是第一个有效值，则检查是否与第一个有效值相同
+      else if (firstValidValue !== fieldValue) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  // 合单调度
+  const handleMergeOrder = () => {
+    // 判断selectedRows中的数据的orderType是否都一样
+    // 是否饲料单子
+    const isFeed = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', ['1']);
+    // 是否猪只单子
+    const isPig = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', ['2', '3', '5']);
+    if (!isFeed && !isPig) {
+      message.error('请选择饲料或猪只单子进行合单操作！');
+      return;
+    }
+    setOrderType(isFeed ? 'feed' : 'pig');
+    setIsModalOpen(true);
   };
   return (
     <GridContent>
@@ -2189,7 +2232,7 @@ export default function OrderListManage(props: any) {
         pagination={{ ...PAGE_PROPS }}
         headerTitle={
           <Space>
-            <Button key="merge" type="primary" onClick={() => setIsModalOpen(true)}>
+            <Button key="merge" type="primary" onClick={handleMergeOrder}>
               合单调度
             </Button>
             <Button
@@ -2201,6 +2244,22 @@ export default function OrderListManage(props: any) {
                   message.error('请至少选择一条预订单！');
                   return;
                 }
+                // 判断selectedRows中的数据的orderType是否都一样
+                // 是否饲料单子
+                const isFeed = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', [
+                  '1',
+                ]);
+                // 是否猪只单子
+                const isPig = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', [
+                  '2',
+                  '3',
+                  '5',
+                ]);
+                if (!isFeed && !isPig) {
+                  message.error('请选择饲料或猪只单子进行合单操作！');
+                  return;
+                }
+                setOrderType(isFeed ? 'feed' : 'pig');
                 setShortcutModal(true);
               }}
             >
