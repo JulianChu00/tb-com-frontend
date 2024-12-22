@@ -23,7 +23,12 @@ import { ProTable } from '@ant-design/pro-components';
 import locale from 'antd/es/date-picker/locale/zh_CN';
 
 import MergeCarTable from './MergeCarTable';
-import { getMergePreOrder, mergeOrder, getMergePreOrderNew } from '@/services/Logistics';
+import {
+  getMergePreOrder,
+  mergeOrder,
+  getMergePreOrderNew,
+  mergeOrderPig,
+} from '@/services/Logistics';
 import { cloneDeep, flattenDeep } from 'lodash';
 import { hasRole, randomString } from '@/utils/utils';
 import moment from 'moment';
@@ -35,7 +40,13 @@ let loadingTime: string;
 const MergeModal: React.FC<ModalProps> = (prop: any) => {
   const tableRef = useRef<ActionType>();
 
-  const { isModalOpen, setIsModalOpen, allLevelLoadingFactory, realLevelLoadingFactory } = prop;
+  const {
+    isModalOpen,
+    setIsModalOpen,
+    allLevelLoadingFactory,
+    realLevelLoadingFactory,
+    orderType,
+  } = prop;
   const formRef = useRef<ProFormInstance>(); //表格表单
   const [checkedList, setCheckedList] = useState<CheckboxValueType[]>([1]);
   const [indeterminate, setIndeterminate] = useState(true);
@@ -73,8 +84,8 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
   // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
-    const { goods_type_feed = [] } = allDicts;
-    setGoodsTypeOptions(goods_type_feed);
+    const { goods_type_feed = [], goods_type_pig = [] } = allDicts;
+    setGoodsTypeOptions(orderType === 'feed' ? goods_type_feed : goods_type_pig);
   };
   // 复选框值
   const plainOptions = [1, 2, 3];
@@ -137,7 +148,8 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
           preOrderVOList: new_selectedRows,
           loadingTime,
         };
-        mergeOrder(params)
+        const mergeUrl = orderType === 'feed' ? mergeOrder : mergeOrderPig;
+        mergeUrl(params)
           .then((res: any) => {
             if (res.code == 200) {
               message.success(`合单成功，订单编号：${res.data}`);
@@ -178,7 +190,15 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
   // 查询待合并预订单列表
   const getList = (params: any) => {
     setLoading(true);
-    getMergePreOrderNew(params)
+    /**
+     * 类型 1.饲料  2.猪只
+     */
+    //  @ApiModelProperty("类型 1.饲料  2.猪只")
+    //  private String type;
+    getMergePreOrderNew({
+      ...params,
+      type: orderType === 'feed' ? 1 : 2,
+    })
       .then((res: any) => {
         if (res.code == 200) {
           res.data?.forEach((it: any, idx: any) => {

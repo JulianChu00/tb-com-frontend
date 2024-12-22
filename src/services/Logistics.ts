@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-18 08:42:03
- * @LastEditTime: 2024-09-06 08:18:02
+ * @LastEditTime: 2024-12-17 10:41:52
  */
 
 import { apiPost, apiGet } from '@/utils/axiosFn';
@@ -427,4 +427,13 @@ export const getUploadFileListByIds = async (data: any) => {
 // 补充附件
 export const uploadNodeAndFeeFiles = async (data: any) => {
   return await apiPost(`/logistics/transportOrder/driver/uploadNodeAndFeeFiles`, data);
+};
+// 猪只预订单
+// 合并订单-猪只
+export const mergeOrderPig = async (params: any) => {
+  return await apiPost(`/logistics/pigPreOrder/mergeOrder`, params);
+};
+// 快捷合单-猪只
+export const fastMergeOrderPig = async (params: any) => {
+  return await apiPost(`/logistics/pigPreOrder/fastMergeOrder`, params);
 };

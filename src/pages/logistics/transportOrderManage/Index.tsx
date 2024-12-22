@@ -930,7 +930,9 @@ export default function Index(props: any) {
                       告警记录
                     </Button>
                   ) : null}
+                  {/* 只有饲料预订单有临时加单 */}
                   {['1', '2', '3'].includes(row.status) &&
+                  row.orderType == '1' &&
                   row.preOrderFlag == '1' &&
                   row.mergeFlag != '1' ? (
                     <Button
