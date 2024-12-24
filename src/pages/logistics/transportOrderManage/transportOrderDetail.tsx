@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-11-01 16:14:34
+ * @LastEditTime: 2024-12-24 16:22:57
  */
 import { useState, useEffect } from 'react';
 import {
@@ -119,6 +119,7 @@ export default function TransportOrderDetail(props: object) {
   const [cancelReason, setCancelReason] = useState('');
   const [backSignFlag, setBackSignFlag] = useState(0);
   const [ruleItem, setRuleItem] = useState(null);
+  const [userOptions, setUserOptions] = useState([]);
 
   const toSettlePage = ({ remark, settleNo, settleTypeCode }: any) => {
     return `${location.origin}/#/${mapList[remark][settleTypeCode]}?from=transportDetail&settleNo=${settleNo}`;
@@ -213,6 +214,14 @@ export default function TransportOrderDetail(props: object) {
       const lossQuantitySum = feedReweight ? feedReweight.deviationWeight : 0;
       const gpsFullMileage = localStorage.getItem('journeyInfo.gpsFullMileage');
       const gpsLoadedVehicleMileage = localStorage.getItem('journeyInfo.gpsLoadedVehicleMileage');
+
+      const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
+      const { belong_region_responsible_person = [] } = allDicts;
+      // 默认根据归属大区选择责任人
+      const sapPersonObj =
+        belong_region_responsible_person.find(
+          (item: any) => item.dictLabel == orderInfo.deptName,
+        ) || '';
       setOrderDetail({
         ...result.data,
         orderInfo: {
@@ -241,13 +250,13 @@ export default function TransportOrderDetail(props: object) {
               ? transportOrderInfo.sapPerson
                 ? transportOrderInfo.sapPerson
                 : ''
-              : nickName, //默认责任人是当前登录人
+              : sapPersonObj.dictValue, //默认责任人是当前登录人
           sapPersonCode:
             transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
               ? transportOrderInfo.sapPersonCode
                 ? transportOrderInfo.sapPersonCode
                 : ''
-              : userName,
+              : sapPersonObj.remark,
         },
         mileageAndFeeInfo: {
           ...mileageAndFeeInfo,
@@ -346,9 +355,14 @@ export default function TransportOrderDetail(props: object) {
   // 获取字典
   const getListByDict = () => {
     const allDicts: any = JSON.parse(localStorage.getItem('allDicts') ?? '{}');
-    const { goods_type_pig = [], goods_type_feed = [] } = allDicts;
+    const {
+      goods_type_pig = [],
+      goods_type_feed = [],
+      belong_region_responsible_person = [],
+    } = allDicts;
     setAllPigType(goods_type_pig);
     setAllFeedType(goods_type_feed);
+    setUserOptions(belong_region_responsible_person);
   };
   useEffect(() => {
     getListByDict();
@@ -989,9 +1003,11 @@ export default function TransportOrderDetail(props: object) {
     allLevelLoadingFactory,
     getOrderDetail,
     ruleItem,
+    userOptions,
   };
   const basicProps = {
     ...orderDetailProps,
+    updateOrderDetail,
     component: 'transport',
   };
   const goodsProps = {

@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 15:10:49
- * @LastEditTime: 2024-08-14 16:15:34
+ * @LastEditTime: 2024-12-24 16:23:48
  */
 import { useRef, useState } from 'react';
 import { Input, Divider, Select, Spin, Modal, Image, message, Space, Tag } from 'antd';
@@ -28,18 +28,19 @@ export default function OtherMsg(props: any) {
   const localCenterList = localStorage.getItem('localCenterList');
   let localCenterData = localCenterList ? JSON.parse(localCenterList) : [];
 
-  const { detailInfo, updateData, editable, specialRoles, fromType } = props;
+  const { detailInfo, updateData, editable, specialRoles, fromType, userOptions } = props;
+
   const transportOrderInfo = detailInfo.transportOrderInfo || {};
   const inputOnChange = (value: any, key: string) => {
     const obj = { ...transportOrderInfo, [key]: value };
     updateData(obj, 'transportOrderInfo');
   };
   const selectUser = (newValue: string, option: any) => {
-    const { label, value } = option || {};
+    const { dictValue, remark } = option || {};
     const obj = {
       ...transportOrderInfo,
-      sapPerson: label,
-      sapPersonCode: value,
+      sapPerson: dictValue,
+      sapPersonCode: remark,
       isSapPerson: true,
     };
     updateData(obj, 'transportOrderInfo');
@@ -50,7 +51,6 @@ export default function OtherMsg(props: any) {
   const [fetching, setFetching] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
   const [costModalOpen, setCostModalOpen] = useState(false);
-  const [userOptions, setUserOptions] = useState<OptionType[]>([]);
   const fetch = (keyword: string, callback: any) => {
     if (timeout) {
       clearTimeout(timeout);
@@ -282,6 +282,7 @@ export default function OtherMsg(props: any) {
           ) : (
             <div className={styles.leftInputBox}>
               <div className={styles.costBox}>
+                {/* 12月24日版本  根据产品需求：责任人从选择的归属大区自动带出 */}
                 <div style={{ width: 75 }}>责任人：</div>
                 <Select
                   style={{ minWidth: 300, maxWidth: 650, width: '100%' }}
@@ -299,18 +300,19 @@ export default function OtherMsg(props: any) {
                   onSearch={(value) => handleSearchName(value)}
                   onChange={selectUser}
                   notFoundContent={fetching ? <Spin size="small" /> : null}
-                  fieldNames={{ label: 'labelInValue', value: 'value' }}
+                  fieldNames={{ label: 'dictValue', value: 'remark' }}
                   options={userOptions}
                   value={
                     transportOrderInfo.sapPersonCode
                       ? transportOrderInfo.sapPerson + '(' + transportOrderInfo.sapPersonCode + ')'
                       : undefined
                   }
-                  disabled={
-                    transportOrderInfo.status == '5' ||
-                    transportOrderInfo.operationStatus == '2' ||
-                    hasRole('zcnq')
-                  }
+                  // disabled={
+                  //   transportOrderInfo.status == '5' ||
+                  //   transportOrderInfo.operationStatus == '2' ||
+                  //   hasRole('zcnq')
+                  // }
+                  disabled={true}
                 />
               </div>
             </div>
