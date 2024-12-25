@@ -3,7 +3,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 10:41:31
- * @LastEditTime: 2024-12-24 16:26:07
+ * @LastEditTime: 2024-12-25 10:42:39
  */
 import React, { Fragment, useState } from 'react';
 import { message } from 'antd';
@@ -277,34 +277,40 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       allRegions.find((item: any) => {
         return item.deptId == v;
       }) || {};
-    // 当前大区责任人
-    const currentRegionContact = userOptions.find((it) => it.dictLabel == currentRegion?.deptName);
-    // updateData(
-    //   {
-    //     ...orderInfo,
-    //     belongRegionId: v,
-    //     belongRegion: currentRegion?.deptName,
-    //     deptNo: v,
-    //     deptName: currentRegion?.deptName,
-    //   },
-    //   'orderInfo',
-    // );
-    const obj = {
-      orderInfo: {
-        ...orderInfo,
-        belongRegionId: v,
-        belongRegion: currentRegion?.deptName,
-        deptNo: v,
-        deptName: currentRegion?.deptName,
-      },
-      transportOrderInfo: {
-        ...transportOrderInfo,
-        sapPerson: currentRegionContact?.dictValue,
-        sapPersonCode: currentRegionContact?.remark,
-        isSapPerson: true,
-      },
-    };
-    updateOrderDetail(obj);
+    if (from === 'orderList') {
+      updateData(
+        {
+          ...orderInfo,
+          belongRegionId: v,
+          belongRegion: currentRegion?.deptName,
+          deptNo: v,
+          deptName: currentRegion?.deptName,
+        },
+        'orderInfo',
+      );
+    } else {
+      // 当前大区责任人
+      const currentRegionContact = userOptions.find(
+        (it) => it.dictLabel == currentRegion?.deptName,
+      );
+
+      const obj = {
+        orderInfo: {
+          ...orderInfo,
+          belongRegionId: v,
+          belongRegion: currentRegion?.deptName,
+          deptNo: v,
+          deptName: currentRegion?.deptName,
+        },
+        transportOrderInfo: {
+          ...transportOrderInfo,
+          sapPerson: currentRegionContact?.dictValue,
+          sapPersonCode: currentRegionContact?.remark,
+          isSapPerson: true,
+        },
+      };
+      updateOrderDetail(obj);
+    }
   };
   // 基础信息输入
   const basicMsgInputProps = {
