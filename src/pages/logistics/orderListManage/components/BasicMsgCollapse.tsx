@@ -327,6 +327,7 @@ function BasicMsgCollapse(props: any, ref: any) {
   };
   // 选择归属大区
   const changeBelongRegionId = (v: any, allRegions: any, id: string | number) => {
+    console.log(v, allRegions, 222);
     const currentRegion: any = allRegions.find((item: any) => {
       return item.deptId == v;
     });
