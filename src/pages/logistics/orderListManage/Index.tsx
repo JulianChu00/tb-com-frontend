@@ -2027,8 +2027,8 @@ export default function OrderListManage(props: any) {
     // 判断selectedRows中的数据的orderType是否都一样
     // 是否饲料单子
     const isFeed = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', ['1']);
-    // 是否猪只单子
-    const isPig = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', ['2', '3', '5']);
+    // 是否肥猪送宰单子
+    const isPig = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', ['3']);
     if (!isFeed && !isPig) {
       message.error('请选择饲料或猪只单子进行合单操作！');
       return;
@@ -2249,12 +2249,8 @@ export default function OrderListManage(props: any) {
                 const isFeed = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', [
                   '1',
                 ]);
-                // 是否猪只单子
-                const isPig = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', [
-                  '2',
-                  '3',
-                  '5',
-                ]);
+                // 是否肥猪送宰单子
+                const isPig = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', ['3']);
                 if (!isFeed && !isPig) {
                   message.error('请选择饲料或猪只单子进行合单操作！');
                   return;
