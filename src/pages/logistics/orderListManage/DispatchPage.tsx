@@ -4,7 +4,7 @@
  * @Description:
  * @Autor: zsf
  * @Date: 2022-07-14 09:46:51
- * @LastEditTime: 2024-09-25 14:30:07
+ * @LastEditTime: 2024-12-26 10:33:57
  */
 import { useState, useEffect, useRef } from 'react';
 import { ApartmentOutlined, LeftOutlined, WarningOutlined } from '@ant-design/icons';
@@ -185,7 +185,10 @@ export default function DispatchPage(props: object) {
       // }
     }
     // 如果是未合并的预订单，则初始化一份车辆，节点默认数据
-    if (result.data.orderInfo?.preOrderFlag == 1 && result.data.orderInfo?.mergeStatus != 1) {
+    if (
+      [1, 2].includes(result.data.orderInfo?.preOrderFlag) &&
+      result.data.orderInfo?.mergeStatus != 1
+    ) {
       if (!result.data.orderNode?.length) result.data.orderNode = defaultOrderData.orderNode;
       if (!result.data.orderVehicle?.length)
         result.data.orderVehicle = defaultOrderData.orderVehicle;
