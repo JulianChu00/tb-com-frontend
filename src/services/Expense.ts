@@ -415,6 +415,9 @@ export const confirmGuarantee = async (data: any) => {
 export const mergeSettleToPayment = async (data: any) => {
   return await apiPost(`/logistics/payment/mergeSettleToPayment`, data);
 };
+export const mergeSettleToPaymentKaiwuApi = async (data: any) => {
+  return await apiPost(`/logistics/payment/mergeSettleToPaymentKaiwu`, data);
+};
 // 创建付款申请单
 export const modifyCostCenter = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/pig/modifyCostCenter`, data);
