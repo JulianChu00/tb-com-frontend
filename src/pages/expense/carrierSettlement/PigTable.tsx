@@ -7,7 +7,8 @@
  * @LastEditTime: 2024-09-29 10:27:01
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Form, InputRef } from 'antd';
+import { Form, InputRef, Button } from 'antd';
+// import { , Radio, Space, message } from 'antd';
 import { Input, Spin } from 'antd';
 import type { TransferItem } from 'antd/lib/transfer';
 import {
@@ -85,6 +86,7 @@ import type { DataType } from '@/type';
 import { SettleQuery } from '@/components/SettleQuery';
 import AbnormaModal from '../components/AbnormaModal';
 import CustomIcon from '@/utils/CustomIcon';
+import PigModalOA from './PigModalOA';
 
 const align = 'center';
 
@@ -161,13 +163,45 @@ function PigTable(props: any, ref: any) {
   const [open, setOpen] = useState(false);
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
   const [loadingFarm, setLoadingFarm] = useState<any>([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
     pageSize: 20,
   });
-
+  const validateRows = () => {
+    if (!selectedRows?.length) {
+      message.error('请至少勾选一条数据');
+      return;
+    }
+    if (selectedRows.some((val: any) => val.manageCompanyDesc != '马鞍山开物物流有限公司')) {
+      message.error('【当前选择的结算数据中有管理公司不是“马鞍山开物物流有限公司”】，无法完成创建');
+      return;
+    }
+    if (selectedRows.some((val: any) => val.carParentPropertyDesc != '天邦物流公司车辆')) {
+      message.error('【当前选择的结算数据中有车辆属性不是“天邦物流公司车辆”】，无法完成创建');
+      return;
+    }
+    if (selectedRows.some((val: any) => val.stateCode != 7)) {
+      message.error('【当前选择的结算数据中有未同步SAP】，无法完成创建');
+      return;
+    }
+    setIsModalOpen(true);
+  };
+  const OAProps = {
+    from,
+    // bizType,
+    isModalOpen,
+    setIsModalOpen,
+    selectedRows,
+    createOAOk: (val: string) => confirm?.(val),
+    OACancel: () => {
+      setIsModalOpen(false);
+      // cancel?.();
+    },
+    // beforeSubmit,
+  };
   const getDisplayCol = () => {
     listByTableName({ tableName: 'settle_carrier_pig' }).then((res: any) => {
       if (res.code != 200) {
@@ -2541,18 +2575,24 @@ function PigTable(props: any, ref: any) {
           return item;
         }}
         headerTitle={
-          <LeftStatusAction
-            onSapSave={handleSapSave}
-            isCWBCheck={isCWBCheck}
-            isZHBCheck={isZHBCheck}
-            selectedRows={selectedRows}
-            filterAbnormal={filterAbnormal}
-            abnormalStatus={abnormalStatus}
-            orderTypeList={orderTypeList}
-            getSubmitParams={getSubmitParams}
-            fromType="pigCarrier"
-            refreshData={refreshData}
-          />
+          <>
+            {isModalOpen ? <PigModalOA {...OAProps} /> : null}
+            <Button key="createOA" onClick={() => validateRows()} style={{marginRight: '10px'}}>
+              创建付款申请单
+            </Button>
+            <LeftStatusAction
+              onSapSave={handleSapSave}
+              isCWBCheck={isCWBCheck}
+              isZHBCheck={isZHBCheck}
+              selectedRows={selectedRows}
+              filterAbnormal={filterAbnormal}
+              abnormalStatus={abnormalStatus}
+              orderTypeList={orderTypeList}
+              getSubmitParams={getSubmitParams}
+              fromType="pigCarrier"
+              refreshData={refreshData}
+            />
+          </>
         }
         toolBarRender={() => [
           <RightNormalAction

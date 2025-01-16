@@ -382,6 +382,7 @@ export default function Index() {
         idList: selectedRowKeys,
       };
     }
+    newParams.type = 1
     setExportLoading(true);
     exportData(
       '/logistics/payment/export',
@@ -408,6 +409,7 @@ export default function Index() {
         idList: selectedRowKeys,
       };
     }
+    newParams.type = 1
     setExportLoading(true);
     exportData(
       '/logistics/payment/exportDetail',
@@ -697,6 +699,7 @@ export default function Index() {
                 : '',
             ...rest,
           };
+          newParams.type = 1
           setLoading(true);
           return getPaymentList(newParams);
         }}
