@@ -51,7 +51,7 @@ const App: React.FC<OAProps> = (props) => {
           if (res.code == 200) {
             message.success('创建付款申请单成功');
             setIsModalOpen(false);
-            createOAOk?.(ruleValue);
+            // createOAOk?.(ruleValue);
           } else {
             message.error(res.msg || '创建付款申请单失败');
           }
