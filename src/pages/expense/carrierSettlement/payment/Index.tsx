@@ -382,6 +382,7 @@ export default function Index() {
         idList: selectedRowKeys,
       };
     }
+    newParams.type = 2
     setExportLoading(true);
     exportData(
       '/logistics/payment/export',
@@ -408,12 +409,30 @@ export default function Index() {
         idList: selectedRowKeys,
       };
     }
+    newParams.type = 2
     setExportLoading(true);
     exportData(
       '/logistics/payment/exportDetail',
       { ...newParams },
       setExportLoading,
       `付款清单明细-${getCurrentDate('MMDD')}.xlsx`,
+      'post',
+    );
+  };
+  // 导出清单及明细
+  const downLoadBeforeCreateOA = () => {
+    const idList = selectedRows.map((it: any) => it.id)
+    const params = {
+      idList,
+      pageNum: 1,
+      pageSize: 9999,
+    }
+    setExportLoading(true);
+    exportData(
+      '/logistics/payment/exportPaymentDetail',
+      params,
+      setExportLoading,
+      `付款申请单明细-${getCurrentDate('MMDD')}.xlsx`,
       'post',
     );
   };
@@ -530,6 +549,7 @@ export default function Index() {
 
     //如果有用户勾选了部分付款申请单，但是相同单号的有存在未勾选的，则提示用户【当前还有相同单号的未选择，请确认】，，仅提示，不限制，
     createOAApplyCheck({ paymentInfoList: selectedRows }).then((res: any) => {
+      downLoadBeforeCreateOA()
       if (res.code === 200) {
         setPayModalVisible(true);
       } else {
@@ -697,6 +717,7 @@ export default function Index() {
                 : '',
             ...rest,
           };
+          newParams.type = 2
           setLoading(true);
           return getPaymentList(newParams);
         }}

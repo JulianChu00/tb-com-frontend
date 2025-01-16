@@ -454,6 +454,9 @@ export const removePayment = async (data: any) => {
 export const createOAApply = async (data: any) => {
   return await apiPost(`/logistics/payment/createOAApply`, data);
 };
+export const createOAApplyKaiwuApi = async (data: any) => {
+  return await apiPost(`/logistics/payment/createOAApplyKaiwu`, data);
+};
 // .获取付款申请单对应结算单明细
 export const getSettleListById = async (params: any) => {
   return await apiGet(`/logistics/payment/getSettleListById`, params);

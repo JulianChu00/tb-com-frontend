@@ -6,15 +6,69 @@
  * @LastEditTime: 2024-05-23 13:44:55
  */
 import React, { useState } from 'react';
-import { Button, Form, Modal, message, Input, Space, InputNumber } from 'antd';
-import { createOAApply } from '@/services/Expense';
+import { Button, Form, Modal, message, Input, Space, InputNumber, Upload } from 'antd';
+import { UploadOutlined } from '@ant-design/icons';
+import { createOAApplyKaiwuApi } from '@/services/Expense';
+import { batchUploadFileId } from '@/services/Common';
+import { getToken } from '@/utils/session';
 import styles from '../../../expenseStyle.less';
 const { TextArea } = Input;
 export default function PayModal(props: any) {
   const { payModalVisible, setPayModalVisible, selectedRows, refreshData } = props;
   const [btnLoading, setBtnLoading] = useState(false);
+  const [uploadedFileList, setUploadedFileList] = useState([]);
   const handleOk = () => {
     handleCancel();
+  };
+  const uploadOptions = {
+    beforeUpload: (file) => {
+      console.log('beforeUpload......', file);
+      const isLt50M = file.size / 1024 / 1024 < 50;
+      if (!isLt50M) {
+        message.error('文件大小不超过50M!');
+      // } else {
+      //   setUploadedFileList([file])
+      }
+      return isLt50M;
+    },
+    // headers: {
+    //   Authorization: getToken(),
+    // },
+    // action: '/fileStorage/batchUploadFileId',
+    customRequest: (file: any) => {
+      const form = new FormData();
+      form.append('files', file.file);
+      batchUploadFileId(form).then((res: any) => {
+        if (res.code !== 200) {
+          message.error(res.msg || '上传失败');
+          return;
+        }
+        const newFlieList = res.data.map((it: any) => {
+          return {
+            ...it,
+            name: it.fileName
+          };
+        });
+        setUploadedFileList([...newFlieList]);
+      });
+    },
+    name: 'files',
+    listType: 'text',
+    fileList: uploadedFileList,
+    showUploadList: true,
+    maxCount: 1,
+    onRemove: (file) => {
+      const index = uploadedFileList.indexOf(file);
+      const newFileList = uploadedFileList.slice();
+      newFileList.splice(index, 1);
+      setUploadedFileList(newFileList);
+    },
+  };
+  const normFile = (e: any) => {
+    if (Array.isArray(e)) {
+      return e;
+    }
+    return e?.fileList;
   };
   const handleCancel = () => {
     setPayModalVisible(false);
@@ -31,8 +85,13 @@ export default function PayModal(props: any) {
       applyReason: newApplyReason,
       paymentInfoList: selectedRows,
     };
+
+    console.log('params', params);
+    console.log('uploadedFileList', uploadedFileList);
+    
+    params.attachId = uploadedFileList[0].id
     setBtnLoading(true);
-    createOAApply(params).then((res: any) => {
+    createOAApplyKaiwuApi(params).then((res: any) => {
       if (res.code === 200) {
         message.success('提交OA申请成功');
         refreshData();
@@ -113,6 +172,18 @@ export default function PayModal(props: any) {
             maxLength={1000}
             showCount
           />
+        </Form.Item>
+        <Form.Item
+          getValueFromEvent={normFile}
+          name="fileList"
+          label="结算明细"
+          rules={[{ required: true, message: '' }]}
+        >
+          <Upload {...uploadOptions}>
+            <Button icon={<UploadOutlined />} size="small">
+              选择文件
+            </Button>
+          </Upload>
         </Form.Item>
         <span className={styles.paymodalTextRemark}>
           *此处输入的信息会带入到OA付款申请单中,以上输入信息目前仅做自动填充
