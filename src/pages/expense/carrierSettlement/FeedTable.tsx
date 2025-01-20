@@ -6,7 +6,7 @@
  * @LastEditTime: 2024-09-29 10:25:36
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Button, Form, InputRef } from 'antd';
+import { Button, Form, InputRef, Radio } from 'antd';
 import {
   Popconfirm,
   Modal,
@@ -137,6 +137,7 @@ function FeedTable(props: any, ref: any) {
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
   const [abnormalStatus, setAbnormalStatus] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [paymentFlag, setPaymentFlag] = useState('0');
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -302,6 +303,7 @@ function FeedTable(props: any, ref: any) {
           : '',
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+      paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       // costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
       loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
@@ -411,7 +413,7 @@ function FeedTable(props: any, ref: any) {
     refreshData();
 
     return () => {};
-  }, [from, stateCodeList, settleNo]);
+  }, [from, stateCodeList, settleNo, paymentFlag]);
   useEffect(() => {
     if (location.pathname) {
       history.push({
@@ -2643,7 +2645,24 @@ function FeedTable(props: any, ref: any) {
       </Modal>
       {/* 抽屉筛选 */}
       <SettleQuery {...settleQueryProps} />
-
+      {isModalOpen ? <FeedModalOA {...OAProps} /> : null}
+      <div style={{ padding: '10px 0 0 18px',background: '#fff' }}>
+        <Button key="createOA" onClick={() => validateRows()}>
+          创建付款申请单
+        </Button>
+        <Radio.Group
+          style={{ marginLeft: '10px' }}
+          onChange={(e) => {
+            setPaymentFlag(e.target.value);
+          }}
+          defaultValue={paymentFlag}
+        >
+          <Radio value="">全部</Radio>
+          <Radio value="0">未提交</Radio>
+          <Radio value="1">已提交</Radio>
+        </Radio.Group>
+        {/* <span className={styles.remark}>*默认显示未提交创建付款申请的结算单</span> */}
+      </div>
       <ProTable
         className={styles.proTable}
         rowSelection={rowSelection}
@@ -2657,11 +2676,11 @@ function FeedTable(props: any, ref: any) {
         tableAlertRender={false}
         scroll={{ x: 1200 }}
         headerTitle={
-          <>
-            {isModalOpen ? <FeedModalOA {...OAProps} /> : null}
-            <Button key="createOA" onClick={() => validateRows()} style={{marginRight: '10px'}}>
-              创建付款申请单
-            </Button>
+          // <>
+          //   {isModalOpen ? <FeedModalOA {...OAProps} /> : null}
+          //   <Button key="createOA" onClick={() => validateRows()} style={{marginRight: '10px'}}>
+          //     创建付款申请单
+          //   </Button>
             <LeftStatusAction
               onSapSave={handleSapSave}
               isCWBCheck={isCWBCheck}
@@ -2674,7 +2693,7 @@ function FeedTable(props: any, ref: any) {
               fromType="feedCarrier"
               refreshData={refreshData}
             />
-          </>
+          // </>
         }
         toolBarRender={() => [
           <RightNormalAction

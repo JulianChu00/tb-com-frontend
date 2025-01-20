@@ -7,7 +7,7 @@
  * @LastEditTime: 2024-09-29 10:27:01
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Form, InputRef, Button } from 'antd';
+import { Form, InputRef, Button, Radio } from 'antd';
 // import { , Radio, Space, message } from 'antd';
 import { Input, Spin } from 'antd';
 import type { TransferItem } from 'antd/lib/transfer';
@@ -164,6 +164,7 @@ function PigTable(props: any, ref: any) {
   const [unloadingFarm, setUnloadingFarm] = useState<any>([]);
   const [loadingFarm, setLoadingFarm] = useState<any>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [paymentFlag, setPaymentFlag] = useState('0');
 
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
@@ -357,6 +358,7 @@ function PigTable(props: any, ref: any) {
           : '',
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+      paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       // costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
       loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
@@ -523,7 +525,7 @@ function PigTable(props: any, ref: any) {
     refreshData();
 
     return () => {};
-  }, [from, stateCodeList, settleNo]);
+  }, [from, stateCodeList, settleNo, paymentFlag]);
   useEffect(() => {
     if (location.pathname) {
       history.push({
@@ -2558,7 +2560,24 @@ function PigTable(props: any, ref: any) {
       </Modal>
       {/* 抽屉筛选 */}
       <SettleQuery {...settleQueryProps} />
-
+      {isModalOpen ? <PigModalOA {...OAProps} /> : null}
+      <div style={{ padding: '10px 0 0 18px',background: '#fff' }}>
+        <Button key="createOA" onClick={() => validateRows()}>
+          创建付款申请单
+        </Button>
+        <Radio.Group
+          style={{ marginLeft: '10px' }}
+          onChange={(e) => {
+            setPaymentFlag(e.target.value);
+          }}
+          defaultValue={paymentFlag}
+        >
+          <Radio value="">全部</Radio>
+          <Radio value="0">未提交</Radio>
+          <Radio value="1">已提交</Radio>
+        </Radio.Group>
+        {/* <span className={styles.remark}>*默认显示未提交创建付款申请的结算单</span> */}
+      </div>
       <ProTable
         className={styles.proTable}
         columns={columns}
@@ -2575,11 +2594,11 @@ function PigTable(props: any, ref: any) {
           return item;
         }}
         headerTitle={
-          <>
-            {isModalOpen ? <PigModalOA {...OAProps} /> : null}
-            <Button key="createOA" onClick={() => validateRows()} style={{marginRight: '10px'}}>
-              创建付款申请单
-            </Button>
+          // <>
+          //   {isModalOpen ? <PigModalOA {...OAProps} /> : null}
+          //   <Button key="createOA" onClick={() => validateRows()} style={{marginRight: '10px'}}>
+          //     创建付款申请单
+          //   </Button>
             <LeftStatusAction
               onSapSave={handleSapSave}
               isCWBCheck={isCWBCheck}
@@ -2592,7 +2611,7 @@ function PigTable(props: any, ref: any) {
               fromType="pigCarrier"
               refreshData={refreshData}
             />
-          </>
+          // </>
         }
         toolBarRender={() => [
           <RightNormalAction
