@@ -85,7 +85,9 @@ export default function PayModal(props: any) {
       applyReason: newApplyReason,
       paymentInfoList: selectedRows,
     };
-
+    params.taxMoney = 0;
+    params.postscript = "支付【供应商名称】【账期】租车费"
+    params.sapVoucher = "支付【供应商名称】【账期】租车费"
     console.log('params', params);
     console.log('uploadedFileList', uploadedFileList);
     
@@ -121,50 +123,37 @@ export default function PayModal(props: any) {
         labelCol={{ span: 4 }}
         wrapperCol={{ span: 20 }}
       >
-        <Form.Item label="税额" name="taxMoney" rules={[{ required: true, message: '请输入税额' }]}>
-          <InputNumber
+        <Form.Item label="税额" name="taxMoney">
+          <Input
             style={{ width: '100%' }}
             placeholder="请输入税额"
-            min={0}
-            controls={false}
+            disabled
+            defaultValue="0"
           />
         </Form.Item>
         <Form.Item
           label="附言"
           name="postscript"
-          rules={[
-            { required: true, message: '请输入附言' },
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                var flag = new RegExp(
-                  "[`~!@#$^&*()=|{}''\\[\\]<>《》/?~！@#￥……&*（）——|{}【】‘”“'？ ]",
-                );
-                if (flag.test(value)) {
-                  return Promise.reject(new Error('不能含有特殊字符'));
-                }
-                return Promise.resolve();
-              },
-            }),
-          ]}
         >
           {/* 特殊符号不能填 */}
-          <Input placeholder="请输入附言" />
+          <Input placeholder="请输入附言" disabled defaultValue="支付【供应商名称】【账期】租车费"/>
         </Form.Item>
         <Form.Item
           label="备注"
           name="sapVoucher"
-          rules={[{ required: true, message: '请输入备注' }]}
         >
           <TextArea
             placeholder="请输入备注，SAP凭证抬头"
             autoSize={{ minRows: 2, maxRows: 6 }}
             maxLength={200}
+            disabled
+            defaultValue="支付【供应商名称】【账期】租车费"
           />
         </Form.Item>
         <Form.Item
           label="申请事由"
           name="applyReason"
-          rules={[{ required: true, message: '请输入附言' }]}
+          rules={[{ required: true, message: '请输入申请事由' }]}
         >
           <TextArea
             placeholder="请输入申请事由"
