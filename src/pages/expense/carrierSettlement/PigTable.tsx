@@ -190,19 +190,19 @@ function PigTable(props: any, ref: any) {
     }
     setIsModalOpen(true);
   };
-  const OAProps = {
-    from,
-    // bizType,
-    isModalOpen,
-    setIsModalOpen,
-    selectedRows,
-    createOAOk: (val: string) => confirm?.(val),
-    OACancel: () => {
-      setIsModalOpen(false);
-      // cancel?.();
-    },
-    // beforeSubmit,
-  };
+  // const OAProps = {
+  //   from,
+  //   // bizType,
+  //   isModalOpen,
+  //   setIsModalOpen,
+  //   selectedRows,
+  //   createOAOk: (val: string) => confirm?.(val),
+  //   OACancel: () => {
+  //     setIsModalOpen(false);
+  //     // cancel?.();
+  //   },
+  //   // beforeSubmit,
+  // };
   const getDisplayCol = () => {
     listByTableName({ tableName: 'settle_carrier_pig' }).then((res: any) => {
       if (res.code != 200) {
@@ -797,9 +797,9 @@ function PigTable(props: any, ref: any) {
     if (buttonType === 'composite') {
       if (dataParams.length) {
         // 有改动数据---先保存 再操作
-        handleSaveData(dataParams, () => {
+        // handleSaveData(dataParams, () => {
           handleCompositeSubmit(restRecord);
-        });
+        // });
       } else {
         handleCompositeSubmit(restRecord);
       }
@@ -2488,6 +2488,20 @@ function PigTable(props: any, ref: any) {
     setLoadingFarm,
     refreshData,
     settleNo,
+  };
+  const OAProps = {
+    from,
+    // bizType,
+    isModalOpen,
+    setIsModalOpen,
+    refreshData,
+    selectedRows,
+    createOAOk: (val: string) => confirm?.(val),
+    OACancel: () => {
+      setIsModalOpen(false);
+      // cancel?.();
+    },
+    // beforeSubmit,
   };
 
   return (
