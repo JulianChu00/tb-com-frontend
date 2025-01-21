@@ -759,9 +759,9 @@ function PigTable(props: any, ref: any) {
     if (buttonType === 'composite') {
       if (dataParams.length) {
         // 有改动数据---先保存 再操作
-        handleSaveData(dataParams, () => {
+        // handleSaveData(dataParams, () => {
           handleCompositeSubmit(restRecord);
-        });
+        // });
       } else {
         handleCompositeSubmit(restRecord);
       }

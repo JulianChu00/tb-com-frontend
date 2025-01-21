@@ -9,6 +9,7 @@ interface OAProps {
   isModalOpen: boolean;
   setIsModalOpen: (v: boolean) => void;
   createOAOk: (v: string) => void;
+  refreshData: () => void;
   OACancel: () => void;
   selectedRows: any[];
   bizType: string;
@@ -21,6 +22,7 @@ const App: React.FC<OAProps> = (props) => {
     bizType,
     isModalOpen,
     setIsModalOpen,
+    refreshData,
     selectedRows,
     createOAOk,
     OACancel,
@@ -52,6 +54,7 @@ const App: React.FC<OAProps> = (props) => {
             message.success('创建付款申请单成功');
             setIsModalOpen(false);
             // createOAOk?.(ruleValue);
+            refreshData()
           } else {
             message.error(res.msg || '创建付款申请单失败');
           }
