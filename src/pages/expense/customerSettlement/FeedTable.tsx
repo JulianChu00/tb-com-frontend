@@ -770,9 +770,9 @@ function FeedTable(props: any, ref: any) {
     }
     if (buttonType === 'sap') {
       if (dataParams.length) {
-        handleSaveData(dataParams, () => {
+        // handleSaveData(dataParams, () => {
           handleSapSubmit(restRecord);
-        });
+        // });
       } else {
         handleSapSubmit(restRecord);
       }
