@@ -415,6 +415,9 @@ export const confirmGuarantee = async (data: any) => {
 export const mergeSettleToPayment = async (data: any) => {
   return await apiPost(`/logistics/payment/mergeSettleToPayment`, data);
 };
+export const mergeSettleToPaymentKaiwuApi = async (data: any) => {
+  return await apiPost(`/logistics/payment/mergeSettleToPaymentKaiwu`, data);
+};
 // 创建付款申请单
 export const modifyCostCenter = async (data: any) => {
   return await apiPost(`/logistics/settle/customer/pig/modifyCostCenter`, data);
@@ -450,6 +453,9 @@ export const removePayment = async (data: any) => {
 // 提交OA申请
 export const createOAApply = async (data: any) => {
   return await apiPost(`/logistics/payment/createOAApply`, data);
+};
+export const createOAApplyKaiwuApi = async (data: any) => {
+  return await apiPost(`/logistics/payment/createOAApplyKaiwu`, data);
 };
 // .获取付款申请单对应结算单明细
 export const getSettleListById = async (params: any) => {

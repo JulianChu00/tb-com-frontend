@@ -111,6 +111,11 @@ export default [
         component: './expense/carrierSettlement/FeedTable',
       },
       {
+        path: '/expense/carrier/payment',
+        name: '承运商-付款申请管理',
+        component: './expense/carrierSettlement/payment/Index',
+      },
+      {
         path: '/expense/customer',
         name: '客户(汉世伟)结算',
         component: './expense/customerSettlement/Index',

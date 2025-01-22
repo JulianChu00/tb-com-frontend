@@ -6,7 +6,7 @@
  * @LastEditTime: 2024-09-29 10:25:36
  */
 import React, { useEffect, useState, useRef, forwardRef, useImperativeHandle } from 'react';
-import { Button, Form, InputRef } from 'antd';
+import { Button, Form, InputRef, Radio } from 'antd';
 import {
   Popconfirm,
   Modal,
@@ -76,6 +76,7 @@ import { differenceBy, differenceWith, filter } from 'lodash';
 import type { DataType } from '@/type';
 import { SettleQuery } from '@/components/SettleQuery';
 import ApplyFileModal from '../components/ApplyFileModal';
+import FeedModalOA from './FeedModalOA';
 
 const align = 'center';
 
@@ -135,6 +136,8 @@ function FeedTable(props: any, ref: any) {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]); //选择表格Id
   const [selectedRows, setSelectedRows] = useState([]); //选中表格数据
   const [abnormalStatus, setAbnormalStatus] = useState(1);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [paymentFlag, setPaymentFlag] = useState('0');
   // 分页 当前页
   const [pageParams, setPageParams] = useCallbackState({
     pageNum: 1,
@@ -158,6 +161,39 @@ function FeedTable(props: any, ref: any) {
   const [previewFileVisible, setPreviewFileVisible] = useState(false);
   const [applyData, setApplyData] = useState({});
   const [btnLoading, setBtnLoading] = useState(false);
+
+  const validateRows = () => {
+    if (!selectedRows?.length) {
+      message.error('请至少勾选一条数据');
+      return;
+    }
+    if (selectedRows.some((val: any) => val.manageCompanyDesc != '马鞍山开物物流有限公司')) {
+      message.error('【当前选择的结算数据中有管理公司不是“马鞍山开物物流有限公司”】，无法完成创建');
+      return;
+    }
+    if (selectedRows.some((val: any) => val.carParentPropertyDesc != '天邦物流公司车辆')) {
+      message.error('【当前选择的结算数据中有车辆属性不是“天邦物流公司车辆”】，无法完成创建');
+      return;
+    }
+    if (selectedRows.some((val: any) => val.stateCode != 7)) {
+      message.error('【当前选择的结算数据中有未同步SAP】，无法完成创建');
+      return;
+    }
+    setIsModalOpen(true);
+  };
+  // const OAProps = {
+  //   from,
+  //   // bizType,
+  //   isModalOpen,
+  //   setIsModalOpen,
+  //   selectedRows,
+  //   createOAOk: (val: string) => confirm?.(val),
+  //   OACancel: () => {
+  //     setIsModalOpen(false);
+  //     // cancel?.();
+  //   },
+  //   // beforeSubmit,
+  // };
 
   const getDisplayCol = () => {
     listByTableName({ tableName: 'settle_carrier_feed' }).then((res: any) => {
@@ -267,6 +303,7 @@ function FeedTable(props: any, ref: any) {
           : '',
       specialSwitch:
         Array.isArray(specialSwitch) && specialSwitch.length ? specialSwitch.toString() : undefined,
+      paymentFlag,
       calcStatus: newCalcStatus == 2 ? newCalcStatus : null,
       // costCenter: costCenter && costCenter.map((val: any) => val.label)?.toString(),
       loadingFarm: loadingFarmValue ? loadingFarm?.slice(-1)?.[0]?.label : undefined,
@@ -376,7 +413,7 @@ function FeedTable(props: any, ref: any) {
     refreshData();
 
     return () => {};
-  }, [from, stateCodeList, settleNo]);
+  }, [from, stateCodeList, settleNo, paymentFlag]);
   useEffect(() => {
     if (location.pathname) {
       history.push({
@@ -743,9 +780,9 @@ function FeedTable(props: any, ref: any) {
     if (buttonType === 'composite') {
       if (dataParams.length) {
         // 有改动数据---先保存 再操作
-        handleSaveData(dataParams, () => {
+        // handleSaveData(dataParams, () => {
           handleCompositeSubmit(restRecord);
-        });
+        // });
       } else {
         handleCompositeSubmit(restRecord);
       }
@@ -753,9 +790,9 @@ function FeedTable(props: any, ref: any) {
     }
     if (buttonType === 'finance') {
       if (dataParams.length) {
-        handleSaveData(dataParams, () => {
+        // handleSaveData(dataParams, () => {
           handleFinanceSubmit(restRecord);
-        });
+        // });
       } else {
         handleFinanceSubmit(restRecord);
       }
@@ -763,9 +800,9 @@ function FeedTable(props: any, ref: any) {
     }
     if (buttonType === 'sap') {
       if (dataParams.length) {
-        handleSaveData(dataParams, () => {
+        // handleSaveData(dataParams, () => {
           handleSapSubmit(restRecord);
-        });
+        // });
       } else {
         handleSapSubmit(restRecord);
       }
@@ -2538,6 +2575,20 @@ function FeedTable(props: any, ref: any) {
     setPreviewFileVisible,
     btnLoading,
   };
+  const OAProps = {
+    from,
+    // bizType,
+    isModalOpen,
+    setIsModalOpen,
+    refreshData,
+    selectedRows,
+    createOAOk: (val: string) => confirm?.(val),
+    OACancel: () => {
+      setIsModalOpen(false);
+      // cancel?.();
+    },
+    // beforeSubmit,
+  };
   return (
     <GridContent>
       {/* 离开承运商结算页面提示是否保存 */}
@@ -2608,7 +2659,24 @@ function FeedTable(props: any, ref: any) {
       </Modal>
       {/* 抽屉筛选 */}
       <SettleQuery {...settleQueryProps} />
-
+      {isModalOpen ? <FeedModalOA {...OAProps} /> : null}
+      <div style={{ padding: '10px 0 0 18px',background: '#fff' }}>
+        <Button key="createOA" onClick={() => validateRows()}>
+          创建付款申请单
+        </Button>
+        <Radio.Group
+          style={{ marginLeft: '10px' }}
+          onChange={(e) => {
+            setPaymentFlag(e.target.value);
+          }}
+          defaultValue={paymentFlag}
+        >
+          <Radio value="">全部</Radio>
+          <Radio value="0">未提交</Radio>
+          <Radio value="1">已提交</Radio>
+        </Radio.Group>
+        {/* <span className={styles.remark}>*默认显示未提交创建付款申请的结算单</span> */}
+      </div>
       <ProTable
         className={styles.proTable}
         rowSelection={rowSelection}
@@ -2622,18 +2690,24 @@ function FeedTable(props: any, ref: any) {
         tableAlertRender={false}
         scroll={{ x: 1200 }}
         headerTitle={
-          <LeftStatusAction
-            onSapSave={handleSapSave}
-            isCWBCheck={isCWBCheck}
-            isZHBCheck={isZHBCheck}
-            selectedRows={selectedRows}
-            filterAbnormal={filterAbnormal}
-            abnormalStatus={abnormalStatus}
-            orderTypeList={orderTypeList}
-            getSubmitParams={getSubmitParams}
-            fromType="feedCarrier"
-            refreshData={refreshData}
-          />
+          // <>
+          //   {isModalOpen ? <FeedModalOA {...OAProps} /> : null}
+          //   <Button key="createOA" onClick={() => validateRows()} style={{marginRight: '10px'}}>
+          //     创建付款申请单
+          //   </Button>
+            <LeftStatusAction
+              onSapSave={handleSapSave}
+              isCWBCheck={isCWBCheck}
+              isZHBCheck={isZHBCheck}
+              selectedRows={selectedRows}
+              filterAbnormal={filterAbnormal}
+              abnormalStatus={abnormalStatus}
+              orderTypeList={orderTypeList}
+              getSubmitParams={getSubmitParams}
+              fromType="feedCarrier"
+              refreshData={refreshData}
+            />
+          // </>
         }
         toolBarRender={() => [
           <RightNormalAction

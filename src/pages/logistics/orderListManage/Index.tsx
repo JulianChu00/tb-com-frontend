@@ -73,6 +73,9 @@ import {
   RollbackOutlined,
   SettingOutlined,
   SyncOutlined,
+  CheckCircleTwoTone,
+  MinusCircleTwoTone,
+  CloseCircleTwoTone,
 } from '@ant-design/icons';
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
@@ -1085,10 +1088,10 @@ export default function OrderListManage(props: any) {
     },
     {
       title: '订单编号',
-      width: 200,
+      width: 230,
       ellipsis: true,
       search: false,
-      align: 'center',
+      align: 'left',
       dataIndex: 'orderNo',
       hideInTable: hideColumns('orderNo'),
       renderText: (text: any, record: any) => {
@@ -1153,6 +1156,15 @@ export default function OrderListManage(props: any) {
                 {text}
               </span>
             )}
+            <Tooltip title='未审批'>
+              {record.preOrderFlag == 2 && record.oaApproveState == 0 ? <MinusCircleTwoTone twoToneColor="#F6BF77" style={{marginLeft: '6px'}}/> : null}
+            </Tooltip>
+            <Tooltip title='审核通过'>
+              {record.preOrderFlag == 2 && record.oaApproveState == 1 ? <CheckCircleTwoTone style={{marginLeft: '6px'}}/> : null}
+            </Tooltip>
+            <Tooltip title='审核拒绝'>
+              {record.preOrderFlag == 2 && record.oaApproveState == 2 ? <CloseCircleTwoTone twoToneColor="#E25365" style={{marginLeft: '6px'}}/> : null}
+            </Tooltip>
           </>
         );
       },
