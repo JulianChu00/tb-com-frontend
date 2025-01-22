@@ -769,9 +769,9 @@ function PigTable(props: any, ref: any) {
     }
     if (buttonType === 'finance') {
       if (dataParams.length) {
-        handleSaveData(dataParams, () => {
+        // handleSaveData(dataParams, () => {
           handleFinanceSubmit(restRecord);
-        });
+        // });
       } else {
         handleFinanceSubmit(restRecord);
       }
