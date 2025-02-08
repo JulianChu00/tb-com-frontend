@@ -518,7 +518,7 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
       </Modal>
       <Modal
         className={styles.mergeModal}
-        title="合单操作"
+        title={(orderType === 'feed' ? "饲料" : "猪只") + "-合单操作"}
         visible={isModalOpen}
         destroyOnClose={true}
         width="80%"
