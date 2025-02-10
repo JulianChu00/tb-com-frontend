@@ -1709,7 +1709,8 @@ export default function OrderListManage(props: any) {
     setShortcutModal(false);
     setShortcutLoading(true);
     const params = selectedRows.map((val: any) => val.orderNo);
-    const submitUrl = orderType === 'feed' ? fastMergeOrder : fastMergeOrderPig;
+    // const submitUrl = orderType === 'feed' ? fastMergeOrder : fastMergeOrderPig;
+    const submitUrl = fastMergeOrder;
     submitUrl(params)
       .then((res: any) => {
         if (res.code !== 200) {
