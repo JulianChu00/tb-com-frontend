@@ -422,7 +422,7 @@ const MergeModalPig: React.FC<ModalProps> = (prop: any) => {
     },
     {
       title: '猪只数量（头数）',
-      dataIndex: 'saleNumber',
+      dataIndex: 'goodsNumber',
       width: 140,
       search: false,
       ellipsis: true,
@@ -432,7 +432,7 @@ const MergeModalPig: React.FC<ModalProps> = (prop: any) => {
     },
     {
       title: '猪只均重（KG）',
-      dataIndex: 'saleAveWeight',
+      dataIndex: 'goodsAvgWeight',
       width: 140,
       search: false,
       ellipsis: true,
