@@ -52,6 +52,15 @@ export const getOrderList = async (params: any) => {
     total: data.total,
   };
 };
+// 获取特殊订单列表
+export const querySpecialOrderList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/order/querySpecialOrderList`, params);
+  return {
+    success: true,
+    data: data.rows,
+    total: data.total,
+  };
+};
 // 获取订单类型
 export const getOrderType = async (data: any) => {
   return await apiGet(`/system/dict/data/list`, data);

@@ -48,6 +48,7 @@ import {
   preOrderReturnApply,
   temporaryTransfer,
   fastMergeOrderPig,
+  querySpecialOrderList,
 } from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -1764,7 +1765,7 @@ export default function OrderListManage(props: any) {
     }
     currentValue = keyword;
     const fake = () => {
-      getOrderList({
+      querySpecialOrderList({
         orderNo: keyword,
         pageNum: 1,
         pageSize: 20,
@@ -2137,7 +2138,7 @@ export default function OrderListManage(props: any) {
 
           history.push({
             pathname: '/logistics/order/dispatch',
-            query: { orderNo: specialOrder, from: 'orderList', preOrderFlag: 2 },
+            query: { orderNo: specialOrder, from: 'orderList', preOrderFlag: 2, specialOrderFlag: 1 },
           });
         }}
         onCancel={() => {
