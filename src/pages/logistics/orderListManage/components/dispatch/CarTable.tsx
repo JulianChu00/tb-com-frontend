@@ -114,9 +114,9 @@ export default function CarTable(props: any) {
         ) || [];
       let arr: any = [],
         telephone: any;
-      if(specialOrderFlag == 1){
-        item.isEditing = true
-      }
+      // if(specialOrderFlag == 1){
+      //   item.isEditing = true
+      // }
       // 临时写死处理 新乡市恒远物流有限公司的车 司机统一都是郭林鑫
       if (item.carrierId == 336) {
         telephone = '17525961222';
