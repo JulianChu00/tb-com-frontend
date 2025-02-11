@@ -31,7 +31,7 @@ export default function CarTable(props: any) {
   const pathName = _.get(history, 'location.pathname', '');
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const deptId = userInfo.deptId;
-  const { detailInfo, updateData, editable, orderStatusObj, focus, updateOrderDetail } = props;
+  const { detailInfo, updateData, editable, orderStatusObj, focus, updateOrderDetail, specialOrderFlag } = props;
   const { orderVehicle = [], orderInfo } = detailInfo || {};
   const { orderType, carrierFlag, deptNo } = orderInfo;
   const isFeedOrder = orderType == '1'; // 饲料订单
@@ -68,7 +68,7 @@ export default function CarTable(props: any) {
   };
 
   const actionAble =
-    editable && (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus));
+    specialOrderFlag == 1 || (editable && (!orderStatusObj.orderStatus || ['1', '4'].includes(orderStatusObj.orderStatus)));
 
   const getConfigKeys = () => {
     getConfigKey({ configKey: 'special_switch.carrier_id' }).then((res: any) => {
@@ -114,6 +114,9 @@ export default function CarTable(props: any) {
         ) || [];
       let arr: any = [],
         telephone: any;
+      if(specialOrderFlag == 1){
+        item.isEditing = true
+      }
       // 临时写死处理 新乡市恒远物流有限公司的车 司机统一都是郭林鑫
       if (item.carrierId == 336) {
         telephone = '17525961222';

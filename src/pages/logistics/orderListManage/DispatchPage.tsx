@@ -126,7 +126,7 @@ export default function DispatchPage(props: object) {
     // 是否可编辑
     const editable =
       ['1', '2', '4'].includes(result.data.orderInfo?.orderStatus) ||
-      (result.data.orderInfo?.dataStatus == '2' && result.data?.orderInfo?.mergeStatus != 1);
+      (result.data.orderInfo?.dataStatus == '2' && result.data?.orderInfo?.mergeStatus != 1) || specialOrderFlag == 1;
 
     result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
     result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
@@ -408,11 +408,12 @@ export default function DispatchPage(props: object) {
     updateData,
     editable:
       ['1', '2', '4'].includes(orderStatusObj.orderStatus) ||
-      (orderStatusObj.dataStatus == '2' && orderDetail?.orderInfo?.mergeStatus != 1),
+      (orderStatusObj.dataStatus == '2' && orderDetail?.orderInfo?.mergeStatus != 1) || specialOrderFlag == 1,
     from,
     allLevelLoadingFactory,
     specialRoles,
     focus,
+    specialOrderFlag,
   };
   const getLoadingFarmOptions = (options) => {
     options?.shift();

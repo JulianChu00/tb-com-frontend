@@ -1770,7 +1770,7 @@ export default function OrderListManage(props: any) {
         orderNo: keyword,
         pageNum: 1,
         pageSize: 20,
-        orderType: preOrderFlag == 1 ? 1 : undefined, //饲料单子
+        // orderType: preOrderFlag == 1 ? 1 : undefined, //饲料单子
         preOrderFlag: preOrderFlag,
       })
         .then((res: any) => {
