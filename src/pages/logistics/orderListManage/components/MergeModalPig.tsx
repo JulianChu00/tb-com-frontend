@@ -118,7 +118,7 @@ const MergeModalPig: React.FC<ModalProps> = (prop: any) => {
       message.error('请选择调度车辆');
       return;
     }
-    loadingTime = new_selectedRows[0].unloadingDate + ' 06:00:00';
+    loadingTime = new_selectedRows[0].loadingDate + ' 06:00:00';
     Modal.confirm({
       icon: null,
       width: 400,
