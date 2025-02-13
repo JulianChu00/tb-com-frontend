@@ -315,13 +315,13 @@ const MergeModalPig: React.FC<ModalProps> = (prop: any) => {
   // goodsTypeOptions
   const columns: ProColumns[] = [
     {
-      title: '卸货时间',
+      title: '装货时间',
       key: 'dateRange',
       valueType: 'dateRange',
       hideInTable: true,
       initialValue: [moment().format('YYYY-MM-DD'), moment().add(2, 'days').format('YYYY-MM-DD')],
       fieldProps: {
-        placeholder: ['卸货开始日期', '卸货结束日期'],
+        placeholder: ['装货开始日期', '装货结束日期'],
       },
     },
     {
@@ -412,12 +412,12 @@ const MergeModalPig: React.FC<ModalProps> = (prop: any) => {
     //   ellipsis: true,
     // },
     {
-      title: '卸货日期',
-      dataIndex: 'unloadingDate',
+      title: '装货日期',
+      dataIndex: 'loadingDate',
       width: 100,
       search: false,
-      render: (text: any, { unloadingDate }: any) => {
-        return <span>{unloadingDate ? moment(unloadingDate).format('YYYY-MM-DD') : text}</span>;
+      render: (text: any, { loadingDate }: any) => {
+        return <span>{loadingDate ? moment(loadingDate).format('YYYY-MM-DD') : text}</span>;
       },
     },
     {
