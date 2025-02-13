@@ -26,6 +26,7 @@ export default function DispatchTableDetail(props: any) {
     editable,
     orderStatusObj,
     allLevelLoadingFactory,
+    specialOrderFlag,
   } = props;
   const {
     orderNode = [],
@@ -416,10 +417,10 @@ export default function DispatchTableDetail(props: any) {
         if (record.id === loadingFarmArr[0].id || record.id === unLoadingFarmArr[0].id) {
           return (
             <>
-              {editable && ['1', '4'].includes(orderStatusObj.orderStatus) && isPigOrder ? (
+              {specialOrderFlag == 1 || (editable && ['1', '4'].includes(orderStatusObj.orderStatus) && isPigOrder) ? (
                 <Button
                   type="link"
-                  disabled={!(editable && ['1', '4'].includes(orderStatusObj.orderStatus))}
+                  disabled={!(editable && ['1', '4'].includes(orderStatusObj.orderStatus)) && specialOrderFlag != 1}
                   onClick={() => addNewCell(record)}
                 >
                   新增
@@ -432,7 +433,7 @@ export default function DispatchTableDetail(props: any) {
         } else {
           return (
             <>
-              {editable && ['1', '4'].includes(orderStatusObj.orderStatus) ? (
+              {specialOrderFlag == 1 || (editable && ['1', '4'].includes(orderStatusObj.orderStatus)) ? (
                 <Popconfirm title="确定删除吗?" onConfirm={() => deleteNewCell(index, record)}>
                   <Button type="link" danger>
                     删除
@@ -672,10 +673,10 @@ export default function DispatchTableDetail(props: any) {
         if (record.id === loadingFarmArr[0].id || record.id === unLoadingFarmArr[0].id) {
           return (
             <>
-              {editable && ['1', '4'].includes(orderStatusObj.orderStatus) && isPigOrder ? (
+              {specialOrderFlag == 1 || (editable && ['1', '4'].includes(orderStatusObj.orderStatus) && isPigOrder) ? (
                 <Button
                   type="link"
-                  disabled={!(editable && ['1', '4'].includes(orderStatusObj.orderStatus))}
+                  disabled={!(editable && ['1', '4'].includes(orderStatusObj.orderStatus)) && specialOrderFlag != 1}
                   onClick={() => addNewCell(record)}
                 >
                   新增
@@ -688,7 +689,7 @@ export default function DispatchTableDetail(props: any) {
         } else {
           return (
             <>
-              {editable && ['1', '4'].includes(orderStatusObj.orderStatus) ? (
+              {specialOrderFlag == 1 || (editable && ['1', '4'].includes(orderStatusObj.orderStatus)) ? (
                 <Popconfirm title="确定删除吗?" onConfirm={() => deleteNewCell(index, record)}>
                   <Button type="link" danger>
                     删除
