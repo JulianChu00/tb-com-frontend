@@ -823,7 +823,7 @@ export default function CarTable(props: any) {
           <Checkbox
             onChange={handleAssign}
             checked={carrierFlag ? true : false}
-            disabled={['1', '4'].includes(orderStatusObj.orderStatus) ? false : true}
+            disabled={(['1', '4'].includes(orderStatusObj.orderStatus) ? false : true) && specialOrderFlag != 1}
           >
             指派承运商调度
           </Checkbox>

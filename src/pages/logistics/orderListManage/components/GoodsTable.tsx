@@ -237,6 +237,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     allFeedType,
     isCollapse,
     transportOrder,
+    specialOrderFlag,
   } = props;
   const orderGoods = isCollapse
     ? transportOrder?.transportGoods || []
@@ -248,7 +249,7 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     val.goodsAvgWeight && (val.goodsAvgWeight = Number(val.goodsAvgWeight.toFixed(2)));
   });
   const { orderInfo: { orderType, orderNo } = {}, oneToMultiUnloadList = [] } = detailInfo;
-  const isDisabled = from !== 'orderList' || orderStatusObj.orderStatus == 3;
+  const isDisabled = (from !== 'orderList' || orderStatusObj.orderStatus == 3) && specialOrderFlag != 1;
   const isPigOrder = ['2', '3', '5'].includes(orderType); // 猪订单
   const isSZOrder = orderType === '3'; // 送宰订单
   const isFeedOrder = orderType == '1'; // 饲料订单
