@@ -1780,7 +1780,7 @@ export default function OrderListManage(props: any) {
               callback(newData || []);
             }
           } else {
-            message.error(res.msg);
+            message.error('未查到订单');
             callback([]);
           }
         })
