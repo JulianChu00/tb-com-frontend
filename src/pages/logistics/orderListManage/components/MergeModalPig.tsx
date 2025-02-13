@@ -119,7 +119,7 @@ const MergeModalPig: React.FC<ModalProps> = (prop: any) => {
       return;
     }
     // loadingTime = new_selectedRows[0].loadingDate + ' 06:00:00';
-    loadingTime = new_selectedRows[0].loadingDate;
+    loadingTime = new_selectedRows[0].loadingDate.substring(0,10) + ' 06:00:00';
     Modal.confirm({
       icon: null,
       width: 400,
