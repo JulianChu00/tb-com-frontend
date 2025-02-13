@@ -684,7 +684,7 @@ export default function CarTable(props: any) {
       render: (text: any) => {
         return (
           <>
-            {text?.split(',')?.map((val, idx) => (
+            {specialOrderFlag == 1 ? '' : (text?.split(',')?.map((val, idx) => (
               <div key={idx}>
                 <a
                   style={{ textDecoration: 'underline' }}
@@ -696,7 +696,7 @@ export default function CarTable(props: any) {
                 </a>
                 <br />
               </div>
-            )) || ''}
+            )) || '')}
           </>
         );
       },
