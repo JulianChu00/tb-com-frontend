@@ -48,6 +48,7 @@ import {
   preOrderReturnApply,
   temporaryTransfer,
   fastMergeOrderPig,
+  querySpecialOrderList,
 } from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -79,6 +80,7 @@ import {
 } from '@ant-design/icons';
 import ChangeTable from './components/ChangeTable';
 import MergeModal from './components/MergeModal';
+import MergeModalPig from './components/MergeModalPig';
 import MergeCarTable from './components/MergeCarTable';
 import { differenceBy, merge, uniq } from 'lodash';
 import WeekPlan from './components/WeekPlan';
@@ -114,6 +116,7 @@ export default function OrderListManage(props: any) {
   const [cancelModal, setCancelModal] = useState(false); // 批量取消弹窗
   const [shortcutModal, setShortcutModal] = useState(false); // 快捷合单弹窗
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalPigOpen, setIsModalPigOpen] = useState(false);
   const [carInfo, setCarInfo] = useState([]);
   const [fillOpen, setFillOpen] = useState(false);
   const [orderDetail, setOrderDetail] = useState<any>({});
@@ -140,6 +143,7 @@ export default function OrderListManage(props: any) {
   const [specialOrder, setSpecialOrder] = useState('');
   const [options, setOptions] = useState([]);
   const [fetching, setFetching] = useState(false);
+  const [preOrderFlag, setPreOrderFlag] = useState(1);
   const [carrierFlagParams, setCarrierFlagParams] = useState({
     carrierFlag: 0,
     carrierId: [],
@@ -1705,7 +1709,8 @@ export default function OrderListManage(props: any) {
     setShortcutModal(false);
     setShortcutLoading(true);
     const params = selectedRows.map((val: any) => val.orderNo);
-    const submitUrl = orderType === 'feed' ? fastMergeOrder : fastMergeOrderPig;
+    // const submitUrl = orderType === 'feed' ? fastMergeOrder : fastMergeOrderPig;
+    const submitUrl = fastMergeOrder;
     submitUrl(params)
       .then((res: any) => {
         if (res.code !== 200) {
@@ -1761,11 +1766,12 @@ export default function OrderListManage(props: any) {
     }
     currentValue = keyword;
     const fake = () => {
-      getOrderList({
+      querySpecialOrderList({
         orderNo: keyword,
         pageNum: 1,
         pageSize: 20,
-        orderType: 1, //饲料单子
+        // orderType: preOrderFlag == 1 ? 1 : undefined, //饲料单子
+        preOrderFlag: preOrderFlag,
       })
         .then((res: any) => {
           if (res.data && res.data.length) {
@@ -1774,7 +1780,7 @@ export default function OrderListManage(props: any) {
               callback(newData || []);
             }
           } else {
-            message.error(res.msg);
+            message.error('未查到订单');
             callback([]);
           }
         })
@@ -1841,6 +1847,13 @@ export default function OrderListManage(props: any) {
   const mergeModalProps = {
     isModalOpen,
     setIsModalOpen,
+    orderType,
+    allLevelLoadingFactory,
+    realLevelLoadingFactory,
+  };
+  const mergeModalPigProps = {
+    isModalPigOpen,
+    setIsModalPigOpen,
     orderType,
     allLevelLoadingFactory,
     realLevelLoadingFactory,
@@ -2045,8 +2058,23 @@ export default function OrderListManage(props: any) {
       message.error('请选择饲料或猪只单子进行合单操作！');
       return;
     }
-    setOrderType(isFeed ? 'feed' : 'pig');
+    setOrderType('feed');
     setIsModalOpen(true);
+  };
+  // 合单调度-猪只
+  const handleMergePigOrder = () => {
+    // 判断selectedRows中的数据的orderType是否都一样
+    // 是否饲料单子
+    const isFeed = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', ['1']);
+    // 是否肥猪送宰单子
+    const isPig = areAllFieldsEqualToSameValueInArray(selectedRows, 'orderType', ['3']);
+    if (!isFeed && !isPig) {
+      message.error('请选择饲料或猪只单子进行合单操作！');
+      return;
+    }
+    // setOrderType(isFeed ? 'feed' : 'pig');
+    setOrderType('pig');
+    setIsModalPigOpen(true);
   };
   return (
     <GridContent>
@@ -2079,6 +2107,7 @@ export default function OrderListManage(props: any) {
       </Modal>
       {/* 合单弹窗 */}
       <MergeModal {...mergeModalProps} />
+      <MergeModalPig {...mergeModalPigProps} />
       {/* 饲料周计划弹窗 */}
       <WeekPlan {...weekPlanModalProps} />
       {/* 退回弹窗 */}
@@ -2110,13 +2139,22 @@ export default function OrderListManage(props: any) {
 
           history.push({
             pathname: '/logistics/order/dispatch',
-            query: { orderNo: specialOrder, from: 'orderList', preOrderFlag: 2 },
+            query: { orderNo: specialOrder, from: 'orderList', preOrderFlag: 2, specialOrderFlag: 1 },
           });
         }}
         onCancel={() => {
           setSpecialOrderVisible(false);
         }}
       >
+        <div style={{ marginBottom: '10px' }}>
+          <span>订单类型：</span>
+          <Radio.Group value={preOrderFlag} onChange={(e) => {
+            setPreOrderFlag(e.target.value);
+          }}>
+            <Radio value={1}>饲料</Radio>
+            <Radio value={2}>猪只</Radio>
+          </Radio.Group>
+        </div>
         <Select
           style={{ width: '100%' }}
           placeholder="请输入订单号模糊查询后选择进行关联"
@@ -2245,7 +2283,10 @@ export default function OrderListManage(props: any) {
         headerTitle={
           <Space>
             <Button key="merge" type="primary" onClick={handleMergeOrder}>
-              合单调度
+              饲料-合单调度
+            </Button>
+            <Button key="merge" type="primary" onClick={handleMergePigOrder}>
+              猪只-合单调度
             </Button>
             <Button
               key="viewPlan"

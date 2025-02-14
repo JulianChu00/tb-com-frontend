@@ -66,7 +66,7 @@ export default function DispatchPage(props: object) {
       ?.some((val) =>
         ['ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl', 'jnddqddjs', 'sddqddjs'].includes(val),
       );
-  const { orderNo, from, focus, dispatcher, preOrderFlag } = props.location.query; // url传递的参数
+  const { orderNo, from, focus, dispatcher, preOrderFlag, specialOrderFlag } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
@@ -126,7 +126,7 @@ export default function DispatchPage(props: object) {
     // 是否可编辑
     const editable =
       ['1', '2', '4'].includes(result.data.orderInfo?.orderStatus) ||
-      (result.data.orderInfo?.dataStatus == '2' && result.data?.orderInfo?.mergeStatus != 1);
+      (result.data.orderInfo?.dataStatus == '2' && result.data?.orderInfo?.mergeStatus != 1) || specialOrderFlag == 1;
 
     result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
     result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
@@ -150,21 +150,21 @@ export default function DispatchPage(props: object) {
 
     // 特殊订单处理
     result.data.orderInfo.unloadingFarm =
-      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingFarm;
+      preOrderFlag == 2 && specialOrderFlag == 1 ? '' : result.data.orderInfo.unloadingFarm;
     result.data.orderInfo.unloadingFarmDesc =
-      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingFarmDesc;
+      preOrderFlag == 2 && specialOrderFlag == 1 ? '' : result.data.orderInfo.unloadingFarmDesc;
     result.data.orderInfo.unloadingFarmId =
-      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingFarmId;
+      preOrderFlag == 2 && specialOrderFlag == 1 ? '' : result.data.orderInfo.unloadingFarmId;
     result.data.orderInfo.unloadingPlace =
-      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingPlace;
+      preOrderFlag == 2 && specialOrderFlag == 1 ? '' : result.data.orderInfo.unloadingPlace;
     result.data.orderInfo.unloadingPointContact =
-      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingPointContact;
+      preOrderFlag == 2 && specialOrderFlag == 1 ? '' : result.data.orderInfo.unloadingPointContact;
     result.data.orderInfo.unloadingPointTelephone =
-      preOrderFlag == 2 ? '' : result.data.orderInfo.unloadingPointTelephone;
+      preOrderFlag == 2 && specialOrderFlag == 1 ? '' : result.data.orderInfo.unloadingPointTelephone;
     result.data.orderGoods = result.data.orderGoods.map((item: any) => {
       return {
         ...item,
-        goodsAvgWeight: preOrderFlag == 2 ? 0 : item.goodsAvgWeight,
+        goodsAvgWeight: preOrderFlag == 2 && specialOrderFlag == 1 ? 0 : item.goodsAvgWeight,
       };
     });
 
@@ -408,11 +408,12 @@ export default function DispatchPage(props: object) {
     updateData,
     editable:
       ['1', '2', '4'].includes(orderStatusObj.orderStatus) ||
-      (orderStatusObj.dataStatus == '2' && orderDetail?.orderInfo?.mergeStatus != 1),
+      (orderStatusObj.dataStatus == '2' && orderDetail?.orderInfo?.mergeStatus != 1) || specialOrderFlag == 1,
     from,
     allLevelLoadingFactory,
     specialRoles,
     focus,
+    specialOrderFlag,
   };
   const getLoadingFarmOptions = (options) => {
     options?.shift();
@@ -646,6 +647,7 @@ export default function DispatchPage(props: object) {
           orderInfo: {
             ...params.orderInfo,
             preOrderFlag,
+            specialOrderFlag,
           },
         });
       } else {
@@ -1405,7 +1407,8 @@ export default function DispatchPage(props: object) {
         {/* 按钮组 */}
         <Space size={20} className={styles.btnGroup}>
           {/* 不能是特殊订单 */}
-          {orderDetail?.backOrder == 1 && preOrderFlag != 2 ? (
+          {/* {orderDetail?.backOrder == 1 && preOrderFlag != 2 ? ( */}
+          {orderDetail?.backOrder == 1 ? (
             <Button
               type="primary"
               onClick={() => {
