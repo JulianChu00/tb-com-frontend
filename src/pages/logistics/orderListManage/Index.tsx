@@ -2172,8 +2172,11 @@ export default function OrderListManage(props: any) {
           fieldNames={{ label: 'orderNo', value: 'orderNo' }}
           options={options}
         />
-        <div>适用场景：无饲料计划情况下，转料或者料塔装不下时</div>
-        <div style={{ color: 'red' }}>*特殊订单需要关联已有订单才可继续，请勿关联错误！！</div>
+        {preOrderFlag == 1 ? (<><div>适用场景：无饲料计划情况下，转料或者料塔装不下时</div>
+        <div style={{ color: 'red' }}>*特殊订单需要关联已有订单才可继续，请勿关联错误！！</div></>):
+        (<><div>适用场景：猪只预订单调度后仍需再次调度</div>
+          <div style={{ color: 'red' }}>*特殊订单需要关联已有猪只预订单才可继续，请勿关联错误！！</div></>)
+        }
       </Modal>
       {/* 补充信息弹窗 */}
       <Modal
