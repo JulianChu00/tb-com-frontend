@@ -168,6 +168,10 @@ export default function DispatchPage(props: object) {
       };
     });
 
+    if(specialOrderFlag == 1 && result.data.orderInfo.orderType != 1){
+      result.data.orderVehicle = []
+    }
+
     // 可编辑  且装货时间为空时 给默认值：当天早上6点
     if (editable) {
       const unloadingTime = result.data.orderInfo?.unloadingTime || ''; //卸货日期
