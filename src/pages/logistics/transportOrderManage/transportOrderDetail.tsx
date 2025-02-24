@@ -246,7 +246,7 @@ export default function TransportOrderDetail(props: object) {
           lackQuantity: lackQuantitySum,
           deathQuantity: deathQuantitySum,
           sapPerson:
-            transportOrderVehicle[0]?.carrierName == '马鞍山开物物流有限公司' ? 
+            transportOrderVehicle[0]?.manageCompanyDesc == '马鞍山开物物流有限公司' ? 
             (transportOrderInfo.orderType == '1' ? '许志伟' : '方琦')
             : (transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
               ? transportOrderInfo.sapPerson
@@ -254,7 +254,7 @@ export default function TransportOrderDetail(props: object) {
                 : ''
               : sapPersonObj.dictValue), //默认责任人是当前登录人
           sapPersonCode:
-            transportOrderVehicle[0]?.carrierName == '马鞍山开物物流有限公司' ? 
+            transportOrderVehicle[0]?.manageCompanyDesc == '马鞍山开物物流有限公司' ? 
             (transportOrderInfo.orderType == '1' ? '02023858' : '02024662')
             : (transportOrderInfo.status == '5' || transportOrderInfo.operationStatus == '2'
               ? transportOrderInfo.sapPersonCode
