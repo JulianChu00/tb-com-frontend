@@ -347,9 +347,9 @@ export default function OrderListManage(props: any) {
         width: 100,
         search: false,
         hideInTable: hideColumns('fileName'),
-        render: () => {
-          return '-';
-        },
+        // render: () => {
+        //   return '-';
+        // },
       },
       {
         title: '订单编号',
