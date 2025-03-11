@@ -28,7 +28,7 @@ const App: React.FC<OAProps> = (props) => {
     OACancel,
     beforeSubmit,
   } = props;
-  const [ruleValue, setRuleValue] = useState('2');
+  const [ruleValue, setRuleValue] = useState('1');
   const [descOpen, setDescOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const handleOk = async () => {
@@ -87,9 +87,12 @@ const App: React.FC<OAProps> = (props) => {
                 规则一：成本中心与承运商公司一致的结算单合并
               </Radio>
             )} */}
-            <Radio value="2" style={{ color: 'red' }}>
-              规则二：成本中心与运费归属一致的结算单合并
+            <Radio value="1" style={{ color: 'red' }}>
+              规则一：成本中心与承运商公司一致的结算单合并
             </Radio>
+            {/* <Radio value="2" style={{ color: 'red' }}>
+              规则二：成本中心与运费归属一致的结算单合并
+            </Radio> */}
           </Radio.Group>
           <div
             style={{
