@@ -1474,6 +1474,9 @@ export default function DispatchPage(props: object) {
             <Button
               type="primary"
               onClick={() => {
+                console.log('临时换车......');
+                console.log(JSON.stringify(orderDetail))
+                console.log('临时换车......');
                 setChangeCarOpen(true);
               }}
             >
