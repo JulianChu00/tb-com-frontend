@@ -1257,49 +1257,69 @@ export default function DispatchPage(props: object) {
     setCarInfo(car);
   };
   const onFillFinish = (values: any) => {
+    console.log('onFillFinish......values');
+    console.log(JSON.stringify(values));
+    console.log('onFillFinish......values');
     const { orderVehicle } = values;
     if (!orderVehicle?.[0]?.carNo) {
       // message.warning('请选择调度车辆');
+      message.warning('车辆信息没有变化');
       setChangeCarOpen(false);
       return;
     }
-    setFillLoading(true);
-    let params: any = [];
-    orderVehicle.forEach((el) => {
-      const exist = orderDetail.orderVehicle.some(
-        (val) => val.carNo + val.transportOrderNo == el.carNo + el.transportOrderNo,
-      );
-
-      if (exist) return;
-      if (['1', '3'].includes(String(orderDetail.orderInfo.dispatchType))) {
-        params = orderDetail.orderVehicle.map((val) => {
-          return {
-            ...el,
-            transportOrderNo: val.transportOrderNo,
-          };
+    Modal.confirm({
+      title: `提示`,
+      content: '确认提交？',
+      okText: '确认',
+      cancelText: '取消',
+      centered: true,
+      onOk: () => {
+        console.log('onFillFinish......orderDetail');
+        console.log(JSON.stringify(orderDetail));
+        console.log('onFillFinish......orderDetail');
+        // setFillLoading(true);
+        let params: any = [];
+        orderVehicle.forEach((el) => {
+          // const exist = orderDetail.orderVehicle.some(
+          //   (val) => val.carNo + val.transportOrderNo == el.carNo + el.transportOrderNo,
+          // );
+          
+          // if (exist) return;
+          if (['1', '3'].includes(String(orderDetail.orderInfo.dispatchType))) {
+            params = orderDetail.orderVehicle.map((val) => {
+              return {
+                ...el,
+                transportOrderNo: val.transportOrderNo,
+              };
+            });
+            return;
+          }
+          params.push(el);
         });
-        return;
-      }
-      params.push(el);
-    });
-    if (!params.length) {
-      setChangeCarOpen(false);
-      return;
-    }
-    temporaryTransfer(params)
-      .then((res: any) => {
-        if (res.code == 200) {
-          message.success('临时换车成功');
+        if (!params.length) {
           setChangeCarOpen(false);
-          getOrderDetail();
-        } else {
-          const idx = res.msg.indexOf('<br>');
-          message.error(idx > -1 ? res.msg.substr(0, idx) : res.msg);
+          return;
         }
-      })
-      .finally(() => {
-        setFillLoading(false);
-      });
+        setFillLoading(true);
+        console.log('onFillFinish......params');
+        console.log(JSON.stringify(params));
+        console.log('onFillFinish......params');
+        temporaryTransfer(params)
+          .then((res: any) => {
+            if (res.code == 200) {
+              message.success('临时换车成功');
+              setChangeCarOpen(false);
+              getOrderDetail();
+            } else {
+              const idx = res.msg.indexOf('<br>');
+              message.error(idx > -1 ? res.msg.substr(0, idx) : res.msg);
+            }
+          })
+          .finally(() => {
+            setFillLoading(false);
+          });
+      },
+    });
   };
   const scheduleSuccessParams = {
     dispatchType: orderDetail?.orderInfo?.dispatchType,

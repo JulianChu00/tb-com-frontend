@@ -1218,6 +1218,7 @@ export default function OrderListManage(props: any) {
                     <div style={{ whiteSpace: 'nowrap' }}>
                       <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
                       <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+                      <div>{arr?.[0]?.split('-')?.[2] || ''}</div>
                     </div>
                   }
                   key="1"
@@ -1228,6 +1229,7 @@ export default function OrderListManage(props: any) {
                       <div key={val} style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                         <div>{val?.split('-')?.[0] || ''}</div>
                         <div>{val?.split('-')?.[1] || ''}</div>
+                        <div>{val?.split('-')?.[2] || ''}</div>
                       </div>
                     );
                   })}
@@ -1237,6 +1239,7 @@ export default function OrderListManage(props: any) {
               <div>
                 <div>{arr?.[0]?.split('-')?.[0] || ''}</div>
                 <div>{arr?.[0]?.split('-')?.[1] || ''}</div>
+                <div>{arr?.[0]?.split('-')?.[2] || ''}</div>
               </div>
             )}
           </>
