@@ -130,7 +130,10 @@ export default function CarTable({ onChange, defaultCar, dateSource, disabled }:
   }, []);
   useEffect(() => {
     if (dateSource) {
-      const table = uniqBy(dateSource, 'carNo').map((val) => {
+      const dataSourceFilter = dateSource.filter((val) => {
+        return val.transportOrderNo;
+      });
+      const table = uniqBy(dataSourceFilter, 'carNo').map((val) => {
         return { ...val, isEditing: true };
       });
       getDriverList(driverOptions, table);
