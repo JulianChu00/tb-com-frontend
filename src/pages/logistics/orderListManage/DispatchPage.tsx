@@ -1457,7 +1457,7 @@ export default function DispatchPage(props: object) {
                   if(res.code == 200){
                     history.push({
                       pathname: '/logistics/order/anotherorder',
-                      query: { orderNo, from: 'orderList', preOrderFlag: 2, specialOrderFlag: 1, anotherOrderFlag: true },
+                      query: { orderNo, from: 'orderList', preOrderFlag: 2, anotherOrderFlag: true },
                     });
                   }else{
                     message.error(res.msg);
