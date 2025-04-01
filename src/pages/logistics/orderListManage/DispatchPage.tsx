@@ -1456,9 +1456,11 @@ export default function DispatchPage(props: object) {
                 checkAnotherOrderApi({orderNo}).then(res => {
                   if(res.code == 200){
                     history.push({
-                      pathname: '/logistics/order/dispatch',
+                      pathname: '/logistics/order/anotherorder',
                       query: { orderNo, from: 'orderList', preOrderFlag: 2, specialOrderFlag: 1, anotherOrderFlag: true },
                     });
+                  }else{
+                    message.error(res.msg);
                   }
                 })
               }}
