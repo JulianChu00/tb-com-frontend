@@ -446,3 +446,7 @@ export const mergeOrderPig = async (params: any) => {
 export const fastMergeOrderPig = async (params: any) => {
   return await apiPost(`/logistics/pigPreOrder/fastMergeOrder`, params);
 };
+// 校验是否可以再来一单
+export const checkAnotherOrderApi = async (data: any) => {
+  return await apiGet(`/logistics/order/checkAnotherOrder`, data);
+};
