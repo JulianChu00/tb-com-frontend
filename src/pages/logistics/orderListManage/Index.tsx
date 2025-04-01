@@ -1587,7 +1587,7 @@ export default function OrderListManage(props: any) {
                         if(res.code == 200){
                           history.push({
                             pathname: '/logistics/order/dispatch',
-                            query: { orderNo: record.orderNo, from: 'orderList', preOrderFlag: 2, specialOrderFlag: 1, anotherOrderFlag: true },
+                            query: { orderNo: record.orderNo, from: 'orderList', preOrderFlag: 2, anotherOrderFlag: true },
                           });
                         }else{
                           message.error(res.msg);
