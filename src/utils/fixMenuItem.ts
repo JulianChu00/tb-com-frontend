@@ -77,6 +77,12 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       component: './logistics/orderListManage/DispatchPage',
     },
     {
+      path: '/logistics/order/anotherorder',
+      hideInMenu: true,
+      name: '订单调度',
+      component: './logistics/orderListManage/DispatchPage',
+    },
+    {
       path: '/logistics/coldOrder',
       redirect: '/logistics/coldOrder/list',
     },

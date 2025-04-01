@@ -1589,6 +1589,8 @@ export default function OrderListManage(props: any) {
                             pathname: '/logistics/order/dispatch',
                             query: { orderNo: record.orderNo, from: 'orderList', preOrderFlag: 2, specialOrderFlag: 1, anotherOrderFlag: true },
                           });
+                        }else{
+                          message.error(res.msg);
                         }
                       })
                     }}
