@@ -26,6 +26,7 @@ import {
   temporaryTransfer,
   editBaseInfo,
   createSpecialOrderSchedule,
+  checkAnotherOrderApi,
 } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
@@ -66,7 +67,7 @@ export default function DispatchPage(props: object) {
       ?.some((val) =>
         ['ysywbddzy-sz', 'ysywbddzy-sl', 'zbgl', 'jnddqddjs', 'sddqddjs'].includes(val),
       );
-  const { orderNo, from, focus, dispatcher, preOrderFlag, specialOrderFlag } = props.location.query; // url传递的参数
+  const { orderNo, from, focus, dispatcher, preOrderFlag, specialOrderFlag, anotherOrderFlag } = props.location.query; // url传递的参数
   const [orderDetail, setOrderDetail] = useState<any>({});
   const [loading, setLoading] = useState(false);
   const [orderStatusObj, setOrderStatusObj] = useState<OrderStatusObjProps>({});
@@ -642,6 +643,7 @@ export default function DispatchPage(props: object) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
       // carrierForm && (await carrierForm.validateFields());
       const params = handleParams(orderDetail);
+      params.anotherOrderFlag = anotherOrderFlag ? true : undefined
       let result: any = null;
 
       // 特殊订单的调度---相当于创建订单
@@ -1440,6 +1442,30 @@ export default function DispatchPage(props: object) {
               }}
             >
               撤销合单
+            </Button>
+          ) : null}
+          {(orderStatusObj.orderStatus == 4 && 
+            orderDetail?.orderInfo?.orderType && 
+            orderDetail?.orderInfo?.orderType != 1 &&
+            !anotherOrderFlag
+          ) ? (
+            <Button
+              type="primary"
+              onClick={() => {
+                // preSubmit('schedule');
+                checkAnotherOrderApi({orderNo}).then(res => {
+                  if(res.code == 200){
+                    history.push({
+                      pathname: '/logistics/order/anotherorder',
+                      query: { orderNo, from: 'orderList', preOrderFlag: 2, anotherOrderFlag: true },
+                    });
+                  }else{
+                    message.error(res.msg);
+                  }
+                })
+              }}
+            >
+              再来一单
             </Button>
           ) : null}
           {['1', '4'].includes(orderStatusObj.orderStatus) &&

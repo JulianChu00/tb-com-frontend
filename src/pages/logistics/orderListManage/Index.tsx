@@ -49,6 +49,7 @@ import {
   temporaryTransfer,
   fastMergeOrderPig,
   querySpecialOrderList,
+  checkAnotherOrderApi,
 } from '@/services/Logistics';
 
 import UploadFileModal from '@/components/Upload/UploadFileModal';
@@ -1566,6 +1567,37 @@ export default function OrderListManage(props: any) {
                 />
               </Tooltip>
             )}
+            {record.orderStatus == 4 && record.orderType != 1 ? (
+              <Tooltip
+                title="再来一单"
+                arrowPointAtCenter
+                placement="topRight"
+                trigger={['hover', 'click']}
+                destroyTooltipOnHide={{ keepParent: false }}
+              >
+                <div>
+                  <Image
+                    width={20}
+                    style={{ cursor: 'pointer', marginTop: '-5px' }}
+                    src={`${IMAGE_PATH}/copy.png`}
+                    preview={false}
+                    onClick={() => {
+                      // toOrderDetail(record.orderNo);
+                      checkAnotherOrderApi({orderNo: record.orderNo}).then(res => {
+                        if(res.code == 200){
+                          history.push({
+                            pathname: '/logistics/order/dispatch',
+                            query: { orderNo: record.orderNo, from: 'orderList', preOrderFlag: 2, anotherOrderFlag: true },
+                          });
+                        }else{
+                          message.error(res.msg);
+                        }
+                      })
+                    }}
+                  />
+                </div>
+              </Tooltip>
+            ) : null}
             {record.preOrderFlag == 1 && record.orderStatus == '1' ? (
               <Tooltip
                 title="退回"
