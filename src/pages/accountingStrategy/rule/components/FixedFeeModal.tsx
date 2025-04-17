@@ -401,7 +401,7 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
           </p>
           {ruleType === '3' ? (
             ''
-          ) : isShowAction(currentRow.deptName) ? (
+          ) : isShowAction(currentRow.deptName, currentRow) ? (
             <Button onClick={handleAudit} type="primary">
               提交审核
             </Button>
