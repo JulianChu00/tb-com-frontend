@@ -111,10 +111,13 @@ export default function CustomerTab() {
   const [submitData, setSubmitData] = useState(null); //提交审核的数据
 
   // 展示操作按钮操作
-  const isShowAction = (deptName: string) => {
+  const isShowAction = (deptName: string, record: any) => {
     // 非外部客户 全部禁用；外部客户：仅物流中心可以操作
     // if (deptName !== '外部客户') return false;
     // return userInfo.deptId == 356;
+    if (record && record.orderTypeDesc == '饲料运输订单') {
+      return false
+    }
     return true;
   };
   // 获取字典

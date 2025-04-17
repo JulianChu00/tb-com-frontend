@@ -113,7 +113,7 @@ const FeeDescriptionModal: React.FC<modalProps> = (props) => {
       render: (text: string, record: any, _: any, action: any) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {isShowAction(currentRow.deptName) ? (
+            {isShowAction(currentRow.deptName, currentRow) ? (
               record.approvalStatus === '审核中' ? (
                 ''
               ) : (
