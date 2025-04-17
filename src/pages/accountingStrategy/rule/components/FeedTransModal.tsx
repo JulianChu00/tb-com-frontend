@@ -456,7 +456,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
       render: (text, record, _, action) => {
         return (
           <div style={{ color: '#1890ff', fontSize: '16px' }}>
-            {isShowAction(currentRow.deptName) ? (
+            {isShowAction(currentRow.deptName, currentRow) ? (
               record.approvalStatus === '审核中' ? (
                 ''
               ) : (

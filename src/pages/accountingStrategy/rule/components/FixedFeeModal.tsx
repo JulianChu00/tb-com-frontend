@@ -210,7 +210,7 @@ const FixedFeeModal: React.FC<modalProps> = (props) => {
           </Space>
         ) : (
           <Space style={{ color: '#1890ff', fontSize: '16px' }}>
-            {isShowAction(currentRow.deptName) ? (
+            {isShowAction(currentRow.deptName, currentRow) ? (
               record.approvalStatus === '审核中' ? (
                 ''
               ) : (
