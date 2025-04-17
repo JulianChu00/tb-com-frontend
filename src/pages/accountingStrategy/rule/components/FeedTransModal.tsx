@@ -964,7 +964,7 @@ const FeedTransModalRulesModal: React.FC<modalProps> = (props) => {
           <span style={{ color: 'red', fontSize: '12px', marginLeft: '20px' }}>
             *注意：此处新增或删除后，会对里程运费结算有影响，请注意！！！
           </span>
-          {isShowAction(currentRow.deptName) ? (
+          {isShowAction(currentRow.deptName, currentRow) ? (
             <>
               <Button
                 type="primary"
