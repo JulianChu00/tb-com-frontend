@@ -445,6 +445,16 @@ export default [
         component: './warningCenter/LineManage',
       },
       {
+        path: '/warningCenter/VehicleNewLocation',
+        name: '车辆最新位置',
+        component: './warningCenter/VehicleNewLocation',
+      },
+      {
+        path: '/warningCenter/VehicleDriveLine',
+        name: '车辆行驶轨迹',
+        component: './warningCenter/VehicleDriveLine',
+      },
+      {
         path: '/warningCenter/warningRecord',
         name: '预警记录及处理',
         component: './warningCenter/WarningRecord',
