@@ -455,6 +455,21 @@ export default [
         component: './warningCenter/VehicleDriveLine',
       },
       {
+        path: '/warningCenter/TaskList',
+        name: '任务清单',
+        component: './warningCenter/TaskList',
+      },
+      {
+        path: '/warningCenter/VehicleEquipmentPosition',
+        name: '车辆设备实时定位',
+        component: './warningCenter/VehicleEquipmentPosition',
+      },
+      {
+        path: '/warningCenter/VehicleEquipmentTrack',
+        name: '车辆设备轨迹回放',
+        component: './warningCenter/VehicleEquipmentTrack',
+      },
+      {
         path: '/warningCenter/warningRecord',
         name: '预警记录及处理',
         component: './warningCenter/WarningRecord',
