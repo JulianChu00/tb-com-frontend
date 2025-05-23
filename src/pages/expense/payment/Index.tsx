@@ -368,25 +368,27 @@ export default function Index() {
   ];
   const downLoadData = () => {
     const formParams = queryDrawerForm?.getFieldsValue();
-    const { createTime, dataStatus, ...rest } = formParams;
+    const { createTime, dataStatus, settleMonth, ...rest } = formParams;
     let newParams = {
       pageNum: 1,
       pageSize: 99999999,
       dataStatus: dataStatus == 0 ? '' : dataStatus,
       startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
+      settleMonthStart:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[0]).format('YYYY-MM')
+          : '',
+      settleMonthEnd:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[1]).format('YYYY-MM')
+          : '',
       ...rest,
     };
     if (selectedRowKeys && selectedRowKeys.length) {
       newParams = {
         idList: selectedRowKeys,
       };
-    }
-    if (rest.settleMonth && rest.settleMonth[0]) { 
-      newParams.settleMonth = [
-        getFormatDate(rest.settleMonth[0], 'YYYY-MM'), 
-        getFormatDate(rest.settleMonth[1], 'YYYY-MM')
-      ];
     }
     newParams.type = 1
     setExportLoading(true);
