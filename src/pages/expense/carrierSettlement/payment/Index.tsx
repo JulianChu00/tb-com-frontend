@@ -382,6 +382,12 @@ export default function Index() {
         idList: selectedRowKeys,
       };
     }
+    if (rest.settleMonth && rest.settleMonth[0]) { 
+      newParams.settleMonth = [
+        getFormatDate(rest.settleMonth[0], 'YYYY-MM'), 
+        getFormatDate(rest.settleMonth[1], 'YYYY-MM')
+      ];
+    }
     newParams.type = 2
     setExportLoading(true);
     exportData(
