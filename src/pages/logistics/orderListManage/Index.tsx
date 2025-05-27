@@ -2365,6 +2365,18 @@ export default function OrderListManage(props: any) {
                   message.error('请选择饲料或猪只单子进行合单操作！');
                   return;
                 }
+
+                if (isFeed) {
+                  const loadingFarmArr = selectedRows.map((item: any) => item.loadingFarm);
+                  const unloadingFarmArr = selectedRows.map((item: any) => item.unloadingFarm);
+                  const loadingFarmSameFlag = loadingFarmArr.every((item: any) => item === loadingFarmArr[0]);
+                  const unloadingFarmSameFlag = unloadingFarmArr.every((item: any) => item === unloadingFarmArr[0]);
+                  if (!loadingFarmSameFlag || !unloadingFarmSameFlag) {
+                    message.error('不同装卸货场单据不可进行合单，请重新操作。');
+                    return;
+                  }
+                }
+
                 setOrderType(isFeed ? 'feed' : 'pig');
                 setShortcutModal(true);
               }}

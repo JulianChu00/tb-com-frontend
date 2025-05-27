@@ -368,13 +368,21 @@ export default function Index() {
   ];
   const downLoadData = () => {
     const formParams = queryDrawerForm?.getFieldsValue();
-    const { createTime, dataStatus, ...rest } = formParams;
+    const { createTime, dataStatus, settleMonth, ...rest } = formParams;
     let newParams = {
       pageNum: 1,
       pageSize: 99999999,
       dataStatus: dataStatus == 0 ? '' : dataStatus,
       startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
+      settleMonthStart:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[0]).format('YYYY-MM')
+          : '',
+      settleMonthEnd:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[1]).format('YYYY-MM')
+          : '',
       ...rest,
     };
     if (selectedRowKeys && selectedRowKeys.length) {
@@ -395,13 +403,21 @@ export default function Index() {
   // 导出清单及明细
   const downLoadDetail = () => {
     const formParams = queryDrawerForm?.getFieldsValue();
-    const { createTime, dataStatus, ...rest } = formParams;
+    const { createTime, dataStatus, settleMonth, ...rest } = formParams;
     let newParams = {
       pageNum: 1,
       pageSize: 99999999,
       dataStatus: dataStatus == 0 ? '' : dataStatus,
       startTime: createTime ? getFormatDate(createTime[0], 'YYYY-MM-DD') : '',
       endTime: createTime ? getFormatDate(createTime[1], 'YYYY-MM-DD') : '',
+      settleMonthStart:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[0]).format('YYYY-MM')
+          : '',
+      settleMonthEnd:
+        Array.isArray(settleMonth) && settleMonth.length
+          ? moment(settleMonth[1]).format('YYYY-MM')
+          : '',
       ...rest,
     };
     if (selectedRowKeys && selectedRowKeys.length) {
