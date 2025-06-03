@@ -246,7 +246,7 @@ export default function ReceiveGoodsTable(props: any) {
                     }, 100);
                   }}
                   src={imgDataSource != 1 ? `${vmpFileUrl}/api/sysFileInfo/preview-file?id=${entranceWeightAttachement[0]}`
-                    : `${envHost}logistics/fileUploadBase/preview?id=${exitWeightAttachement[0]}`
+                    : `${envHost}logistics/fileUploadBase/preview?id=${entranceWeightAttachement[0]}`
                   }
                 />
               </Badge>
