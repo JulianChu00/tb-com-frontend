@@ -23,6 +23,12 @@ export default function ReceiveGoodsTable(props: any) {
     mileageAndFeeInfo,
     transportOrderNode,
   } = detailInfo;
+  console.log('feedReweight......')
+  console.log(JSON.stringify(feedReweight))
+  console.log('feedReweight......')
+  console.log('feedReweightDetail......')
+  console.log(JSON.stringify(feedReweightDetail))
+  console.log('feedReweightDetail......')
   const envHost = sessionStorage.getItem('host');
 
   const [imgVisible, setVisible] = useState(false);
@@ -32,6 +38,8 @@ export default function ReceiveGoodsTable(props: any) {
   const errorFilesList: any = transportOrderInfo.errorFiles
     ? transportOrderInfo.errorFiles?.split(';')
     : [];
+
+  const imgDataSource = feedReweight?.dataSource || 0
 
   const entranceWeightAttachement = feedReweight?.entranceWeightAttachement
     ? feedReweight?.entranceWeightAttachement.split(',')
@@ -237,7 +245,9 @@ export default function ReceiveGoodsTable(props: any) {
                       setVisible(true);
                     }, 100);
                   }}
-                  src={`${vmpFileUrl}/api/sysFileInfo/preview-file?id=${entranceWeightAttachement[0]}`}
+                  src={imgDataSource != 1 ? `${vmpFileUrl}/api/sysFileInfo/preview-file?id=${entranceWeightAttachement[0]}`
+                    : `${envHost}logistics/fileUploadBase/preview?id=${entranceWeightAttachement[0]}`
+                  }
                 />
               </Badge>
             ) : (
@@ -283,7 +293,9 @@ export default function ReceiveGoodsTable(props: any) {
                   }}
                   width={50}
                   height={32}
-                  src={`${vmpFileUrl}/api/sysFileInfo/preview-file?id=${exitWeightAttachement[0]}`}
+                  src={imgDataSource != 1 ? `${vmpFileUrl}/api/sysFileInfo/preview-file?id=${exitWeightAttachement[0]}` :
+                    `${envHost}logistics/fileUploadBase/preview?id=${exitWeightAttachement[0]}`
+                  }
                 />
               </Badge>
             ) : (
@@ -322,7 +334,9 @@ export default function ReceiveGoodsTable(props: any) {
           imgVisible={imgVisible}
           setImgVisible={setVisible}
           imgIds={imgIds}
-          previewUrl={isUrl ? `${vmpFileUrl}/api/sysFileInfo/preview-file` : ''}
+          previewUrl={isUrl ? 
+            (imgDataSource != 1 ? `${vmpFileUrl}/api/sysFileInfo/preview-file` : `${envHost}logistics/fileUploadBase/preview`) 
+          : ''}
         />
       ) : (
         ''
