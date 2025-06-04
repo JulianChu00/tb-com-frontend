@@ -117,14 +117,14 @@ const MergeModal: React.FC<ModalProps> = (prop: any) => {
     console.log('new_selectedRows......');
     console.log(JSON.stringify(new_selectedRows))
     console.log('new_selectedRows......');
-    const loadingFarmArr = new_selectedRows.map((item: any) => item.loadingFarm);
-    const unloadingFarmArr = new_selectedRows.map((item: any) => item.unloadingFarm);
-    const loadingFarmSameFlag = loadingFarmArr.every((item: any) => item === loadingFarmArr[0]);
-    const unloadingFarmSameFlag = unloadingFarmArr.every((item: any) => item === unloadingFarmArr[0]);
-    if (orderType === 'feed' && (!loadingFarmSameFlag || !unloadingFarmSameFlag)) {
-      message.error('不同装卸货场单据不可进行合单，请重新操作。');
-      return;
-    }
+    // const loadingFarmArr = new_selectedRows.map((item: any) => item.loadingFarm);
+    // const unloadingFarmArr = new_selectedRows.map((item: any) => item.unloadingFarm);
+    // const loadingFarmSameFlag = loadingFarmArr.every((item: any) => item === loadingFarmArr[0]);
+    // const unloadingFarmSameFlag = unloadingFarmArr.every((item: any) => item === unloadingFarmArr[0]);
+    // if (orderType === 'feed' && (!loadingFarmSameFlag || !unloadingFarmSameFlag)) {
+    //   message.error('不同装卸货场单据不可进行合单，请重新操作。');
+    //   return;
+    // }
 
     if (!carInfo?.length || !carInfo?.[0]?.carNo) {
       message.error('请选择调度车辆');
