@@ -470,6 +470,11 @@ export default [
         component: './warningCenter/VehicleEquipmentTrack',
       },
       {
+        path: '/warningCenter/warningStatistics',
+        name: '预警统计',
+        component: './warningCenter/WarningStatistics',
+      },
+      {
         path: '/warningCenter/warningRecord',
         name: '预警记录及处理',
         component: './warningCenter/WarningRecord',
