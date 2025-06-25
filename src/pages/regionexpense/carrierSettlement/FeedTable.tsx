@@ -714,6 +714,8 @@ function FeedTable(props: any, ref: any) {
         profitCenterCode,
         manageCompanyCode,
         manageCompanyDesc,
+        carrierId,
+        carrierName,
       } = currentRowInitData;
       const initData = {
         freightAttributionName,
@@ -732,6 +734,8 @@ function FeedTable(props: any, ref: any) {
         profitCenterCode,
         manageCompanyCode,
         manageCompanyDesc,
+        carrierId,
+        carrierName,
       };
       const currentRow = {
         freightAttributionName: restRecord.freightAttributionName,
@@ -750,6 +754,8 @@ function FeedTable(props: any, ref: any) {
         profitCenterCode: restRecord.profitCenterCode,
         manageCompanyCode: restRecord.manageCompanyCode,
         manageCompanyDesc: restRecord.manageCompanyDesc,
+        carrierId: restRecord.carrierId,
+        carrierName: restRecord.carrierName,
       };
       // 当前行 是否修改过
       isEdited = JSON.stringify(initData) !== JSON.stringify(currentRow);
@@ -938,7 +944,7 @@ function FeedTable(props: any, ref: any) {
   const handleInputChange = (val: any, name: string, id: React.Key) => {
     // 找出修改的这一行数据的初始值
     const currentRowInit: DataType | undefined = initTableData.find((it) => it.id === id);
-    const nameList = ['freightAttributionId', 'settleMonth', 'manageCompanyCode', 'costCenterCode'];
+    const nameList = ['freightAttributionId', 'settleMonth', 'carrierId', 'manageCompanyCode', 'costCenterCode'];
     const new_tableData = tableData.map((item: DataType) => {
       // 修改账期、运费归属，管理公司
       if (nameList.includes(name)) {
@@ -964,6 +970,15 @@ function FeedTable(props: any, ref: any) {
               ...item,
               [name]: val.value,
               manageCompanyDesc: val.label,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'carrierId') {
+            // 修改管理公司 需要传Id和名称
+            return {
+              ...item,
+              [name]: val.value,
+              carrierName: val.label,
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
           }
@@ -1004,6 +1019,15 @@ function FeedTable(props: any, ref: any) {
               ...item,
               [name]: val.value,
               manageCompanyDesc: val.label,
+              isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
+            };
+          }
+          if (name === 'carrierId') {
+            // 修改管理公司 需要传Id和名称
+            return {
+              ...item,
+              [name]: val.value,
+              carrierName: val.label,
               isEdit: currentRowInit && currentRowInit[name] !== val.value ? true : false,
             };
           }
@@ -1567,6 +1591,27 @@ function FeedTable(props: any, ref: any) {
       search: false,
       hideInTable: hideColumns(displayColumns, 'carrierName'),
       sorter: (a: any, b: any) => compareFunc(a.carrierName, b.carrierName),
+      render: (text: string, record: any) => {
+        if (record.id === editRowkey) {
+          return (
+            <Select
+              showSearch
+              style={{ width: '100%' }}
+              options={companyList}
+              value={record.carrierId}
+              labelInValue={true}
+              fieldNames={{ label: 'company', value: 'companyId' }}
+              filterOption={(input, option) => {
+                return (option?.company ?? '').includes(input);
+              }}
+              onChange={(value) => {
+                handleInputChange(value, 'carrierId', record.id);
+              }}
+            />
+          );
+        }
+        return <span>{record.carrierName}</span>;
+      },
     },
     {
       title: '承运商-管理公司',
