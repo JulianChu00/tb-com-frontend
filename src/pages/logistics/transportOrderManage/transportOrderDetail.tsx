@@ -1084,7 +1084,7 @@ export default function TransportOrderDetail(props: object) {
       <DispatchIndex {...orderDetailProps} />
       {/* 运输数据 */}
       {/* <TimeLine dataList={orderDetail.nodeWeighInfo} /> */}
-      {['1' ,'2'].includes('' + orderDetail?.transportOrderInfo?.orderType) ? '' : <TimeLine dataList={orderDetail.nodeWeighInfo} />}
+      {/* {['1' ,'2'].includes('' + orderDetail?.transportOrderInfo?.orderType) ? '' : <TimeLine dataList={orderDetail.nodeWeighInfo} />} */}
       {/* 基础信息 */}
       <BasicMag {...basicProps} />
       {/* 货物信息 */}
