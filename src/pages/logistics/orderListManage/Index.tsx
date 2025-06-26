@@ -705,7 +705,7 @@ export default function OrderListManage(props: any) {
         render: (text: string, record: any) => {
           return (
             <Space size="middle">
-              {record.preOrderFlag == 1 && record.changeStatus == 1 ? (
+              {record.changeStatus == 1 ? (
                 <Tooltip
                   title="查看变动"
                   arrowPointAtCenter
@@ -1499,7 +1499,7 @@ export default function OrderListManage(props: any) {
       render: (text: string, record: any) => {
         return (
           <Space size="middle">
-            {record.preOrderFlag == 1 && record.changeStatus == 1 ? (
+            {record.changeStatus == 1 ? (
               <Tooltip
                 title="查看变动"
                 arrowPointAtCenter
