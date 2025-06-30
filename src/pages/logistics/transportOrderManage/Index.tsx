@@ -960,12 +960,14 @@ export default function Index(props: any) {
                   style={{
                     position: 'absolute',
                     bottom: 10,
-                    width: 150,
+                    width: 260,
                     right: 10,
                     fontWeight: 600,
+                    textAlign: 'right',
+                    paddingRight: 10,
                   }}
                 >
-                  {row.createTime}
+                  <span style={{ color: '#D9001B', display: 'inline-block', marginRight: '10px' }}>{row.isAutoCancel == 1 ? '系统已取消': ''}</span>{row.createTime}
                 </div>
               </div>,
             ],
