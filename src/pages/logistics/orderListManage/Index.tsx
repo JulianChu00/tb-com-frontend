@@ -759,7 +759,7 @@ export default function OrderListManage(props: any) {
                             maskClosable: true,
                             width: 900,
                             okText: '关闭',
-                            onCancel: () => { 
+                            onOk: () => { 
                               toOrderDetail(record.orderNo);
                             },
                           });
@@ -1566,7 +1566,7 @@ export default function OrderListManage(props: any) {
                           maskClosable: true,
                           width: 900,
                           okText: '关闭',
-                          onCancel: () => { 
+                          onOk: () => { 
                             toOrderDetail(record.orderNo);
                           },
                         });
