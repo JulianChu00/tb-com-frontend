@@ -752,7 +752,20 @@ export default function OrderListManage(props: any) {
                       src={`${IMAGE_PATH}/dispatch.png`}
                       preview={false}
                       onClick={() => {
-                        toOrderDetail(record.orderNo);
+                        if (record.orderStatus == 1 && record.changeStatus == 1) {
+                          Modal.info({
+                            title: '查看变动记录',
+                            content: <ChangeTable orderNo={record.orderNo} />,
+                            maskClosable: true,
+                            width: 900,
+                            okText: '关闭',
+                            onCancel: () => { 
+                              toOrderDetail(record.orderNo);
+                            },
+                          });
+                        } else {
+                          toOrderDetail(record.orderNo);
+                        }
                       }}
                     />
                   </div>
@@ -1546,7 +1559,20 @@ export default function OrderListManage(props: any) {
                     src={`${IMAGE_PATH}/dispatch.png`}
                     preview={false}
                     onClick={() => {
-                      toOrderDetail(record.orderNo);
+                      if (record.orderStatus == 1 && record.changeStatus == 1) {
+                        Modal.info({
+                          title: '查看变动记录',
+                          content: <ChangeTable orderNo={record.orderNo} />,
+                          maskClosable: true,
+                          width: 900,
+                          okText: '关闭',
+                          onCancel: () => { 
+                            toOrderDetail(record.orderNo);
+                          },
+                        });
+                      } else {
+                        toOrderDetail(record.orderNo);
+                      }
                     }}
                   />
                 </div>
