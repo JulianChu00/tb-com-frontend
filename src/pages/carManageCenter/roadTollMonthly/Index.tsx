@@ -50,6 +50,7 @@ import {
   delEtcTollSettleTransList,
   editEtcTollSettleTransList,
   etcSettleTransUpload,
+  etcSettleTransUploadV2,
   etcSettleTransUploadDataSave,
   getEtcTollSettleTransList,
 } from '@/services/CarCenter';
@@ -73,6 +74,7 @@ export default function Index(props: any) {
   const [selectRowItem, setSelectRowItem] = useState([]); //选中数据
   const [uploadVisible, setUploadVisible] = useState(false); //导入
   const [uploadType, setUploadType] = useState(''); //导入类型
+  const [configKey, setConfigKey] = useState(''); //导入类型
   const [initTableData, setInitTableData] = useState<any[]>([]); //初始化获取的表格数据
   const [tableData, setTableData] = useState<any[]>([]); //表格数据
   const [totalData, setTotalData] = useState(0); //表格总数
@@ -860,6 +862,11 @@ export default function Index(props: any) {
   };
   //   导入弹窗
   const handleImport = (type: string) => {
+    if (type == 'zsh') {
+      setConfigKey('etc_monthly_trans_import.excel')
+    } else {
+      setConfigKey('etc_monthly_trans_import.excelV2')
+    }
     setUploadVisible(true);
     setUploadType(type);
   };
@@ -873,8 +880,8 @@ export default function Index(props: any) {
   };
   const handleImportFile = (data: any) => {
     setImportLoading(true);
-    etcSettleTransUpload(data.formData)
-      .then((res: any) => {
+    if (uploadType == 'zsh') {
+      etcSettleTransUpload(data.formData).then((res: any) => {
         if (res?.code == 200) {
           message.success('导入成功');
           setUploadVisible(false);
@@ -889,8 +896,25 @@ export default function Index(props: any) {
           return;
         }
         message.error(res.msg);
-      })
-      .finally(() => setImportLoading(false));
+      }).finally(() => setImportLoading(false));
+    } else {
+      etcSettleTransUploadV2(data.formData).then((res: any) => {
+        if (res?.code == 200) {
+          message.success('导入成功');
+          setUploadVisible(false);
+          refreshData();
+          return;
+        }
+        if (res?.data?.errorList?.length) {
+          message.error('导入数据存在异常');
+          setAbnormalData(res?.data || {});
+          setUploadVisible(false);
+          setAbnormalVisible(true);
+          return;
+        }
+        message.error(res.msg);
+      }).finally(() => setImportLoading(false));
+    }
   };
   const handleGoonImportFile = () => {
     setImportLoading(true);
@@ -916,7 +940,7 @@ export default function Index(props: any) {
     importLoading,
     setUploadVisible,
     handleImportFile,
-    configKey: 'etc_monthly_trans_import.excel',
+    configKey,
     accept: '.pdf',
   };
   const abnormalModalProps = {
@@ -1006,6 +1030,16 @@ export default function Index(props: any) {
               //   disabled={selectRowKeys && selectRowKeys.length === 1}
             >
               导入ETC月结消费交易明细清单
+            </Button>
+            <Button
+              key="import2"
+              type="primary"
+              onClick={() => {
+                handleImport('zsh_new');
+              }}
+              //   disabled={selectRowKeys && selectRowKeys.length === 1}
+            >
+              导入ETC月结消费交易明细清单（新）
             </Button>
             <Button
               key="save"
