@@ -183,6 +183,9 @@ export const delEtcTollSettleTransList = async (params: any) => {
 export const etcSettleTransUpload = async (params: any) => {
   return await apiPost(`/logistics/etcTollSettleTrans/upload`, params);
 };
+export const etcSettleTransUploadV2 = async (params: any) => {
+  return await apiPost(`/logistics/etcTollSettleTrans/uploadV2`, params);
+};
 // 过路费月结交易明细导入-继续导入
 export const etcSettleTransUploadDataSave = async (params: any) => {
   return await apiPost(`/logistics/etcTollSettleTrans/uploadDataSave`, params);
