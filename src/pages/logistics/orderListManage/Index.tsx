@@ -193,7 +193,15 @@ export default function OrderListManage(props: any) {
       query: { orderNo, from: 'orderList', focus },
     });
   };
-  // 新增订单
+  // 新增饲料订单
+  const toCreateFeedOrder = () => {
+    sessionStorage.setItem('alive', '1');
+    history.push({
+      pathname: '/logistics/order/createFeedOrder',
+      query: { from: 'orderList' },
+    });
+  };
+  // 新增猪只订单
   const toCreateOrder = () => {
     sessionStorage.setItem('alive', '1');
     history.push({
@@ -2423,7 +2431,7 @@ export default function OrderListManage(props: any) {
           </Space>
         }
         toolBarRender={() => [
-          <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateOrder}>
+          <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateFeedOrder}>
             新增饲料订单申请
           </Button>,
           <Button
