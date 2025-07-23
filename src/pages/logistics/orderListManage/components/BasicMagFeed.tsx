@@ -10,7 +10,7 @@ import { message } from 'antd';
 import type { Moment } from 'moment';
 import { selectByFarmCode } from '@/services/Common';
 import OrderHeaderTypeFeed from './OrderHeaderTypeFeed';
-import BasicMsgInput from './BasicMsgInput';
+import BasicMsgInputFeed from './BasicMsgInputFeed';
 import { getFarmerContactPerson } from '@/services/Logistics';
 interface BasicMagProps {
   detailInfo: object;
@@ -270,6 +270,22 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       'orderInfo',
     );
   };
+  const changeSupplementReason = (value: any, supplementReasonOptions: any) => {
+    // const flag = initCompany?.depId !== value;
+    // setTooltipBoxVisible(flag);
+    // setTooltipVisible(flag);
+    const currentOption: any = supplementReasonOptions.find((item: any) => {
+      return item.dictValue == value;
+    });
+    updateData(
+      {
+        ...orderInfo,
+        supplementReason: value,
+        supplementReasonDesc: currentOption?.dictLabel,
+      },
+      'orderInfo',
+    );
+  };
 
   // 切换归属大区
   const changeBelongRegionId = (v: any, allRegions: any) => {
@@ -326,6 +342,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     tooltipVisible,
     setTooltipVisible,
     changeCompany,
+    changeSupplementReason,
     specialRoles,
     changeBelongRegionId,
     from,
@@ -342,7 +359,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
         orderInfo={orderInfo}
         inputOnChange={inputOnChange}
       />
-      <BasicMsgInput {...basicMsgInputProps} />
+      <BasicMsgInputFeed {...basicMsgInputProps} />
     </Fragment>
   );
 };

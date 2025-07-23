@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styles from '../dispatchStyle.less';
 import CustomCascader from '@/components/CascaderCustom';
 import { queryAllCompany } from '@/services/Freight';
+import { getOrderType } from '@/services/Logistics';
 import { getAllLevelLoadingFactory, getOwnRoleRegionList } from '@/services/Common';
 import { Checkbox, DatePicker, Input, Select, Tooltip } from 'antd';
 import { getFormatDate, getMomentDate } from '@/utils/utils';
@@ -25,6 +26,7 @@ export default function BasicMsgInput(props: any) {
     inputOnChange,
     setTooltipVisible,
     changeCompany,
+    changeSupplementReason,
     changeBelongRegionId,
     inputTransportOrderInfo,
     isOneToMultiUnload,
@@ -35,6 +37,7 @@ export default function BasicMsgInput(props: any) {
   const { belongRegionId = null, carrierFlag, orderType } = orderInfo;
   // const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
   const [allCompany, setAllCompany] = useState([]);
+  const [supplementReasonOptions, setSupplementReasonOptions] = useState([]);
   const [allRegions, setAllRegions] = useState([]); // 所有归属大区
   const [loadingPhoneTip, setloadingPhoneTip] = useState('联系方式必填且格式正确');
   const [phoneTip, setPhoneTip] = useState('联系方式必填且格式正确');
@@ -70,11 +73,54 @@ export default function BasicMsgInput(props: any) {
     getCompanyOptions();
     // getAllFactory();
     getUserRegionList();
+    getOrderType({dictType: 'feed_supplement_reason'}).then((res: any) => {
+      if (res.code == 200) {
+        setSupplementReasonOptions(res.rows);
+      }
+    });
   }, []);
   return (
     <div className={styles.basicMsgWarp}>
       <table className={styles.myTable}>
         <tbody>
+          <tr>
+            <td>补录事由</td>
+            <td>
+              <Select
+                showSearch
+                value={orderInfo.supplementReason}
+                placeholder="请选择"
+                allowClear
+                options={supplementReasonOptions}
+                onChange={(e: any) => {
+                  changeSupplementReason(e, supplementReasonOptions);
+                }}
+                fieldNames={{ label: 'dictLabel', value: 'dictValue' }}
+                filterOption={(input, option: any) =>
+                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                className={styles.inputItem}
+                status={!orderInfo.supplementReason ? 'error' : ''}
+              />
+            </td>
+            {(orderInfo.supplementReasonDesc && orderInfo.supplementReasonDesc.startsWith('其他')) ? <><td></td>
+            <td>
+              <Input
+                disabled={!editable}
+                title={orderInfo.supplementReasonContent}
+                maxLength={50}
+                value={orderInfo.supplementReasonContent}
+                placeholder="请输入"
+                onChange={(e) => {
+                  inputOnChange(e.target.value, 'supplementReasonContent');
+                }}
+                className={styles.inputItem}
+                status={!editable || orderInfo.supplementReasonContent ? '' : 'error'}
+              />
+            </td></> : ''}
+            <td>业务类型</td>
+            <td>饲料运输单</td>
+          </tr>
           <tr>
             <td>装货场</td>
             <td>

@@ -6,7 +6,7 @@ import BasicMagFeed from './components/BasicMagFeed';
 import GoodsTable from './components/GoodsTable';
 import DispatchIndex from './components/dispatch/Index';
 import styles from './dispatchStyle.less';
-import { createOrder, createOrderSchedule, checkCarCarrierDriverBatch } from '@/services/Logistics';
+import { createFeedOrder, createOrderSchedule, checkCarCarrierDriverBatch } from '@/services/Logistics';
 import { Loading } from '@/components/Loading';
 import { history } from 'umi';
 import ScheduleSuccess from '@/components/OrderDialog/ScheduleSuccess';
@@ -250,7 +250,7 @@ export default function DispatchPage(props: any) {
       setSaveConfirm(false);
       setLoading(true);
       const params = handleParams(orderDetail);
-      const result: any = await createOrder(params);
+      const result: any = await createFeedOrder(params);
       setLoading(false);
       if (result.code !== 200) {
         message.error(result.msg);
@@ -535,21 +535,21 @@ export default function DispatchPage(props: any) {
         <GoodsTable {...goodsProps} />
         {/* 按钮组 */}
         <Space size={20} className={styles.btnGroup}>
-          <Button
+          {/* <Button
             type="primary"
             onClick={() => {
               preSubmit('schedule');
             }}
           >
             订单调度
-          </Button>
+          </Button> */}
           <Button
             type="primary"
             onClick={() => {
               preSubmit('edit');
             }}
           >
-            保存
+            提交
           </Button>
           <Button
             type="primary"
