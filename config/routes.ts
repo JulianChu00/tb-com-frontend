@@ -226,8 +226,14 @@ export default [
           {
             path: '/logistics/order/createOrder',
             hideInMenu: true,
-            name: '新增订单',
+            name: '新增猪只订单',
             component: './logistics/orderListManage/CreateOrder',
+          },
+          {
+            path: '/logistics/order/createFeedOrder',
+            hideInMenu: true,
+            name: '新增饲料订单',
+            component: './logistics/orderListManage/CreateFeedOrder',
           },
         ],
       },
