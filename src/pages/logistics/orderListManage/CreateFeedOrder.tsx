@@ -43,6 +43,7 @@ export default function DispatchPage(props: any) {
         belongRegionId: `${dept?.deptId}`,
         belongRegion: dept?.deptName,
         orderType: '1',
+        orderTypeDesc: '饲料运输订单',
       },
     }),
   );
@@ -575,13 +576,13 @@ export default function DispatchPage(props: any) {
           <p>确认请点击【确认】，若误操作请【取消】！</p>
         </Modal>
         <Modal
-          title="确认保存订单"
+          title="确认提交订单"
           visible={saveConfirm}
           centered={true}
           onOk={handleSave}
           onCancel={() => setSaveConfirm(false)}
         >
-          <p>保存后即可生成新的待调度订单，是否确认保存？</p>
+          <p>提交后即可生成新的待调度订单，是否确认提交？</p>
         </Modal>
         <Modal
           title="确认取消订单"
@@ -590,7 +591,7 @@ export default function DispatchPage(props: any) {
           onOk={() => history.go(-1)}
           onCancel={cancelCancel}
         >
-          <p>退出后页面数据将不会保存，是否确认退出？</p>
+          <p>退出后页面数据将不会提交，是否确认退出？</p>
           <p>退出请点击【确认】，若误操作请【取消】！</p>
         </Modal>
       </div>
