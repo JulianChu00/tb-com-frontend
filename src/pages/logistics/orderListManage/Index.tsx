@@ -2423,6 +2423,9 @@ export default function OrderListManage(props: any) {
           </Space>
         }
         toolBarRender={() => [
+          <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateOrder}>
+            新增饲料订单申请
+          </Button>,
           <Button
             key="specil"
             style={{ background: '#87d068', color: '#fff' }}
@@ -2431,7 +2434,7 @@ export default function OrderListManage(props: any) {
             特殊订单
           </Button>,
           <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateOrder}>
-            新增订单
+            新增猪只订单
           </Button>,
           <Button
             key="delete"
