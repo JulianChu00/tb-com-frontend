@@ -218,6 +218,12 @@ export default [
             component: './logistics/orderListManage/DispatchPage',
           },
           {
+            path: '/logistics/order/dispatchFeed',
+            hideInMenu: true,
+            name: '饲料订单调度',
+            component: './logistics/orderListManage/DispatchFeedPage',
+          },
+          {
             path: '/logistics/order/anotherorder',
             hideInMenu: true,
             name: '订单调度',
