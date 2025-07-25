@@ -185,6 +185,13 @@ export default function OrderListManage(props: any) {
       query: { orderNo, from: 'orderList' },
     });
   };
+  const toFeedOrderDetail = (orderNo: any) => {
+    sessionStorage.setItem('alive', '1');
+    history.push({
+      pathname: '/logistics/order/dispatchFeed',
+      query: { orderNo, from: 'orderList' },
+    });
+  };
   // 跳转详情页并聚焦编辑项
   const toOrderDetailAndEdit = ({ orderNo }: any, focus: string) => {
     sessionStorage.setItem('alive', '1');
@@ -193,7 +200,15 @@ export default function OrderListManage(props: any) {
       query: { orderNo, from: 'orderList', focus },
     });
   };
-  // 新增订单
+  // 新增饲料订单
+  const toCreateFeedOrder = () => {
+    sessionStorage.setItem('alive', '1');
+    history.push({
+      pathname: '/logistics/order/createFeedOrder',
+      query: { from: 'orderList' },
+    });
+  };
+  // 新增猪只订单
   const toCreateOrder = () => {
     sessionStorage.setItem('alive', '1');
     history.push({
@@ -760,11 +775,19 @@ export default function OrderListManage(props: any) {
                             width: 900,
                             okText: '关闭',
                             onOk: () => { 
-                              toOrderDetail(record.orderNo);
+                              if(record.orderType == '1'){
+                                toFeedOrderDetail(record.orderNo);
+                              }else{
+                                toOrderDetail(record.orderNo);
+                              }
                             },
                           });
                         } else {
-                          toOrderDetail(record.orderNo);
+                          if(record.orderType == '1'){
+                            toFeedOrderDetail(record.orderNo);
+                          }else{
+                            toOrderDetail(record.orderNo);
+                          }
                         }
                       }}
                     />
@@ -1567,11 +1590,19 @@ export default function OrderListManage(props: any) {
                           width: 900,
                           okText: '关闭',
                           onOk: () => { 
-                            toOrderDetail(record.orderNo);
+                            if(record.orderType == '1'){
+                              toFeedOrderDetail(record.orderNo);
+                            }else{
+                              toOrderDetail(record.orderNo);
+                            }
                           },
                         });
                       } else {
-                        toOrderDetail(record.orderNo);
+                        if(record.orderType == '1'){
+                          toFeedOrderDetail(record.orderNo);
+                        }else{
+                          toOrderDetail(record.orderNo);
+                        }
                       }
                     }}
                   />
@@ -2423,6 +2454,9 @@ export default function OrderListManage(props: any) {
           </Space>
         }
         toolBarRender={() => [
+          <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateFeedOrder}>
+            新增饲料订单申请
+          </Button>,
           <Button
             key="specil"
             style={{ background: '#87d068', color: '#fff' }}
@@ -2431,7 +2465,7 @@ export default function OrderListManage(props: any) {
             特殊订单
           </Button>,
           <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateOrder}>
-            新增订单
+            新增猪只订单
           </Button>,
           <Button
             key="delete"

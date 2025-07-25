@@ -13,7 +13,7 @@ import {
   UploadOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
-import { Space, Button, Modal, message, Input, Upload, Image, Checkbox } from 'antd';
+import { Space, Button, Modal, message, Input, Upload, Select, Image, Checkbox } from 'antd';
 import { history } from 'umi';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMag from '../orderListManage/components/BasicMag';
@@ -42,7 +42,7 @@ import {
 import { Loading } from '@/components/Loading';
 import AbnormalModal from '@/components/OrderDialog/AbnormalModal';
 import type { RcFile, UploadFile, UploadProps } from 'antd/es/upload/interface';
-import { uploadPictures } from '@/services/Basic';
+import { uploadPictures, getCompanyOrigin } from '@/services/Basic';
 import _ from 'lodash';
 import { getAllLevelLoadingFactory } from '@/services/Common';
 import TimeLine from '../orderListManage/components/TimeLine';
@@ -110,6 +110,7 @@ export default function TransportOrderDetail(props: object) {
   const [abnormalList, setAbnormalList] = useState([]); // 连续性里程校对列表
   const [settleList, setSettleList] = useState([]); // 确认信息后生成的结算单列表
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [companyList, setCompanyList] = useState([]); // 所属公司下拉
   const [returnModal, setReturnModal] = useState(false);
   const [nextLoading, setNextLoading] = useState(false);
   const [allLevelLoadingFactory, setAllLevelLoadingFactory] = useState([]); // 所有装卸货场数据
@@ -120,6 +121,7 @@ export default function TransportOrderDetail(props: object) {
   const [backSignFlag, setBackSignFlag] = useState(0);
   const [ruleItem, setRuleItem] = useState(null);
   const [userOptions, setUserOptions] = useState([]);
+  const [confirmVehicleInfo, setConfirmVehicleObjInfo] = useState({})
 
   const toSettlePage = ({ remark, settleNo, settleTypeCode }: any) => {
     return `${location.origin}/#/${mapList[remark][settleTypeCode]}?from=transportDetail&settleNo=${settleNo}`;
@@ -129,6 +131,12 @@ export default function TransportOrderDetail(props: object) {
     getAllLevelLoadingFactory().then((res: any) => {
       setAllLevelLoadingFactory(res.data || []);
     });
+  };
+  // 获取所属公司
+  const getCompanyList = async () => {
+    const res: any = (await getCompanyOrigin()) || {};
+    const data = res.data;
+    setCompanyList(data);
   };
   // 获取结算数据
   const getSettleData = (ruleData: any) => {
@@ -197,6 +205,12 @@ export default function TransportOrderDetail(props: object) {
         : !carrierRule || JSON.stringify(carrierRule) == '{}'
         ? carrierRegionRule
         : carrierRule; //.      结算规则
+      setConfirmVehicleObjInfo({
+        carrierId: parseInt(transportOrderVehicle[0].carrierId),
+        carrierName: transportOrderVehicle[0].carrierName,
+        manageCompanyCode: parseInt(transportOrderVehicle[0].manageCompanyCode),
+        manageCompanyDesc: transportOrderVehicle[0].manageCompanyDesc,
+      })
 
       const settleRuleFixedFeeDTOList = defaultRule.settleRuleFixedFeeDTOList;
       // 找出吨位运费
@@ -372,6 +386,7 @@ export default function TransportOrderDetail(props: object) {
     getListByDict();
     getOrderDetail();
     getAllFactory();
+    getCompanyList();
     window.scrollTo({ top: 0 }); // 勿删
     return () => {
       saveReason = '';
@@ -609,6 +624,7 @@ export default function TransportOrderDetail(props: object) {
         transportOrderInfo,
         orderGoods,
         transportGoodsList,
+        ...confirmVehicleInfo
       });
       setLoading(false);
       if (result.code != 200) {
@@ -1259,6 +1275,52 @@ export default function TransportOrderDetail(props: object) {
             &nbsp;系统未查询到符合条件的计费规则，请检查和补充！！
           </p>
         ) : null}
+        <div>
+          结算-承运商所属公司：
+          <Select
+            showSearch
+            style={{ width: '300px' }}
+            options={companyList}
+            value={confirmVehicleInfo.carrierId}
+            labelInValue={true}
+            fieldNames={{ label: 'company', value: 'companyId' }}
+            filterOption={(input, option) => {
+              return (option?.company ?? '').includes(input);
+            }}
+            onChange={(option) => {
+              const companyObj = companyList.find((item) => item.companyId == option.value)
+              const obj = {
+                ...confirmVehicleInfo,
+                carrierId: option.value,
+                carrierName: companyObj?.company,
+              }
+              setConfirmVehicleObjInfo(obj)
+            }}
+          />
+        </div>
+        <div style={{ marginTop: '12px' }}>
+          结算-承运商管理公司：
+          <Select
+            showSearch
+            style={{ width: '300px' }}
+            options={companyList}
+            value={confirmVehicleInfo.manageCompanyCode}
+            labelInValue={true}
+            fieldNames={{ label: 'company', value: 'companyId' }}
+            filterOption={(input, option) => {
+              return (option?.company ?? '').includes(input);
+            }}
+            onChange={(option) => {
+              const companyObj = companyList.find((item) => item.companyId == option.value)
+              const obj = {
+                ...confirmVehicleInfo,
+                manageCompanyCode: option.value,
+                manageCompanyDesc: companyObj?.company,
+              }
+              setConfirmVehicleObjInfo(obj)
+            }}
+          />
+        </div>
       </Modal>
       {/* 确认信息/取消订单后弹窗 */}
       <Modal
