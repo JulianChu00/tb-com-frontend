@@ -10,7 +10,7 @@ import { useState, useEffect, useRef } from 'react';
 import { ApartmentOutlined, LeftOutlined, WarningOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message, notification, Form, Tooltip } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
-import BasicMag from './components/BasicMag';
+import BasicMagFeed from './components/BasicMagFeed';
 import BasicMsgCollapse from './components/BasicMsgCollapse';
 import GoodsTable from './components/GoodsTable';
 import DispatchIndex from './components/dispatch/Index';
@@ -125,9 +125,9 @@ export default function DispatchPage(props: object) {
     }
 
     // 是否可编辑
-    const editable =
-      ['1', '2', '4'].includes(result.data.orderInfo?.orderStatus) ||
-      (result.data.orderInfo?.dataStatus == '2' && result.data?.orderInfo?.mergeStatus != 1) || specialOrderFlag == 1;
+    const editable = (from != 'auditManage') && 
+      (['1', '2', '4'].includes(result.data.orderInfo?.orderStatus) ||
+      (result.data.orderInfo?.dataStatus == '2' && result.data?.orderInfo?.mergeStatus != 1) || specialOrderFlag == 1);
 
     result.data.orderInfo.belongRegionId = result.data.orderInfo?.deptNo;
     result.data.orderInfo.belongRegion = result.data.orderInfo?.deptName;
@@ -412,8 +412,8 @@ export default function DispatchPage(props: object) {
     detailInfo: orderDetail || {},
     updateData,
     editable:
-      ['1', '2', '4'].includes(orderStatusObj.orderStatus) ||
-      (orderStatusObj.dataStatus == '2' && orderDetail?.orderInfo?.mergeStatus != 1) || specialOrderFlag == 1,
+      (from != 'auditManage') && (['1', '2', '4'].includes(orderStatusObj.orderStatus) ||
+      (orderStatusObj.dataStatus == '2' && orderDetail?.orderInfo?.mergeStatus != 1) || specialOrderFlag == 1),
     from,
     allLevelLoadingFactory,
     specialRoles,
@@ -1410,6 +1410,9 @@ export default function DispatchPage(props: object) {
           </div>
         </Space>
 
+        {/* 基础信息 */}
+        <BasicMagFeed {...basicProps} />
+        
         {/* 调度信息 */}
         {Object.keys(orderStatusObj || {}).length > 0 ? (
           <DispatchIndex {...orderDetailProps} />
@@ -1417,8 +1420,6 @@ export default function DispatchPage(props: object) {
           <></>
         )}
 
-        {/* 基础信息 */}
-        <BasicMag {...basicProps} />
 
         {/* 货物信息 */}
         <GoodsTable {...goodsProps} />
@@ -1434,7 +1435,8 @@ export default function DispatchPage(props: object) {
         <Space size={20} className={styles.btnGroup}>
           {/* 不能是特殊订单 */}
           {/* {orderDetail?.backOrder == 1 && preOrderFlag != 2 ? ( */}
-          {orderDetail?.backOrder == 1 ? (
+          { from == 'auditManage' ? null : 
+            <>{orderDetail?.backOrder == 1 ? (
             <Button
               type="primary"
               onClick={() => {
@@ -1553,6 +1555,7 @@ export default function DispatchPage(props: object) {
               取消订单
             </Button>
           ) : null}
+          </>}
           <Button
             type="primary"
             onClick={() => {

@@ -87,6 +87,7 @@ export default function BasicMsgInput(props: any) {
             <td>补录事由</td>
             <td>
               <Select
+                disabled={!editable}
                 showSearch
                 value={orderInfo.supplementReason}
                 placeholder="请选择"
@@ -418,8 +419,8 @@ export default function BasicMsgInput(props: any) {
                 status={!belongRegionId && specialRoles ? 'error' : ''}
               />
             </td>
-            <td style={{ display: from == 'orderList' ? 'none' : 'table-cell' }}>外部客户运输单</td>
-            <td style={{ display: from == 'orderList' ? 'none' : 'table-cell' }}>
+            <td style={{ display: ['orderList', 'auditManage'].includes(from) ? 'none' : 'table-cell' }}>外部客户运输单</td>
+            <td style={{ display: ['orderList', 'auditManage'].includes(from) ? 'none' : 'table-cell' }}>
               <Checkbox
                 disabled={!specialRoles}
                 checked={transportOrderInfo?.externalCustomerSwitch == '1' ? true : false}

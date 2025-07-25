@@ -25,7 +25,7 @@ export default function OrderHeaderType(props:any) {
   return (
     <Divider>
     <div id="baseMode" style={{ display: 'flex', alignItems: 'center' }}>
-      {from == 'orderList' ? (
+      {['orderList', 'auditManage'].includes(from) ? (
         <div>订单编号：{orderInfo.orderNo || '--'}</div>
       ) : (
         <div>
@@ -42,7 +42,7 @@ export default function OrderHeaderType(props:any) {
           </span>
         </div>
       )}
-      <div style={{ display: from == 'orderList' ? 'block' : 'none' }}>
+      <div style={{ display: ['orderList', 'auditManage'].includes(from) ? 'block' : 'none' }}>
         <span style={{ marginLeft: 8 }}>业务类型：</span>
         <span>
           <Select

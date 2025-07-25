@@ -185,6 +185,13 @@ export default function OrderListManage(props: any) {
       query: { orderNo, from: 'orderList' },
     });
   };
+  const toFeedOrderDetail = (orderNo: any) => {
+    sessionStorage.setItem('alive', '1');
+    history.push({
+      pathname: '/logistics/order/dispatchFeed',
+      query: { orderNo, from: 'orderList' },
+    });
+  };
   // 跳转详情页并聚焦编辑项
   const toOrderDetailAndEdit = ({ orderNo }: any, focus: string) => {
     sessionStorage.setItem('alive', '1');
@@ -768,11 +775,19 @@ export default function OrderListManage(props: any) {
                             width: 900,
                             okText: '关闭',
                             onOk: () => { 
-                              toOrderDetail(record.orderNo);
+                              if(record.orderType == '1'){
+                                toFeedOrderDetail(record.orderNo);
+                              }else{
+                                toOrderDetail(record.orderNo);
+                              }
                             },
                           });
                         } else {
-                          toOrderDetail(record.orderNo);
+                          if(record.orderType == '1'){
+                            toFeedOrderDetail(record.orderNo);
+                          }else{
+                            toOrderDetail(record.orderNo);
+                          }
                         }
                       }}
                     />
@@ -1575,11 +1590,19 @@ export default function OrderListManage(props: any) {
                           width: 900,
                           okText: '关闭',
                           onOk: () => { 
-                            toOrderDetail(record.orderNo);
+                            if(record.orderType == '1'){
+                              toFeedOrderDetail(record.orderNo);
+                            }else{
+                              toOrderDetail(record.orderNo);
+                            }
                           },
                         });
                       } else {
-                        toOrderDetail(record.orderNo);
+                        if(record.orderType == '1'){
+                          toFeedOrderDetail(record.orderNo);
+                        }else{
+                          toOrderDetail(record.orderNo);
+                        }
                       }
                     }}
                   />

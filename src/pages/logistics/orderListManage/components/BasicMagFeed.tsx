@@ -293,7 +293,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
       allRegions.find((item: any) => {
         return item.deptId == v;
       }) || {};
-    if (from === 'orderList') {
+    if (['orderList', 'auditManage'].includes(from)) {
       updateData(
         {
           ...orderInfo,
