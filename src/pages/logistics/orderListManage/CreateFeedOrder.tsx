@@ -582,7 +582,7 @@ export default function DispatchPage(props: any) {
           onOk={handleSave}
           onCancel={() => setSaveConfirm(false)}
         >
-          <p>提交后即可生成新的待调度订单，是否确认提交？</p>
+          <p>是否确认OA提审？</p>
         </Modal>
         <Modal
           title="确认取消订单"
