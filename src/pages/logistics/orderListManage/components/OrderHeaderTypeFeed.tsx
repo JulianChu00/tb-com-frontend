@@ -18,7 +18,7 @@ export default function OrderHeaderType(props:any) {
 
     const toOrderDetail = () => {
       history.push({
-        pathname: '/logistics/order/dispatch',
+        pathname: '/logistics/order/dispatchFeed',
         query: { orderNo: orderInfo.orderNo, from: 'orderList' },
       });
     };
