@@ -259,7 +259,7 @@ export default function DispatchPage(props: any) {
       }
       message.success(result.msg);
       history.replace({
-        pathname: '/logistics/order/dispatch',
+        pathname: '/logistics/order/dispatchFeed',
         query: { orderNo: result.data, from: 'orderList' },
       });
     } catch (err) {
