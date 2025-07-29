@@ -11,8 +11,8 @@ import { ApartmentOutlined, LeftOutlined, WarningOutlined } from '@ant-design/ic
 import { Space, Button, Modal, message, notification, Form, Tooltip } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMagFeed from './components/BasicMagFeed';
-import BasicMsgCollapse from './components/BasicMsgCollapse';
-import GoodsTable from './components/GoodsTable';
+import BasicMsgCollapseFeed from './components/BasicMsgCollapseFeed';
+import GoodsTableFeed from './components/GoodsTableFeed';
 import DispatchIndex from './components/dispatch/Index';
 import styles from './dispatchStyle.less';
 import {
@@ -1422,11 +1422,11 @@ export default function DispatchPage(props: object) {
 
 
         {/* 货物信息 */}
-        <GoodsTable {...goodsProps} />
+        <GoodsTableFeed {...goodsProps} />
 
         {/* 一车多卸基础信息 */}
         {orderDetail?.isOneToMultiUnload && ['1', '4'].includes(orderStatusObj.orderStatus) ? (
-          <BasicMsgCollapse {...basicProps} />
+          <BasicMsgCollapseFeed {...basicProps} />
         ) : (
           ''
         )}
