@@ -609,23 +609,45 @@ export default function TransportOrderDetail(props: object) {
       transportOrderInfo.emptyMileage = null;
       // transportOrderVehicle[0].dispatcherAudit
       setLoading(true);
-      const result: any = await confirmTransportOrder({
-        mileageAndFeeInfo: {
-          ...mileageAndFeeInfo,
-          journeyInfo: {
-            ...mileageAndFeeInfo.journeyInfo,
-            fillInMileage: getFillInMileage(),
+
+      let reqParams = null;
+      if (transportOrderInfo?.orderType == '1') { 
+        reqParams = {
+          mileageAndFeeInfo: {
+            ...mileageAndFeeInfo,
+            journeyInfo: {
+              ...mileageAndFeeInfo.journeyInfo,
+              fillInMileage: getFillInMileage(),
+            },
           },
-        },
-        dispatcherAudit:
-          Array.isArray(transportOrderVehicle) && transportOrderVehicle.length
-            ? transportOrderVehicle[0].dispatcherAudit && transportOrderVehicle[0].dispatcherAudit
-            : 0,
-        transportOrderInfo,
-        orderGoods,
-        transportGoodsList,
-        ...confirmVehicleInfo
-      });
+          dispatcherAudit:
+            Array.isArray(transportOrderVehicle) && transportOrderVehicle.length
+              ? transportOrderVehicle[0].dispatcherAudit && transportOrderVehicle[0].dispatcherAudit
+              : 0,
+          transportOrderInfo,
+          orderGoods,
+          transportGoodsList,
+        };
+      } else {
+        reqParams = {
+          mileageAndFeeInfo: {
+            ...mileageAndFeeInfo,
+            journeyInfo: {
+              ...mileageAndFeeInfo.journeyInfo,
+              fillInMileage: getFillInMileage(),
+            },
+          },
+          dispatcherAudit:
+            Array.isArray(transportOrderVehicle) && transportOrderVehicle.length
+              ? transportOrderVehicle[0].dispatcherAudit && transportOrderVehicle[0].dispatcherAudit
+              : 0,
+          transportOrderInfo,
+          orderGoods,
+          transportGoodsList,
+          ...confirmVehicleInfo
+        };
+      }
+      const result: any = await confirmTransportOrder(reqParams);
       setLoading(false);
       if (result.code != 200) {
         message.error(result.msg);
@@ -1275,6 +1297,7 @@ export default function TransportOrderDetail(props: object) {
             &nbsp;系统未查询到符合条件的计费规则，请检查和补充！！
           </p>
         ) : null}
+        {orderDetail?.transportOrderInfo?.orderType == '1'? null : <>
         <div>
           结算-承运商所属公司：
           <Select
@@ -1321,6 +1344,7 @@ export default function TransportOrderDetail(props: object) {
             }}
           />
         </div>
+        </>}
       </Modal>
       {/* 确认信息/取消订单后弹窗 */}
       <Modal
