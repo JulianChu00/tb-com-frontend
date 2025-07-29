@@ -3,7 +3,7 @@ import { LeftOutlined } from '@ant-design/icons';
 import { Space, Button, Modal, message } from 'antd';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import BasicMagFeed from './components/BasicMagFeed';
-import GoodsTable from './components/GoodsTable';
+import GoodsTableFeed from './components/GoodsTableFeed';
 import DispatchIndex from './components/dispatch/Index';
 import styles from './dispatchStyle.less';
 import { createFeedOrder, createOrderSchedule, checkCarCarrierDriverBatch } from '@/services/Logistics';
@@ -533,7 +533,7 @@ export default function DispatchPage(props: any) {
         {/* 调度信息 */}
         <DispatchIndex {...orderDetailProps} />
         {/* 货物信息 */}
-        <GoodsTable {...goodsProps} />
+        <GoodsTableFeed {...goodsProps} />
         {/* 按钮组 */}
         <Space size={20} className={styles.btnGroup}>
           {/* <Button
