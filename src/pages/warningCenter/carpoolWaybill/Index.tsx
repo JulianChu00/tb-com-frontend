@@ -1,17 +1,9 @@
-/*
- * @fileTile: 角色管理
- * @Description:
- * @Autor: zsf
- * @Date: 2022-07-13 09:49:08
- * @LastEditTime: 2024-01-23 11:21:26
- */
-
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Tag } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { fileTypeList, orderStatusList, PAGE_PROPS } from '@/utils/common';
+import { orderStatusList, PAGE_PROPS } from '@/utils/common';
 import { getFormatDate, exportData } from '@/utils/utils';
 import { getFileList } from '@/services/Logistics';
 import { useModel } from 'umi';
@@ -32,19 +24,64 @@ export default function FileManage(props: any) {
 
   const columns = [
     {
-      title: '文件名称',
+      title: '序号',
+      dataIndex: 'index', // 这里不实际使用 dataIndex，只是为了示意
+      key: 'index',
+      width: 60,
+      search: false,
+      render: (_: any, record: any, index: any) => index + 1, // 使用 index 来生成序号
+    },
+    {
+      title: '运单号',
       ellipsis: true,
       dataIndex: 'fileName',
       width: 200,
       align: 'center',
     },
     {
-      title: '文件类型',
+      title: '装货场',
       width: 100,
       ellipsis: true,
       dataIndex: 'fileType',
-      valueType: 'select',
       align: 'center',
+      renderText: (text: string, record: any) => {
+        return <span>{record.fileTypeTxt}</span>;
+      },
+    },
+    {
+      title: '卸货场',
+      width: 200,
+      search: false,
+      ellipsis: true,
+      align: 'center',
+      dataIndex: 'filePath',
+    },
+    {
+      title: '车牌号',
+      width: 200,
+      ellipsis: true,
+      dataIndex: 'fileCreateTime',
+      align: 'center',
+      render: (text: any, record: any) => {
+        return <span>{getFormatDate(record.fileCreateTime)}</span>;
+      },
+    },
+    {
+      title: '驾驶员-联系方式',
+      ellipsis: true,
+      width: 150,
+      dataIndex: 'fileCreateName',
+      align: 'center',
+      search: false,
+    },
+    {
+      title: '当前运单状态',
+      ellipsis: true,
+      width: 150,
+      dataIndex: 'searchValue',
+      key: 'searchValue',
+      align: 'center',
+      valueType: 'select',
       fieldProps: {
         showSearch: true,
         options: fileUploadType,
@@ -56,60 +93,16 @@ export default function FileManage(props: any) {
         filterOption: (input, option) =>
           (option?.dictLabel ?? '').toLowerCase().includes(input.toLowerCase()),
       },
-
-      renderText: (text: string, record: any) => {
-        return <span>{record.fileTypeTxt}</span>;
-      },
     },
     {
-      title: '文件路径',
-      width: 200,
-      search: false,
-      ellipsis: true,
-      align: 'center',
-      dataIndex: 'filePath',
-    },
-    {
-      title: '创建时间',
-      width: 200,
-      ellipsis: true,
-      dataIndex: 'fileCreateTime',
-      align: 'center',
-      valueType: 'dateRange',
-      render: (text: any, record: any) => {
-        return <span>{getFormatDate(record.fileCreateTime)}</span>;
-      },
-    },
-    {
-      title: '创建人',
-      ellipsis: true,
-      width: 150,
-      dataIndex: 'fileCreateName',
-      align: 'center',
-      search: false,
-    },
-    {
-      title: '创建人',
-      ellipsis: true,
-      width: 150,
-      dataIndex: 'searchValue',
-      key: 'searchValue',
-      align: 'center',
-      hideInTable: true,
-      fieldProps: {
-        placeholder: '姓名或工号模糊搜索',
-      },
-    },
-    {
-      title: '工号',
-      search: false,
+      title: '拼车任务单号',
       ellipsis: true,
       width: 100,
       align: 'center',
       dataIndex: 'employeeNo',
     },
     {
-      title: '所属组织',
+      title: '拼车任务起点',
       search: false,
       ellipsis: true,
       width: 100,
@@ -117,11 +110,19 @@ export default function FileManage(props: any) {
       dataIndex: 'employeeOrg',
     },
     {
-      title: '状态',
+      title: '拼车任务卸货点',
+      search: false,
+      ellipsis: true,
+      width: 100,
+      align: 'center',
+      dataIndex: 'employeeOrg',
+    },
+    {
+      title: '创建时间',
       ellipsis: true,
       width: 100,
       dataIndex: 'fileStatus',
-      valueType: 'radio',
+      valueType: 'dateRange',
       valueEnum: orderStatusList,
       align: 'center',
       initialValue: '0',
@@ -134,7 +135,7 @@ export default function FileManage(props: any) {
       },
     },
     {
-      title: '查看异常',
+      title: '创建人',
       search: false,
       ellipsis: true,
       align: 'center',
@@ -156,17 +157,38 @@ export default function FileManage(props: any) {
         }
       },
     },
-
+    {
+      title: '拼车状态',
+      search: false,
+      ellipsis: true,
+      align: 'center',
+      width: 100,
+      dataIndex: 'orderTotalNumber',
+      renderText: (text: string, record: any) => {
+        const { fileStatus } = record;
+        if (fileStatus !== 1) {
+          return (
+            <span
+              style={{ textDecorationLine: 'underline', cursor: 'pointer' }}
+              onClick={() => {
+                handleCheckFile(record);
+              }}
+            >
+              查看异常数据
+            </span>
+          );
+        }
+      },
+    },
     {
       title: '操作',
-      width: 200,
+      width: 120,
       dataIndex: 'actionMan',
       key: 'action',
       fixed: 'right',
       align: 'center',
       search: false,
       render: (text: string, record: any) => {
-        const { fileStatus, filePath } = record;
         return (
           <div>
             <Button
@@ -175,33 +197,8 @@ export default function FileManage(props: any) {
                 handleExportSourceFile(record.filePath, record.fileName);
               }}
             >
-              源文件
+              取消拼车
             </Button>
-            {fileStatus === 1 ? (
-              <Button
-                type="link"
-                onClick={() => {
-                  handleExport(record);
-                }}
-              >
-                导出
-              </Button>
-            ) : (
-              <Button
-                type="link"
-                onClick={() => {
-                  if (!record.fileAbnormalPath) {
-                    message.warning('暂无下载数据');
-                    return;
-                  }
-                  handleExportSourceFile(record.fileAbnormalPath, `${record.fileName}_error`);
-
-                  // handleExport(record);
-                }}
-              >
-                下载
-              </Button>
-            )}
           </div>
         );
       },
@@ -288,6 +285,7 @@ export default function FileManage(props: any) {
         scroll={{ x: 1200 }}
         search={{
           defaultCollapsed: false, //默认是否关闭 false:默认展开
+          labelWidth: 100,
         }}
         request={(params) => {
           setLoading(true);
