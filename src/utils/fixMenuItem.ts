@@ -77,6 +77,12 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
       component: './logistics/orderListManage/DispatchPage',
     },
     {
+      path: '/logistics/order/dispatchFeed',
+      hideInMenu: true,
+      name: '饲料订单调度',
+      component: './logistics/orderListManage/DispatchFeedPage',
+    },
+    {
       path: '/logistics/order/anotherorder',
       hideInMenu: true,
       name: '订单调度',
@@ -149,8 +155,14 @@ export const fixMenuItem = (data: MenuDataItem[]) => {
     {
       path: '/logistics/order/createOrder',
       hideInMenu: true,
-      name: '新增订单',
+      name: '新增猪只订单',
       component: './logistics/orderListManage/CreateOrder',
+    },
+    {
+      path: '/logistics/order/createFeedOrder',
+      hideInMenu: true,
+      name: '新增饲料订单',
+      component: './logistics/orderListManage/CreateFeedOrder',
     },
     {
       path: '/logistics/coldTransportOrder/detail',

@@ -19,7 +19,7 @@ export default function Index(props: any) {
     <>
       <Divider>调度信息</Divider>
       {/* 调度信息查看 */}
-      {from == 'orderList' ? (
+      {['orderList', 'auditManage'].includes(from) ? (
         <>
           {/* 车辆编辑 */}
           <CarTable {...props} />

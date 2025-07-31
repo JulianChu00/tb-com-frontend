@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, message, Space, Form, Popconfirm, Modal } from 'antd';
 import moment from 'moment';
-import { useModel } from 'umi';
+import { history, useModel } from 'umi';
 import _ from 'lodash';
 
 import { GridContent } from '@ant-design/pro-layout';
@@ -202,7 +202,22 @@ export default function Index(props: any) {
       key: 'auditContent',
       renderText: (text: string, record: any) => {
         return (
-          <span className={styles.viewDetail} onClick={() => viewDetail(record, '')}>
+          <span className={styles.viewDetail} onClick={() => {
+            if (record.auditTargetType == 10) {
+              sessionStorage.setItem('alive', '1');
+              const orderObj = JSON.parse(record.auditContentDesc) || {}
+              const orderNo = orderObj && orderObj.jsonObject && orderObj.jsonObject.orderInfo && orderObj.jsonObject.orderInfo.orderNo
+              console.log('orderNo', orderNo)
+              if (orderNo) {
+                history.push({
+                  pathname: '/logistics/order/dispatchFeed',
+                  query: { orderNo, from: 'auditManage' },
+                });
+              }
+            } else {
+              viewDetail(record, '')
+            }
+          }}>
             {record.auditContent}
           </span>
         );
@@ -216,7 +231,7 @@ export default function Index(props: any) {
       key: 'auditContentDescOld',
       search: false,
       renderText: (text: string, record: any) => {
-        if ([7, 8, 9].includes(record.auditTargetType)) {
+        if ([7, 8, 9, 10].includes(record.auditTargetType)) {
           return '-';
         }
         return (

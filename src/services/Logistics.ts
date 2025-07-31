@@ -121,6 +121,9 @@ export const batchDelete = async (params: any) => {
 export const createOrder = async (params: any) => {
   return await apiPost(`/logistics/order/createOrder`, params);
 };
+export const createFeedOrder = async (params: any) => {
+  return await apiPost(`/logistics/order/createFeedOrder`, params);
+};
 // 创建订单并调度
 export const createOrderSchedule = async (params: any) => {
   return await apiPost(`/logistics/order/createOrderSchedule`, params);

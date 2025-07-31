@@ -77,6 +77,9 @@ function AbnormalWarn(props: any) {
         setLoading(false);
         setAbnormalData({});
       }
+    }).catch(() => {
+      setAbnormalData({});
+      setLoading(false);
     });
   };
 
