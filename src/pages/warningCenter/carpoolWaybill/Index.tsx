@@ -3,19 +3,21 @@ import { Button, message, Tag } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { orderStatusList, PAGE_PROPS } from '@/utils/common';
-import { getFormatDate, exportData } from '@/utils/utils';
-import { getFileList } from '@/services/Logistics';
-import { useModel } from 'umi';
+import { orderStatusList, PAGE_PROPS, DATE_RANGE } from '@/utils/common';
+import { getFormatDate, exportData, getCurrentDate } from '@/utils/utils';
+import { getTransportCarSharingList } from '@/services/Logistics';
+import moment from 'moment';
+// import { useModel } from 'umi';
 
 import AbnormalDataModal from './components/AbnormalDataModal';
 import { LoadingG } from '@/components/Loading';
-export default function FileManage(props: any) {
-  const { initialState } = useModel('@@initialState');
-  const currentUser = initialState?.currentUser?.user;
+export default function CarpoolWaybill(props: any) {
+  // const { initialState } = useModel('@@initialState');
+  // const currentUser = initialState?.currentUser?.user;
 
   const ref = useRef<ActionType>();
   // 表格loading
+  const [queryParams, setQueryParams] = useState<any>({}); //查询参数
   const [loading, setLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false); //导出loading
   const [abnormalModalVisible, setAbnormalModalVisible] = useState(false); //异常数据弹窗
@@ -34,43 +36,42 @@ export default function FileManage(props: any) {
     {
       title: '运单号',
       ellipsis: true,
-      dataIndex: 'fileName',
-      width: 200,
+      dataIndex: 'transportOrderNo',
+      width: 260,
       align: 'center',
     },
     {
       title: '装货场',
-      width: 100,
+      width: 260,
       ellipsis: true,
-      dataIndex: 'fileType',
+      dataIndex: 'loadingFarm',
+      key: 'loadingFarm',
       align: 'center',
-      renderText: (text: string, record: any) => {
-        return <span>{record.fileTypeTxt}</span>;
-      },
+      // renderText: (text: string, record: any) => {
+      //   return <span>{record.fileTypeTxt}</span>;
+      // },
     },
     {
       title: '卸货场',
-      width: 200,
+      width: 260,
       search: false,
       ellipsis: true,
       align: 'center',
-      dataIndex: 'filePath',
+      dataIndex: 'unloadingFarm',
     },
     {
       title: '车牌号',
-      width: 200,
+      width: 100,
       ellipsis: true,
-      dataIndex: 'fileCreateTime',
+      dataIndex: 'carNo',
+      key: 'carNo',
       align: 'center',
-      render: (text: any, record: any) => {
-        return <span>{getFormatDate(record.fileCreateTime)}</span>;
-      },
     },
     {
       title: '驾驶员-联系方式',
       ellipsis: true,
-      width: 150,
-      dataIndex: 'fileCreateName',
+      width: 120,
+      dataIndex: 'driverPhone',
       align: 'center',
       search: false,
     },
@@ -78,8 +79,8 @@ export default function FileManage(props: any) {
       title: '当前运单状态',
       ellipsis: true,
       width: 150,
-      dataIndex: 'searchValue',
-      key: 'searchValue',
+      dataIndex: 'transportStatus',
+      key: 'transportStatus',
       align: 'center',
       valueType: 'select',
       fieldProps: {
@@ -93,45 +94,95 @@ export default function FileManage(props: any) {
         filterOption: (input, option) =>
           (option?.dictLabel ?? '').toLowerCase().includes(input.toLowerCase()),
       },
+      renderText: (text: any, record: any) => {
+        // 司机待接单_1", "司机待发车_2", "运输进行中_3", "运输已完成_4", "订单已取消_5", "订单已失效_6"
+        if (text == 1) {
+          return '司机待接单';
+        } else if (text == 2) {
+          return '司机待发车';
+        } else if (text == 3) {
+          return '运输进行中';
+        } else if (text == 4) {
+          return '运输已完成';
+        } else if (text == 5) {
+          return '订单已取消';
+        } else if (text == 6) {
+          return '订单已失效';
+        }
+        // return <span>{record.fileTypeTxt}</span>;
+      },
     },
     {
       title: '拼车任务单号',
       ellipsis: true,
-      width: 100,
+      width: 200,
       align: 'center',
-      dataIndex: 'employeeNo',
+      dataIndex: 'carSharingOrderNo',
+      key: 'carSharingOrderNo',
     },
     {
       title: '拼车任务起点',
       search: false,
       ellipsis: true,
-      width: 100,
+      width: 260,
       align: 'center',
-      dataIndex: 'employeeOrg',
+      dataIndex: 'carSharingStartPoint',
     },
     {
       title: '拼车任务卸货点',
       search: false,
       ellipsis: true,
-      width: 100,
+      width: 260,
       align: 'center',
-      dataIndex: 'employeeOrg',
+      dataIndex: 'carSharingEndPoint',
     },
+    // {
+    //   title: '创建时间',
+    //   ellipsis: true,
+    //   width: 100,
+    //   dataIndex: 'createTime',
+    //   key: 'createTime',
+    //   valueType: 'dateRange',
+    //   // valueEnum: orderStatusList,
+    //   align: 'center',
+    //   // renderText: (text: number, record: any) => {
+    //   //   const colorData = {
+    //   //     1: '#87d068',
+    //   //     2: '#f50',
+    //   //   };
+    //   //   return <Tag color={colorData[text]}>{record.fileStatusTxt}</Tag>;
+    //   // },
+    // },
+    // {
+    //   title: '创建时间',
+    //   search: false,
+    //   ellipsis: false,
+    //   width: 160,
+    //   align: 'center',
+    //   fieldProps: {
+    //     ranges: { ...DATE_RANGE },
+    //   },
+    //   dataIndex: 'createTime',
+    //   key: 'createTime',
+    //   valueType: 'dateRange',
+    //   initialValue: [
+    //     moment().startOf('month').subtract(3, 'days').format('YYYY-MM-DD'),
+    //     moment().format('YYYY-MM-DD'),
+    //   ],
+    //   render: (text: any, record: any) => {
+    //     return moment(text).format('YYYY-MM-DD HH:mm:ss'); // 输出 "2023-04-01 12:30:00"
+    //   },
+    // },
     {
       title: '创建时间',
+      width: 160,
       ellipsis: true,
-      width: 100,
-      dataIndex: 'fileStatus',
-      valueType: 'dateRange',
-      valueEnum: orderStatusList,
+      dataIndex: 'createTime',
+      key: 'createTime',
       align: 'center',
-      initialValue: '0',
-      renderText: (text: number, record: any) => {
-        const colorData = {
-          1: '#87d068',
-          2: '#f50',
-        };
-        return <Tag color={colorData[text]}>{record.fileStatusTxt}</Tag>;
+      valueType: 'dateRange',
+      render: (text: any, record: any) => {
+        return <span>{getFormatDate(record.createTime)}</span>;
       },
     },
     {
@@ -140,22 +191,22 @@ export default function FileManage(props: any) {
       ellipsis: true,
       align: 'center',
       width: 100,
-      dataIndex: 'orderTotalNumber',
-      renderText: (text: string, record: any) => {
-        const { fileStatus } = record;
-        if (fileStatus !== 1) {
-          return (
-            <span
-              style={{ textDecorationLine: 'underline', cursor: 'pointer' }}
-              onClick={() => {
-                handleCheckFile(record);
-              }}
-            >
-              查看异常数据
-            </span>
-          );
-        }
-      },
+      dataIndex: 'createPerson',
+      // renderText: (text: string, record: any) => {
+      //   const { fileStatus } = record;
+      //   if (fileStatus !== 1) {
+      //     return (
+      //       <span
+      //         style={{ textDecorationLine: 'underline', cursor: 'pointer' }}
+      //         onClick={() => {
+      //           handleCheckFile(record);
+      //         }}
+      //       >
+      //         查看异常数据
+      //       </span>
+      //     );
+      //   }
+      // },
     },
     {
       title: '拼车状态',
@@ -163,22 +214,32 @@ export default function FileManage(props: any) {
       ellipsis: true,
       align: 'center',
       width: 100,
-      dataIndex: 'orderTotalNumber',
-      renderText: (text: string, record: any) => {
-        const { fileStatus } = record;
-        if (fileStatus !== 1) {
-          return (
-            <span
-              style={{ textDecorationLine: 'underline', cursor: 'pointer' }}
-              onClick={() => {
-                handleCheckFile(record);
-              }}
-            >
-              查看异常数据
-            </span>
-          );
+      dataIndex: 'status',
+      renderText: (text: any, record: any) => {
+        // 司机待接单_1", "司机待发车_2", "运输进行中_3", "运输已完成_4", "订单已取消_5", "订单已失效_6"
+            // @Excel(name = "拼车状态", replace = {"已拼车_0", "已取消_1"}, width = 15)
+        if (text == 0) {
+          return '已拼车';
+        } else if (text == 1) {
+          return '已取消';
         }
+        // return <span>{record.fileTypeTxt}</span>;
       },
+      // renderText: (text: string, record: any) => {
+      //   const { fileStatus } = record;
+      //   if (fileStatus !== 1) {
+      //     return (
+      //       <span
+      //         style={{ textDecorationLine: 'underline', cursor: 'pointer' }}
+      //         onClick={() => {
+      //           handleCheckFile(record);
+      //         }}
+      //       >
+      //         查看异常数据
+      //       </span>
+      //     );
+      //   }
+      // },
     },
     {
       title: '操作',
@@ -212,7 +273,7 @@ export default function FileManage(props: any) {
     setFileUploadType(file_upload_type);
   };
   useEffect(() => {
-    getListByDict();
+    // getListByDict();
   }, []);
   // 源文件/下载
   const handleExportSourceFile = (filePath: string, fileName: string) => {
@@ -222,6 +283,26 @@ export default function FileManage(props: any) {
       url: encodeURI(filePath),
     };
     exportData('/logistics/download/excel', params, setExportLoading, `${fileName}`);
+  };
+  const downLoadData = () => {
+    // if (errMsg) {
+    //   message.error(errMsg);
+    //   return;
+    // }
+    setExportLoading(true);
+    queryParams.pageSize = 99999999;
+    let params = queryParams;
+    // if (selectedRowKeys && selectedRowKeys.length) {
+    //   params = {
+    //     ids: selectedRowKeys.join(','),
+    //   };
+    // }
+    exportData(
+      '/logistics/order/exportList',
+      { ...params },
+      setExportLoading,
+      `订单数据-${getCurrentDate('MMDD')}.xlsx`,
+    );
   };
   // 导出
   const handleExport = (record: any) => {
@@ -277,9 +358,13 @@ export default function FileManage(props: any) {
         options={false}
         tableAlertRender={false}
         rowKey="id"
-        postData={(item) => {
+        // postData={(item) => {
+        //   setLoading(false);
+        //   return item;
+        // }}
+        postData={(data) => {
           setLoading(false);
-          return item;
+          return data;
         }}
         pagination={{ ...PAGE_PROPS }}
         scroll={{ x: 1200 }}
@@ -287,9 +372,85 @@ export default function FileManage(props: any) {
           defaultCollapsed: false, //默认是否关闭 false:默认展开
           labelWidth: 100,
         }}
+        toolBarRender={() => [
+          // <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateFeedOrder}>
+          //   新增饲料订单申请
+          // </Button>,
+          // <Button
+          //   key="specil"
+          //   style={{ background: '#87d068', color: '#fff' }}
+          //   onClick={toSpecialOrder}
+          // >
+          //   特殊订单
+          // </Button>,
+          // <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateOrder}>
+          //   新增猪只订单
+          // </Button>,
+          // <Button
+          //   key="delete"
+          //   type="primary"
+          //   disabled={isDelDisabled || hasRole('zcnq')}
+          //   loading={delLoading}
+          //   onClick={() => setDelModal(true)}
+          // >
+          //   异常数据删除
+          // </Button>,
+          // <Button
+          //   key="cancel"
+          //   type="primary"
+          //   disabled={isCancelDisabled}
+          //   loading={cancelLoading}
+          //   onClick={() => setCancelModal(true)}
+          // >
+          //   取消订单
+          // </Button>,
+          // <Button
+          //   key="import"
+          //   type="primary"
+          //   disabled={hasRole('zcnq')}
+          //   onClick={() => {
+          //     setUploadModalVisible(true);
+          //   }}
+          // >
+          //   导入
+          // </Button>,
+          <Button
+            key="export"
+            type="primary"
+            disabled={exportLoading}
+            loading={exportLoading}
+            onClick={() => {
+              downLoadData();
+            }}
+          >
+            导出
+          </Button>
+          // <Button key="downLoad" loading={downLoading} onClick={downloadModelFile}>
+          //   下载模板文件
+          // </Button>,
+          // <Tooltip title="自定义列" key="setting">
+          //   <Popconfirm
+          //     icon={<></>}
+          //     placement="bottomRight"
+          //     showCancel={false}
+          //     title={
+          //       <Transfer
+          //         dataSource={orderDisplayColumns}
+          //         listStyle={{ height: 350, width: 200 }}
+          //         titles={['显示列', '隐藏列']}
+          //         targetKeys={targetKeys}
+          //         onChange={onTransferChange}
+          //         render={(item) => item.title}
+          //       />
+          //     }
+          //   >
+          //     <Button type="link" size="large" icon={<SettingOutlined />} />
+          //   </Popconfirm>
+          // </Tooltip>,
+        ]}
         request={(params) => {
           setLoading(true);
-          const { deptId } = currentUser;
+          // const { deptId } = currentUser;
           params.fileName && (params.fileName = params.fileName.trim());
           const { fileName, current, pageSize, fileCreateTime, fileType, fileStatus, searchValue } =
             params;
@@ -299,13 +460,14 @@ export default function FileManage(props: any) {
             fileName,
             fileType: Number(fileType) ? fileType : '',
             fileStatus: Number(fileStatus) ? fileStatus : '',
-            fileCreateDateStart: fileCreateTime && fileCreateTime.length ? fileCreateTime[0] : '',
-            fileCreateDateEnd: fileCreateTime && fileCreateTime.length ? fileCreateTime[1] : '',
+            startTime: fileCreateTime && fileCreateTime.length ? fileCreateTime[0] : '',
+            endTime: fileCreateTime && fileCreateTime.length ? fileCreateTime[1] : '',
             searchValue,
-            deptId,
+            // deptId,
           };
           delete params.current;
-          return getFileList(newParams);
+          setQueryParams(newParams)
+          return getTransportCarSharingList();
         }}
       />
     </GridContent>

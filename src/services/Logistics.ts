@@ -31,8 +31,8 @@ export const getTransportCarSharingList = async (params: any) => {
   const data: any = await apiGet(`/logistics/transportCarSharing/list`, params);
   return {
     success: true,
-    data: data.rows,
-    total: data.total,
+    data: data?.data.rows,
+    total: data?.data.total,
   };
 };
 // 查看异常数据
