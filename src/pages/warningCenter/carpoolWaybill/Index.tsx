@@ -78,7 +78,7 @@ export default function CarpoolWaybill(props: any) {
     {
       title: '当前运单状态',
       ellipsis: true,
-      width: 150,
+      width: 120,
       dataIndex: 'transportStatus',
       key: 'transportStatus',
       align: 'center',
@@ -91,7 +91,7 @@ export default function CarpoolWaybill(props: any) {
           label: 'dictLabel',
           value: 'dictValue',
         },
-        filterOption: (input, option) =>
+        filterOption: (input: any, option: any) =>
           (option?.dictLabel ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       renderText: (text: any, record: any) => {
@@ -181,6 +181,10 @@ export default function CarpoolWaybill(props: any) {
       key: 'createTime',
       align: 'center',
       valueType: 'dateRange',
+      initialValue: [
+        moment().format('YYYY-MM-DD'),
+        moment().format('YYYY-MM-DD'),
+      ],
       render: (text: any, record: any) => {
         return <span>{getFormatDate(record.createTime)}</span>;
       },
@@ -251,7 +255,7 @@ export default function CarpoolWaybill(props: any) {
       search: false,
       render: (text: string, record: any) => {
         return (
-          <div>
+          record.status == 0 ? <div>
             <Button
               type="link"
               onClick={() => {
@@ -260,7 +264,7 @@ export default function CarpoolWaybill(props: any) {
             >
               取消拼车
             </Button>
-          </div>
+          </div> : null
         );
       },
     },
