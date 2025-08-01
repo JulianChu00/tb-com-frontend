@@ -22,7 +22,7 @@ import {
   Popconfirm,
   Cascader,
 } from 'antd';
-import { FullscreenExitOutlined, FullscreenOutlined, SwapOutlined } from '@ant-design/icons';
+import { FullscreenExitOutlined, FullscreenOutlined, SwapOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
 import styles from './transportOrderStyle.less';
 import { getCompanyOrigin, getListByDeptIdAndUserRel } from '@/services/Basic';
 
@@ -43,6 +43,7 @@ import {
   updateTransportStatus,
   getAllFeedUnit,
   returnAddForTransportOrder,
+  createTransportCarSharingApi,
 } from '@/services/Logistics';
 import {
   getOwnRoleRegionList,
@@ -160,6 +161,66 @@ export default function Index(props: any) {
     setCarrierFlagParams({
       ...carrierFlagParams,
       [name]: val,
+    });
+  };
+  const handleAddCarpool = () => {
+    console.log('handleAddCarpool......');
+    console.log(JSON.stringify(selectRowItem))
+    console.log('handleAddCarpool......');
+    const carpoolItems = selectRowItem || []
+    if(!carpoolItems || carpoolItems.length < 2){
+      message.error(`拼车仅支持饲料运输单（至少选择两个），且运单是相同的装货场、相同的车牌号、状态是“司机待接单”或“司机待出发”或“运输进行中”！`);
+      return
+    }
+
+    for (const carpoolObj of carpoolItems) {
+      if (carpoolObj.orderType != 1 
+        || !['司机待接单', '司机待出发', '运输进行中'].includes(carpoolObj.statusDesc)
+        || carpoolObj.carNo != carpoolItems[0].carNo
+        || carpoolObj.loadingFarm != carpoolItems[0].loadingFarm
+      ) {
+        message.error(`拼车仅支持饲料运输单（至少选择两个），且运单是相同的装货场、相同的车牌号、状态是“司机待接单”或“司机待出发”或“运输进行中”！`);
+        return
+      }
+    }
+
+    const carNo = carpoolItems[0].carNo
+    const loadingFarm = carpoolItems[0].loadingFarm
+    const transportOrderNoArr = carpoolItems.map((item: any) => {
+      return item.transportOrderNo
+    })
+    Modal.confirm({
+      title: '确认拼车',
+      icon: null,
+      content: (
+        <>
+          <div style={{textAlign: 'center'}}>
+            是否确认拼车 <b>{carNo}</b>
+          </div>
+          <div style={{textAlign: 'center'}}>
+            装货场是 <b>{loadingFarm}</b> ？
+          </div>
+        </>
+      ),
+      okText: '确定',
+      cancelText: '取消',
+      onOk: () => {
+        // isOk = false;
+        // return;
+        createTransportCarSharingApi(transportOrderNoArr).then((res: any) => {
+          if (res.code == 200) {
+            setSelectRowKey([]);
+            setSelectRowItem([]);
+            message.success('新增拼车成功');
+            refreshData();
+          } else {
+            message.error(res.msg);
+          }
+        });
+      },
+      // onCancel: () => {
+      //   handleGoOn(type);
+      // },
     });
   };
   const rowSelection = {
@@ -535,6 +596,117 @@ export default function Index(props: any) {
           setLoading(false);
           return item;
         }}
+        // renderItem={(item, index) => {
+        //   return {
+        //     actions: [
+        //       <Button
+        //         type="primary"
+        //         key="primary"
+        //         loading={exportLoading}
+        //         onClick={() => downLoadData({ ...params, status: exportType?.toString() })}
+        //       >
+        //         导出111
+        //       </Button>, // 在这里添加你的新按钮
+        //       ...item.actions || [], // 假设 options 按钮已经存在于 item.actions 中
+        //     ],
+        //     title: item.title,
+        //     description: item.description,
+        //     // 其他属性...
+        //   };
+        // }}
+        // toolBarRender={(action, { defaultDom }) => [
+        //   // 自定义按钮放在 defaultDom 前面
+        //   // <Button
+        //   //   key="custom-button"
+        //   //   type="primary"
+        //   //   // icon={<SearchOutlined />}
+        //   //   onClick={() => {
+        //   //     console.log('自定义按钮被点击');
+        //   //   }}
+        //   // >
+        //   //   自定义操作
+        //   // </Button>,
+
+        //   // 然后渲染默认的工具栏（包含 fullScreen, density, setting）
+        //   // 注意：defaultDom 是一个 ReactNode，直接展开
+        //   ...defaultDom, // 使用展开运算符将 defaultDom 中的元素依次放入数组
+        // ]}
+        toolBarRender={() => [
+          <Button key="add" type="primary" onClick={() => handleAddCarpool()}>
+            新增拼车
+          </Button>,
+          // <Button
+          //   key="specil"
+          //   style={{ background: '#87d068', color: '#fff' }}
+          //   onClick={toSpecialOrder}
+          // >
+          //   特殊订单
+          // </Button>,
+          // <Button key="add" type="primary" disabled={hasRole('zcnq')} onClick={toCreateOrder}>
+          //   新增猪只订单
+          // </Button>,
+          // <Button
+          //   key="delete"
+          //   type="primary"
+          //   disabled={isDelDisabled || hasRole('zcnq')}
+          //   loading={delLoading}
+          //   onClick={() => setDelModal(true)}
+          // >
+          //   异常数据删除
+          // </Button>,
+          // <Button
+          //   key="cancel"
+          //   type="primary"
+          //   disabled={isCancelDisabled}
+          //   loading={cancelLoading}
+          //   onClick={() => setCancelModal(true)}
+          // >
+          //   取消订单
+          // </Button>,
+          // <Button
+          //   key="import"
+          //   type="primary"
+          //   disabled={hasRole('zcnq')}
+          //   onClick={() => {
+          //     setUploadModalVisible(true);
+          //   }}
+          // >
+          //   导入
+          // </Button>,
+          // <Button
+          //   key="export"
+          //   type="primary"
+          //   disabled={exportLoading}
+          //   loading={exportLoading}
+          //   onClick={() => {
+          //     downLoadData();
+          //   }}
+          // >
+          //   导出
+          // </Button>,
+          // <Button key="downLoad" loading={downLoading} onClick={downloadModelFile}>
+          //   下载模板文件
+          // </Button>,
+          // <Tooltip title="自定义列" key="setting">
+          //   <Popconfirm
+          //     icon={<></>}
+          //     placement="bottomRight"
+          //     showCancel={false}
+          //     title={
+          //       <Transfer
+          //         dataSource={orderDisplayColumns}
+          //         listStyle={{ height: 350, width: 200 }}
+          //         titles={['显示列', '隐藏列']}
+          //         targetKeys={targetKeys}
+          //         onChange={onTransferChange}
+          //         render={(item) => item.title}
+          //       />
+          //     }
+          //   >
+          //     <Button type="link" size="large" icon={<SettingOutlined />} />
+          //   </Popconfirm>
+          // </Tooltip>,
+        ]}
         request={async (params) => {
           setLoading(true);
           const formParams = handleParams(params);
