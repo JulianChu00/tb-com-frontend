@@ -1,11 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, message, Tag } from 'antd';
+import { Button, message, Popconfirm } from 'antd';
 import { GridContent } from '@ant-design/pro-layout';
 import type { ActionType } from '@ant-design/pro-table';
 import ProTable from '@ant-design/pro-table';
-import { orderStatusList, PAGE_PROPS, DATE_RANGE } from '@/utils/common';
+import { PAGE_PROPS, DATE_RANGE } from '@/utils/common';
 import { getFormatDate, exportData, getCurrentDate } from '@/utils/utils';
-import { getTransportCarSharingList } from '@/services/Logistics';
+import { getTransportCarSharingList, cancelTransportCarSharingApi } from '@/services/Logistics';
 import moment from 'moment';
 // import { useModel } from 'umi';
 
@@ -37,6 +37,7 @@ export default function CarpoolWaybill(props: any) {
       title: '运单号',
       ellipsis: true,
       dataIndex: 'transportOrderNo',
+      key: 'transportOrderNo',
       width: 260,
       align: 'center',
     },
@@ -84,15 +85,22 @@ export default function CarpoolWaybill(props: any) {
       align: 'center',
       valueType: 'select',
       fieldProps: {
-        showSearch: true,
-        options: fileUploadType,
+        // showSearch: true,
+        options: [
+          { value: 1, label: '司机待接单' },
+          { value: 2, label: '司机待发车' },
+          { value: 3, label: '运输进行中' },
+          { value: 4, label: '运输已完成' },
+          { value: 5, label: '订单已取消' },
+          { value: 6, label: '订单已失效' },
+        ],
         fieldNames: {
           allowClear: true,
-          label: 'dictLabel',
-          value: 'dictValue',
+          // label: 'dictLabel',
+          // value: 'dictValue',
         },
-        filterOption: (input: any, option: any) =>
-          (option?.dictLabel ?? '').toLowerCase().includes(input.toLowerCase()),
+        // filterOption: (input: any, option: any) =>
+        //   (option?.dictLabel ?? '').toLowerCase().includes(input.toLowerCase()),
       },
       renderText: (text: any, record: any) => {
         // 司机待接单_1", "司机待发车_2", "运输进行中_3", "运输已完成_4", "订单已取消_5", "订单已失效_6"
@@ -255,15 +263,30 @@ export default function CarpoolWaybill(props: any) {
       search: false,
       render: (text: string, record: any) => {
         return (
-          record.status == 0 ? <div>
-            <Button
+          (record.status == 0 && ['1', '2', '3'].includes('' + record.transportStatus)) ? <div>
+            {/* <Button
               type="link"
               onClick={() => {
                 handleExportSourceFile(record.filePath, record.fileName);
               }}
             >
               取消拼车
-            </Button>
+            </Button> */}
+            <Popconfirm
+              title="是否确定取消拼车？"
+              onConfirm={() => {
+                cancelTransportCarSharingApi({ transportOrderNo: record.transportOrderNo }).then((res: any) => { 
+                  if (res.code == 200) {
+                    message.success('取消拼车成功');
+                    refreshData();
+                  }
+                })
+              }}
+              okText="确定"
+              cancelText="取消"
+            >
+              <a href="#">取消拼车</a>
+            </Popconfirm>
           </div> : null
         );
       },
@@ -279,15 +302,15 @@ export default function CarpoolWaybill(props: any) {
   useEffect(() => {
     // getListByDict();
   }, []);
-  // 源文件/下载
-  const handleExportSourceFile = (filePath: string, fileName: string) => {
-    setExportLoading(true);
-    const params = {
-      fileName: fileName,
-      url: encodeURI(filePath),
-    };
-    exportData('/logistics/download/excel', params, setExportLoading, `${fileName}`);
-  };
+  // // 源文件/下载
+  // const handleExportSourceFile = (filePath: string, fileName: string) => {
+  //   setExportLoading(true);
+  //   const params = {
+  //     fileName: fileName,
+  //     url: encodeURI(filePath),
+  //   };
+  //   exportData('/logistics/download/excel', params, setExportLoading, `${fileName}`);
+  // };
   const downLoadData = () => {
     // if (errMsg) {
     //   message.error(errMsg);
@@ -302,53 +325,64 @@ export default function CarpoolWaybill(props: any) {
     //   };
     // }
     exportData(
-      '/logistics/order/exportList',
+      '/logistics/transportCarSharing/exportList',
       { ...params },
       setExportLoading,
-      `订单数据-${getCurrentDate('MMDD')}.xlsx`,
+      `拼车运单-${getCurrentDate('YYYYMMDD')}.xlsx`,
     );
   };
-  // 导出
-  const handleExport = (record: any) => {
-    setExportLoading(true);
-    const { id, fileStatus, fileName, fileType } = record;
-    const params = {
-      fileUploadId: id,
-      dataStatus: fileStatus,
-      fileName: fileName,
-    };
-    if (fileType === 1) {
-      exportData(
-        '/logistics/fileUpload/exportFileByParams',
-        params,
-        setExportLoading,
-        `${fileName}.xls`,
-      );
-    } else {
-      // fileType 2:冷链订单
+  // // 导出
+  // const handleExport = (record: any) => {
+  //   setExportLoading(true);
+  //   const { id, fileStatus, fileName, fileType } = record;
+  //   const params = {
+  //     fileUploadId: id,
+  //     dataStatus: fileStatus,
+  //     fileName: fileName,
+  //   };
+  //   if (fileType === 1) {
+  //     exportData(
+  //       '/logistics/fileUpload/exportFileByParams',
+  //       params,
+  //       setExportLoading,
+  //       `${fileName}.xls`,
+  //     );
+  //   } else {
+  //     // fileType 2:冷链订单
 
-      exportData(
-        '/logistics/coldChain/download',
-        {
-          fileId: id,
-          fileName: fileName,
-        },
-        setExportLoading,
-        `${fileName}.xls`,
-      );
-    }
-  };
-  // 查看单个文件
-  const handleCheckFile = (record: any) => {
-    setSelectItem(record);
-    setAbnormalModalVisible(true);
-  };
+  //     exportData(
+  //       '/logistics/coldChain/download',
+  //       {
+  //         fileId: id,
+  //         fileName: fileName,
+  //       },
+  //       setExportLoading,
+  //       `${fileName}.xls`,
+  //     );
+  //   }
+  // };
+  // // 查看单个文件
+  // const handleCheckFile = (record: any) => {
+  //   setSelectItem(record);
+  //   setAbnormalModalVisible(true);
+  // };
 
   // 新增/编辑弹窗参数
   const abnormalModalProps = {
     abnormalModalVisible,
     selectItem,
     setAbnormalModalVisible,
+  };
+  //   // 重置列表
+  // const reset = () => {
+  //   setLoadingFarm([]);
+  //   setExpandedRowKeys([]);
+  //   setUnloadingFarm([]);
+  //   ref?.current?.reset();
+  // };
+  // 刷新列表
+  const refreshData = () => {
+    ref?.current?.reload(); // 刷新表格数据
   };
 
   return (
@@ -455,23 +489,32 @@ export default function CarpoolWaybill(props: any) {
         request={(params) => {
           setLoading(true);
           // const { deptId } = currentUser;
-          params.fileName && (params.fileName = params.fileName.trim());
-          const { fileName, current, pageSize, fileCreateTime, fileType, fileStatus, searchValue } =
-            params;
+          // params.fileName && (params.fileName = params.fileName.trim());
+          const { 
+            transportOrderNo,
+            loadingFarm,
+            carNo,
+            transportStatus,
+            carSharingOrderNo,
+            createTime,
+            current,
+            pageSize, 
+          } = params;
           const newParams = {
+            transportOrderNo,
+            loadingFarm,
+            carNo,
+            transportStatus,
+            carSharingOrderNo,
+            startTime: (createTime && createTime.length) ? createTime[0] : '',
+            endTime: (createTime && createTime.length) ? createTime[1] : '',
             pageNum: current,
             pageSize,
-            fileName,
-            fileType: Number(fileType) ? fileType : '',
-            fileStatus: Number(fileStatus) ? fileStatus : '',
-            startTime: fileCreateTime && fileCreateTime.length ? fileCreateTime[0] : '',
-            endTime: fileCreateTime && fileCreateTime.length ? fileCreateTime[1] : '',
-            searchValue,
             // deptId,
           };
           delete params.current;
           setQueryParams(newParams)
-          return getTransportCarSharingList();
+          return getTransportCarSharingList(newParams);
         }}
       />
     </GridContent>
