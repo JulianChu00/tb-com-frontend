@@ -122,8 +122,11 @@ export default function BasicMsgInput(props: any) {
                 status={!editable || orderInfo.supplementReasonContent ? '' : 'error'}
               />
             </td></> : ''}
+            {(orderInfo.preOrderFlag == 1) ? '' : 
+            <>
             <td>业务类型</td>
             <td>饲料运输单</td>
+            </>}
           </tr>
           <tr>
             <td>装货场</td>
