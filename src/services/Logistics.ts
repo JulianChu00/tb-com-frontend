@@ -26,6 +26,18 @@ export const getFileList = async (params: any) => {
     total: data.total,
   };
 };
+// 查询拼车运单
+export const getTransportCarSharingList = async (params: any) => {
+  const data: any = await apiGet(`/logistics/transportCarSharing/list`, params);
+  return {
+    success: true,
+    data: data?.data.rows,
+    total: data?.data.total,
+  };
+};
+export const cancelTransportCarSharingApi = async (data: any) => {
+  return await apiPost(`/logistics/transportCarSharing/cancel`, data);
+};
 // 查看异常数据
 export const getAbnormalRecordList = async (params: any) => {
   const data: any = await apiGet(
@@ -72,6 +84,9 @@ export const getOrderDetailInfo = async (data: any) => {
 // 订单&调度-修改异常
 export const editExceptionData = async (data: any) => {
   return await apiPost(`/logistics/order/editExceptionData`, data);
+};
+export const createTransportCarSharingApi = async (data: any) => {
+  return await apiPost(`/logistics/transportCarSharing/create`, data);
 };
 // 订单&调度-修改订单
 export const editOrder = async (data: any) => {

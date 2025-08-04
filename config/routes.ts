@@ -472,6 +472,11 @@ export default [
         component: './warningCenter/TaskList',
       },
       {
+        path: '/warningCenter/carpoolWaybill',
+        name: '拼车运单',
+        component: './warningCenter/carpoolWaybill/Index',
+      },
+      {
         path: '/warningCenter/VehicleEquipmentPosition',
         name: '车辆设备实时定位',
         component: './warningCenter/VehicleEquipmentPosition',
