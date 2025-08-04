@@ -324,11 +324,13 @@ export default function CarpoolWaybill(props: any) {
     //     ids: selectedRowKeys.join(','),
     //   };
     // }
+    const currentTime = moment().format('YYYYMMDDHHmmss')
+    
     exportData(
       '/logistics/transportCarSharing/exportList',
       { ...params },
       setExportLoading,
-      `拼车运单-${getCurrentDate('YYYYMMDD')}.xlsx`,
+      `拼车运单-${currentTime}.xlsx`,
     );
   };
   // // 导出
@@ -506,8 +508,8 @@ export default function CarpoolWaybill(props: any) {
             carNo,
             transportStatus,
             carSharingOrderNo,
-            startTime: (createTime && createTime.length) ? createTime[0] : '',
-            endTime: (createTime && createTime.length) ? createTime[1] : '',
+            startTime: (createTime && createTime.length) ? createTime[0] + ' 00:00:00' : '',
+            endTime: (createTime && createTime.length) ? createTime[1] + ' 23:59:59' : '',
             pageNum: current,
             pageSize,
             // deptId,
