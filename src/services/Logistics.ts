@@ -35,6 +35,9 @@ export const getTransportCarSharingList = async (params: any) => {
     total: data?.data.total,
   };
 };
+export const cancelTransportCarSharingApi = async (data: any) => {
+  return await apiPost(`/logistics/transportCarSharing/cancel`, data);
+};
 // 查看异常数据
 export const getAbnormalRecordList = async (params: any) => {
   const data: any = await apiGet(
