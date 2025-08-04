@@ -84,6 +84,8 @@ export default function BasicMsgInput(props: any) {
       <table className={styles.myTable}>
         <tbody>
           <tr>
+            {(orderInfo.preOrderFlag == 1) ? '' : 
+            <>
             <td>补录事由</td>
             <td>
               <Select
@@ -104,6 +106,7 @@ export default function BasicMsgInput(props: any) {
                 status={!orderInfo.supplementReason ? 'error' : ''}
               />
             </td>
+            </>}
             {(orderInfo.supplementReasonDesc && orderInfo.supplementReasonDesc.startsWith('其他')) ? <><td></td>
             <td>
               <Input
@@ -119,8 +122,11 @@ export default function BasicMsgInput(props: any) {
                 status={!editable || orderInfo.supplementReasonContent ? '' : 'error'}
               />
             </td></> : ''}
+            {(orderInfo.preOrderFlag == 1) ? '' : 
+            <>
             <td>业务类型</td>
             <td>饲料运输单</td>
+            </>}
           </tr>
           <tr>
             <td>装货场</td>

@@ -17,10 +17,17 @@ export default function OrderHeaderType(props:any) {
     const { orderType = null } = orderInfo;
 
     const toOrderDetail = () => {
-      history.push({
-        pathname: '/logistics/order/dispatch',
-        query: { orderNo: orderInfo.orderNo, from: 'orderList' },
-      });
+      if (orderInfo.orderType == '1'){
+        history.push({
+          pathname: '/logistics/order/dispatchFeed',
+          query: { orderNo: orderInfo.orderNo, from: 'orderList' },
+        });
+      } else {
+        history.push({
+          pathname: '/logistics/order/dispatch',
+          query: { orderNo: orderInfo.orderNo, from: 'orderList' },
+        });
+      }
     };
   return (
     <Divider>

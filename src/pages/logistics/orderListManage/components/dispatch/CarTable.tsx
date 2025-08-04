@@ -819,7 +819,7 @@ export default function CarTable(props: any) {
       {otherDriverVisible ? <OtherDriverModal {...otherDriverModalProps} /> : ''}
       <Space>
         {/* 修改订单页面 待处理、已取消的 支持指派承运商 */}
-        {pathName === '/logistics/order/dispatch' ? (
+        {['/logistics/order/dispatch', '/logistics/order/dispatchFeed'].includes(pathName) ? (
           <Checkbox
             onChange={handleAssign}
             checked={carrierFlag ? true : false}
