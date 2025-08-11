@@ -632,9 +632,9 @@ export default function Index(props: any) {
         //   ...defaultDom, // 使用展开运算符将 defaultDom 中的元素依次放入数组
         // ]}
         toolBarRender={() => [
-          // <Button key="add" type="primary" onClick={() => handleAddCarpool()}>
-          //   新增拼车
-          // </Button>,
+          <Button key="add" type="primary" onClick={() => handleAddCarpool()}>
+            新增拼车
+          </Button>,
           // <Button
           //   key="specil"
           //   style={{ background: '#87d068', color: '#fff' }}
