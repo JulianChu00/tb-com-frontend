@@ -461,6 +461,41 @@ function FeedTable(props: any, ref: any) {
       'post',
     );
   };
+  const ExportHandleDownLoadData = () => {
+    const targetItem = regionCenterFeedDisplayColumns.filter((val: any) =>
+      targetKeys.includes(val.key),
+    );
+    const new_list = differenceWith(
+      SETTLE_EXPORT_CARRIER_FEED,
+      targetItem,
+      (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
+    const queryParams = getQueryParams();
+    queryParams.pageSize = 99999999;
+    queryParams.pageNum = 1;
+    queryParams.columnList = new_list;
+    setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        settleIdList: selectedRowKeys,
+        columnList: new_list,
+      };
+    }
+    const bizTypeCodeList = queryParams.bizTypeCodeList || [];
+    const orderTypeName = orderTypeList
+      .filter((v) => bizTypeCodeList.some((val) => val === v.dictValue))
+      .map((it) => it.dictLabel);
+    const orderType = orderTypeName.length ? orderTypeName.join('、') : '饲料';
+
+    exportData(
+      '/logistics/settle/customer/feed/batchExportGoodsItem',
+      { ...params },
+      setExportLoading,
+      getDownLoadName(orderType, '大区-中心'),
+      'post',
+    );
+  };
   // 格式化运费归属下拉成ValueEnum格式
   const formatCarrier2ValueEnum = (data: any) => {
     const newObj = {};
@@ -2411,12 +2446,14 @@ function FeedTable(props: any, ref: any) {
           <RightNormalAction
             getSubmitParams={getSubmitParams}
             getQueryParams={getQueryParams}
+            ExportHandleDownLoadData={ExportHandleDownLoadData}
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
             fromType="regionFeedCustomer"
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}
+            isExportDetail={true}
             refreshData={refreshData}
             settleType={4}
             isRegion={true}

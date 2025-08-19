@@ -490,6 +490,39 @@ function FeedTable(props: any, ref: any) {
       'post',
     );
   };
+  const ExportHandleDownLoadData = () => {
+    const targetItem = carrierFeedDisplayColumns.filter((val: any) => targetKeys.includes(val.key));
+    const new_list = differenceWith(
+      SETTLE_EXPORT_CARRIER_FEED,
+      targetItem,
+      (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
+    const queryParams = getQueryParams();
+    queryParams.pageSize = 99999999;
+    queryParams.pageNum = 1;
+    queryParams.columnList = new_list;
+    setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        settleIdList: selectedRowKeys,
+        columnList: new_list,
+      };
+    }
+    const bizTypeCodeList = queryParams.bizTypeCodeList || [];
+    const orderTypeName = orderTypeList
+      .filter((v) => bizTypeCodeList.some((val) => val === v.dictValue))
+      .map((it) => it.dictLabel);
+    const orderType = orderTypeName.length ? orderTypeName.join('、') : '饲料';
+
+    exportData(
+      '/logistics/settle/carrier/feed/batchExportGoodsItem',
+      { ...params },
+      setExportLoading,
+      getDownLoadName(orderType, '承运商'),
+      'post',
+    );
+  };
 
   // 综合部、财务部、上传sap参数组织
   const getSubmitParams = (record?: DataType) => {
@@ -2750,9 +2783,11 @@ function FeedTable(props: any, ref: any) {
         }
         toolBarRender={() => [
           <RightNormalAction
+            isExportDetail={true}
             getSubmitParams={getSubmitParams}
             getQueryParams={getQueryParams}
             onDownLoadData={handleDownLoadData}
+            ExportHandleDownLoadData={ExportHandleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
             fromType="feedCarrier"

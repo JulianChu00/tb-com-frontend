@@ -541,6 +541,41 @@ function FeedTable(props: any, ref: any) {
       'post',
     );
   };
+  const ExportHandleDownLoadData = () => {
+    const targetItem = customerFeedDisplayColumns.filter((val: any) =>
+      targetKeys.includes(val.key),
+    );
+    const new_list = differenceWith(
+      SETTLE_EXPORT_CARRIER_FEED,
+      targetItem,
+      (arrVal: any, othVal: any) => othVal.exportTitle.split(',').some((it: any) => it === arrVal),
+    );
+    const queryParams = getQueryParams();
+    queryParams.pageSize = 99999999;
+    queryParams.pageNum = 1;
+    queryParams.columnList = new_list;
+    setExportLoading(true);
+    let params = queryParams;
+    if (selectedRowKeys && selectedRowKeys.length) {
+      params = {
+        settleIdList: selectedRowKeys,
+        columnList: new_list,
+      };
+    }
+    const bizTypeCodeList = queryParams.bizTypeCodeList || [];
+    const orderTypeName = orderTypeList
+      .filter((v) => bizTypeCodeList.some((val) => val === v.dictValue))
+      .map((it) => it.dictLabel);
+    const orderType = orderTypeName.length ? orderTypeName.join('、') : '饲料';
+
+    exportData(
+      '/logistics/settle/customer/feed/batchExportGoodsItem',
+      { ...params },
+      setExportLoading,
+      getDownLoadName(orderType, '客户'),
+      'post',
+    );
+  };
   // 综合部核对完成
   const handleCompositeSubmit = (record: any) => {
     setLoading(true);
@@ -2562,11 +2597,13 @@ function FeedTable(props: any, ref: any) {
           <RightNormalAction
             getSubmitParams={getSubmitParams}
             getQueryParams={getQueryParams}
+            ExportHandleDownLoadData={ExportHandleDownLoadData}
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
             fromType="feedCustomer"
             isCWBCheck={isCWBCheck}
+            isExportDetail={true}
             isZHBCheck={isZHBCheck}
             refreshData={refreshData}
             settleType={4}

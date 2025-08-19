@@ -490,6 +490,8 @@ export const LeftStatusAction = (props: any) => {
 export const RightNormalAction = (props: any) => {
   const {
     isCWBCheck,
+    isExportDetail,
+    ExportHandleDownLoadData,
     isZHBCheck,
     fromType,
     getSubmitParams,
@@ -811,6 +813,20 @@ export const RightNormalAction = (props: any) => {
       ) : (
         ''
       )}
+      {isExportDetail ? (
+        <Button
+          className={styles.tableActionBtn}
+          loading={false}
+          onClick={ExportHandleDownLoadData}
+          key="goodsExport"
+          type="primary"
+        >
+          导出货物明细
+        </Button>
+      ) : (
+        ''
+      )}
+
 
       {isOperate ? (
         ''
