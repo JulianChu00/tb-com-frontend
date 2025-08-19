@@ -254,6 +254,14 @@ export default function CarpoolWaybill(props: any) {
       // },
     },
     {
+      title:'同步状态',
+      search: false,
+      ellipsis: true,
+      align: 'center',
+      width: 100,
+      dataIndex: 'syncStatus',
+    },
+    {
       title: '操作',
       width: 120,
       dataIndex: 'actionMan',
@@ -275,7 +283,7 @@ export default function CarpoolWaybill(props: any) {
             <Popconfirm
               title="是否确定取消拼车？"
               onConfirm={() => {
-                cancelTransportCarSharingApi({ transportOrderNo: record.transportOrderNo }).then((res: any) => { 
+                cancelTransportCarSharingApi({ transportOrderNo: record.transportOrderNo }).then((res: any) => {
                   if (res.code == 200) {
                     message.success('取消拼车成功');
                     refreshData();
@@ -325,7 +333,7 @@ export default function CarpoolWaybill(props: any) {
     //   };
     // }
     const currentTime = moment().format('YYYYMMDDHHmmss')
-    
+
     exportData(
       '/logistics/transportCarSharing/exportList',
       { ...params },
@@ -492,7 +500,7 @@ export default function CarpoolWaybill(props: any) {
           setLoading(true);
           // const { deptId } = currentUser;
           // params.fileName && (params.fileName = params.fileName.trim());
-          const { 
+          const {
             transportOrderNo,
             loadingFarm,
             carNo,
@@ -500,7 +508,7 @@ export default function CarpoolWaybill(props: any) {
             carSharingOrderNo,
             createTime,
             current,
-            pageSize, 
+            pageSize,
           } = params;
           const newParams = {
             transportOrderNo,
