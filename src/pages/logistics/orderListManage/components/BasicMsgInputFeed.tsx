@@ -60,12 +60,24 @@ export default function BasicMsgInput(props: any) {
   const getUserRegionList = () => {
     getOwnRoleRegionList().then((res: any) => {
       if (res.code == 200) {
+        // const data: any = res.data || [];
+        // data?.forEach((item: any) => {
+        //   item.value = `${item.deptId}`;
+        //   item.label = item.deptName;
+        // });
+        // setAllRegions(data);
         const data: any = res.data || [];
-        data?.forEach((item: any) => {
-          item.value = `${item.deptId}`;
-          item.label = item.deptName;
-        });
-        setAllRegions(data);
+        const filteredData = data
+          .filter((item: any) => item.deptName !== '天邦食品' && item.deptName !== '汉世伟集团')
+          .map((item: any) => {
+            return {
+              ...item,
+              value: `${item.deptId}`,
+              label: item.deptName,
+            };
+          });
+        setAllRegions(filteredData);
+
       }
     });
   };
