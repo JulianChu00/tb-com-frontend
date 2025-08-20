@@ -260,6 +260,14 @@ export default function CarpoolWaybill(props: any) {
       align: 'center',
       width: 100,
       dataIndex: 'syncStatus',
+
+      renderText:(text:any) => {
+        if (text == 0) {
+          return '未同步';
+        } else if (text == 1) {
+          return '已同步';
+        }
+      }
     },
     {
       title: '操作',
