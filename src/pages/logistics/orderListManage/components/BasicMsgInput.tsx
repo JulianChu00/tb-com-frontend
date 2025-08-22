@@ -19,7 +19,7 @@ export default function BasicMsgInput(props: any) {
     tooltipVisible,
     specialRoles,
     from,
-    isShow=true,
+    isShow=false,
     // 以下为方法
     changeLoadingFarm,
     changeUnLoadingFarm,
@@ -359,7 +359,7 @@ export default function BasicMsgInput(props: any) {
             <td style={{ display: specialRoles ? 'table-cell' : 'none' }}>
               <Select
                 showSearch
-                disabled={isShow}
+                disabled={!isShow}
                 value={belongRegionId}
                 placeholder="请选择"
                 allowClear
