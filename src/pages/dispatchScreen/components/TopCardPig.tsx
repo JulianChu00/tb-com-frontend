@@ -12,6 +12,7 @@ import { Space } from 'antd';
 import { IMAGE_PATH } from '@/utils/common';
 import { money2Thousandth, formatNumber } from '@/utils/utils';
 export default function TopCardPig(props) {
+  // useEffect(() => {}, []);
   const { weightPig, icon, color, numPig } = props;
   const new_number = formatNumber(weightPig);
   const new_number2 = formatNumber(numPig);
