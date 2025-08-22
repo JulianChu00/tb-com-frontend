@@ -198,7 +198,6 @@ export default function DispatchPage(props: any) {
   const basicProps = {
     ...orderDetailProps,
     fromCreate: true,
-    isShow:true
   };
   const goodsProps = {
     ...orderDetailProps,

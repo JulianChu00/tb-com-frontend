@@ -29,7 +29,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     allLevelLoadingFactory,
     orderStatusObj,
     fromCreate,
-    isShow,
     userOptions,
     updateOrderDetail,
   } = props;
@@ -334,7 +333,6 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     allLevelLoadingFactory,
     orderStatusObj,
     fromCreate,
-    isShow,
   };
   return (
     <Fragment>
