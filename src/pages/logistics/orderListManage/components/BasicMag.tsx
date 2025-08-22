@@ -333,6 +333,7 @@ const BasicMag: React.FC<BasicMagProps> = (props: any) => {
     allLevelLoadingFactory,
     orderStatusObj,
     fromCreate,
+    isShow:false
   };
   return (
     <Fragment>
