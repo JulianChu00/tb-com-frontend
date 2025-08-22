@@ -31,7 +31,7 @@ export default function TopCard(props: any) {
       id='topCard'
     >
       {toolTip ? (
-        <Tooltip title={toolTip} 
+        <Tooltip title={toolTip}
         getPopupContainer={() => document.getElementById('topCard')} //不然全屏模式下打不开
         >
           <CustomIcon type="icon-a-lujing2" className={styles.remarkIcon} />
