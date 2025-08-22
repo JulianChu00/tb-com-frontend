@@ -13,6 +13,7 @@ import { cloneDeep, isEmpty, merge } from 'lodash';
 import moment from 'moment';
 import Order from './Order';
 import TransportOrder from './TransportOrder';
+import { json } from 'express';
 
 const AbnormalApply = ({
   applyModalOpen,
@@ -90,6 +91,7 @@ const AbnormalApply = ({
       setDocType(row?.applyType);
       setDetail(JSON.parse(row?.beforeApplyParams || '{}'));
       setUpdateDetail(JSON.parse(row?.afterApplyParams || '{}'));
+      // console.log('row.afterApplyParams', JSON.parse(row?.afterApplyParams || '{}'));
     }
   }, [row]);
   useEffect(() => {
@@ -221,6 +223,8 @@ const AbnormalApply = ({
                   onFormFinish={(name, { values, forms }) => {
                     if (name !== 'base') return;
                     const copyData: any = cloneDeep(detail);
+                    // console.log('copyData', copyData);
+
                     const goodsList: any = [];
                     const nodeList: any = [];
                     for (const key in forms) {
@@ -241,6 +245,8 @@ const AbnormalApply = ({
                       }
                     }
                     let new_data;
+                    // console.log('docType', docType);
+
                     if (docType == '1') {
                       const base = forms?.base?.getFieldsValue();
                       const baseInfo = {
@@ -280,37 +286,41 @@ const AbnormalApply = ({
                       });
                       const new_node = copyData?.nodeRequiredList?.map((val: any) => {
                         const cur = nodeList?.find((it: any) => it.id == val.id);
-                        const attachmentValue = cur?.attachmentValue
-                          ? JSON.parse(cur?.attachmentValue)
-                          : undefined;
-                        const data = {
-                          ...val,
-                          ...cur,
-                          timeValue: cur?.timeValue
-                            ? moment(cur?.timeValue).format('YYYY-MM-DD HH:mm:ss')
-                            : undefined,
-                          attachmentValue:
-                            attachmentValue == undefined
-                              ? val.attachmentValue || ''
-                              : attachmentValue.attachmentValue || '',
-                          outboundAttachmentValue:
-                            attachmentValue == undefined
-                              ? val.outboundAttachmentValue || ''
-                              : attachmentValue.outboundAttachmentValue || '',
-                          transportAttachmentValue:
-                            attachmentValue == undefined
-                              ? val.transportAttachmentValue || ''
-                              : attachmentValue.transportAttachmentValue || '',
-                          mileageAttachmentValue:
-                            attachmentValue == undefined
-                              ? val.mileageAttachmentValue || ''
-                              : attachmentValue.mileageAttachmentValue || '',
-                        };
-                        return {
-                          ...val,
-                          ...cur,
-                          ...data,
-                        };
+                        return merge(val, cur);
+                        // const attachmentValue = cur?.attachmentValue
+                        //   ? JSON.parse(cur?.attachmentValue)
+                        //   : undefined;
+                        // const data = {
+                        //   ...val,
+                        //   ...cur,
+                        //   timeValue: cur?.timeValue
+                        //     ? moment(cur?.timeValue).format('YYYY-MM-DD HH:mm:ss')
+                        //     : undefined,
+                        //   attachmentValue:
+                        //     attachmentValue == undefined
+                        //       ? val.attachmentValue || ''
+                        //       : attachmentValue.attachmentValue || '',
+                        //   outboundAttachmentValue:
+                        //     attachmentValue == undefined
+                        //       ? val.outboundAttachmentValue || ''
+                        //       : attachmentValue.outboundAttachmentValue || '',
+                        //   transportAttachmentValue:
+                        //     attachmentValue == undefined
+                        //       ? val.transportAttachmentValue || ''
+                        //       : attachmentValue.transportAttachmentValue || '',
+                        //   mileageAttachmentValue:
+                        //     attachmentValue == undefined
+                        //       ? val.mileageAttachmentValue || ''
+                        //       : attachmentValue.mileageAttachmentValue || '',
+                        // };
+                        // return {
+                        //   ...val,
+                        //   ...cur,
+                        //   ...data,
+                        // };
+
+
+
                         // return merge(val, {
                         //   ...cur,
                         //   timeValue: cur?.timeValue
@@ -354,6 +364,11 @@ const AbnormalApply = ({
                       };
                     }
                     setConfirmLoading(true);
+                    // console.log('afterApplyParams', new_data);
+                    // console.log('applyType', docType);
+                    // console.log('beforeApplyParams', detail);
+                    // console.log('orderNo', searchForm.getFieldValue('docNo'));
+
                     addDataAbnormalManage({
                       afterApplyParams: JSON.stringify(new_data),
                       applyType: docType,
