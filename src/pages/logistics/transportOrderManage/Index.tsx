@@ -174,7 +174,7 @@ export default function Index(props: any) {
     }
 
     for (const carpoolObj of carpoolItems) {
-      if (carpoolObj.orderType != 1
+      if (carpoolObj.orderType != 1 
         || !['司机待接单', '司机待出发', '运输进行中'].includes(carpoolObj.statusDesc)
         || carpoolObj.carNo != carpoolItems[0].carNo
         || carpoolObj.loadingFarm != carpoolItems[0].loadingFarm

@@ -774,7 +774,7 @@ export default function OrderListManage(props: any) {
                             maskClosable: true,
                             width: 900,
                             okText: '关闭',
-                            onOk: () => {
+                            onOk: () => { 
                               if(record.orderType == '1'){
                                 toFeedOrderDetail(record.orderNo);
                               }else{
@@ -1589,7 +1589,7 @@ export default function OrderListManage(props: any) {
                           maskClosable: true,
                           width: 900,
                           okText: '关闭',
-                          onOk: () => {
+                          onOk: () => { 
                             if(record.orderType == '1'){
                               toFeedOrderDetail(record.orderNo);
                             }else{
