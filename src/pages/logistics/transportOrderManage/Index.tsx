@@ -165,7 +165,8 @@ export default function Index(props: any) {
   };
   const handleAddCarpool = () => {
     console.log('handleAddCarpool......');
-    console.log(JSON.stringify(selectRowItem))
+    // console.log(JSON.stringify(selectRowItem))
+    console.log(selectRowItem)
     console.log('handleAddCarpool......');
     const carpoolItems = selectRowItem || []
     if(!carpoolItems || carpoolItems.length < 2){
@@ -174,15 +175,16 @@ export default function Index(props: any) {
     }
 
     for (const carpoolObj of carpoolItems) {
-      if (carpoolObj.orderType != 1
+      if (Number(carpoolObj.orderType) !== 1
         || !['司机待接单', '司机待出发', '运输进行中'].includes(carpoolObj.statusDesc)
-        || carpoolObj.carNo != carpoolItems[0].carNo
-        || carpoolObj.loadingFarm != carpoolItems[0].loadingFarm
+        || carpoolObj.carNo !== carpoolItems[0].carNo
+        || carpoolObj.loadingFarm !== carpoolItems[0].loadingFarm
       ) {
         message.error(`拼车仅支持饲料运输单（至少选择两个），且运单是相同的装货场、相同的车牌号、状态是“司机待接单”或“司机待出发”或“运输进行中”！`);
-        return
+        return;
       }
     }
+
 
     const carNo = carpoolItems[0].carNo
     const loadingFarm = carpoolItems[0].loadingFarm
