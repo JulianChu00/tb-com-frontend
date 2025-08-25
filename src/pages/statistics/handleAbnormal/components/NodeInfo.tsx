@@ -231,7 +231,11 @@ const NodeInfo = ({
                     Object.prototype.hasOwnProperty.call(diffObj, 'addressValue') ? 'diffKey' : ''
                   }
                 >
-                  <Input placeholder="请输入" style={{ width: '100%' }} disabled={readOnly} />
+                  <Input.TextArea
+                    placeholder="请输入"
+                    style={{ width: '100%' }}
+                    disabled={readOnly}
+                  />
                 </Form.Item>
               </Col>
             </>
