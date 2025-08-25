@@ -129,6 +129,7 @@ function FeedTable(props: any, ref: any) {
   const [totalRow, setTotalRow] = useState<DataType[]>([]); //合计行数据
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [exportLoadingDetail, setExportLoadingDetail] = useState(false); //导出货物明细loading
   const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
   const [totalData, setTotalData] = useState(0); //表格总数
   const [yData, setYData] = useState(300); //table 纵向滚动距离
@@ -474,7 +475,7 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     queryParams.columnList = new_list;
-    setExportLoading(true);
+    setExportLoadingDetail(true);
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
@@ -491,8 +492,8 @@ function FeedTable(props: any, ref: any) {
     exportData(
       '/logistics/settle/customer/feed/batchExportGoodsItem',
       { ...params },
-      setExportLoading,
-      getDownLoadName(orderType, '大区-中心'),
+      setExportLoadingDetail,
+      getDownLoadName(orderType, '大区-中心','货物明细'),
       'post',
     );
   };
@@ -2450,6 +2451,7 @@ function FeedTable(props: any, ref: any) {
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
+            exportLoadingDetail={exportLoadingDetail}
             fromType="regionFeedCustomer"
             isCWBCheck={isCWBCheck}
             isZHBCheck={isZHBCheck}

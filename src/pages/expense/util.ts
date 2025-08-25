@@ -102,10 +102,15 @@ export const getDQCWBCheck = (currentUserRole: any) => {
   return !!result.length;
 };
 // 返回当前登录人所属大区
-export const getDownLoadName = (orderType:string,name:string) => {
+export const getDownLoadName = (
+  orderType: string,
+  name: string,
+  type: string | null = null   // 默认值是 null
+) => {
   const userInfo = JSON.parse(sessionStorage.getItem('userInfo') || '{}');
   const dept = _.get(userInfo, 'dept.deptName', '');
   const date = moment().format('YYYY年MM月DD日');
-  return `${date}${dept}${orderType}结算单(${name}).xlsx`
-  
+
+  return `${date}${dept}${orderType}结算单(${name})${type ? '-' + type : ''}.xlsx`;
 };
+

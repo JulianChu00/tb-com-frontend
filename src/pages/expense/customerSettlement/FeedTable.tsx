@@ -131,6 +131,7 @@ function FeedTable(props: any, ref: any) {
   const [allCarrier, setAllCarrier] = useState([]); // 运费所属公司，下拉
   const [uploadModalVisible, setUploadModalVisible] = useState(false); //上传文件弹窗
   const [exportLoading, setExportLoading] = useState(false); //导出loading
+  const [exportLoadingDetail, setExportLoadingDetail] = useState(false); //导出货物明细loading
   const [editRowkey, setEditRowkey] = useState<React.Key>(''); //移入行标记
   const [manualCalculationVisible, setManualCalculationVisible] = useState(false); //人工计算弹窗
   const [nodeModalVisible, setNodeModalVisible] = useState(false); //节点信息弹窗
@@ -554,7 +555,7 @@ function FeedTable(props: any, ref: any) {
     queryParams.pageSize = 99999999;
     queryParams.pageNum = 1;
     queryParams.columnList = new_list;
-    setExportLoading(true);
+    setExportLoadingDetail(true);
     let params = queryParams;
     if (selectedRowKeys && selectedRowKeys.length) {
       params = {
@@ -571,8 +572,8 @@ function FeedTable(props: any, ref: any) {
     exportData(
       '/logistics/settle/customer/feed/batchExportGoodsItem',
       { ...params },
-      setExportLoading,
-      getDownLoadName(orderType, '客户'),
+      setExportLoadingDetail,
+      getDownLoadName(orderType, '客户','货物明细'),
       'post',
     );
   };
@@ -2601,6 +2602,7 @@ function FeedTable(props: any, ref: any) {
             onDownLoadData={handleDownLoadData}
             setUploadModalVisible={setUploadModalVisible}
             exportLoading={exportLoading}
+            exportLoadingDetail={exportLoadingDetail}
             fromType="feedCustomer"
             isCWBCheck={isCWBCheck}
             isExportDetail={true}

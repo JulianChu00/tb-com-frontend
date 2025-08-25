@@ -497,6 +497,7 @@ export const RightNormalAction = (props: any) => {
     getSubmitParams,
     getQueryParams,
     exportLoading,
+    exportLoadingDetail,
     onDownLoadData,
     setUploadModalVisible,
     refreshData,
@@ -816,7 +817,7 @@ export const RightNormalAction = (props: any) => {
       {isExportDetail ? (
         <Button
           className={styles.tableActionBtn}
-          loading={false}
+          loading={exportLoadingDetail}
           onClick={ExportHandleDownLoadData}
           key="goodsExport"
           type="primary"
