@@ -280,37 +280,39 @@ const AbnormalApply = ({
                       });
                       const new_node = copyData?.nodeRequiredList?.map((val: any) => {
                         const cur = nodeList?.find((it: any) => it.id == val.id);
-                        const attachmentValue = cur?.attachmentValue
-                          ? JSON.parse(cur?.attachmentValue)
-                          : undefined;
-                        const data = {
-                          ...val,
-                          ...cur,
-                          timeValue: cur?.timeValue
-                            ? moment(cur?.timeValue).format('YYYY-MM-DD HH:mm:ss')
-                            : undefined,
-                          attachmentValue:
-                            attachmentValue == undefined
-                              ? val.attachmentValue || ''
-                              : attachmentValue.attachmentValue || '',
-                          outboundAttachmentValue:
-                            attachmentValue == undefined
-                              ? val.outboundAttachmentValue || ''
-                              : attachmentValue.outboundAttachmentValue || '',
-                          transportAttachmentValue:
-                            attachmentValue == undefined
-                              ? val.transportAttachmentValue || ''
-                              : attachmentValue.transportAttachmentValue || '',
-                          mileageAttachmentValue:
-                            attachmentValue == undefined
-                              ? val.mileageAttachmentValue || ''
-                              : attachmentValue.mileageAttachmentValue || '',
-                        };
-                        return {
-                          ...val,
-                          ...cur,
-                          ...data,
-                        };
+                        return merge(val, cur);
+                        // const attachmentValue = cur?.attachmentValue
+                        //   ? JSON.parse(cur?.attachmentValue)
+                        //   : undefined;
+                        // const data = {
+                        //   ...val,
+                        //   ...cur,
+                        //   timeValue: cur?.timeValue
+                        //     ? moment(cur?.timeValue).format('YYYY-MM-DD HH:mm:ss')
+                        //     : undefined,
+                        //   attachmentValue:
+                        //     attachmentValue == undefined
+                        //       ? val.attachmentValue || ''
+                        //       : attachmentValue.attachmentValue || '',
+                        //   outboundAttachmentValue:
+                        //     attachmentValue == undefined
+                        //       ? val.outboundAttachmentValue || ''
+                        //       : attachmentValue.outboundAttachmentValue || '',
+                        //   transportAttachmentValue:
+                        //     attachmentValue == undefined
+                        //       ? val.transportAttachmentValue || ''
+                        //       : attachmentValue.transportAttachmentValue || '',
+                        //   mileageAttachmentValue:
+                        //     attachmentValue == undefined
+                        //       ? val.mileageAttachmentValue || ''
+                        //       : attachmentValue.mileageAttachmentValue || '',
+                        // };
+                        // return {
+                        //   ...val,
+                        //   ...cur,
+                        //   ...data,
+                        // };
+
                         // return merge(val, {
                         //   ...cur,
                         //   timeValue: cur?.timeValue
