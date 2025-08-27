@@ -618,8 +618,8 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
     //   : (defaultColumns = defaultColumnsF.concat(editColumns));
     defaultColumns = defaultColumnsP.concat(editColumns)
   } else {
-    // isPigOrder ? (defaultColumns = defaultColumnsP) : (defaultColumns = defaultColumnsF);
-    defaultColumns = defaultColumnsP
+    isPigOrder ? (defaultColumns = defaultColumnsP) : (defaultColumns = defaultColumnsF);
+    // defaultColumns = defaultColumnsP
   }
   const handleSave = (row: DataType) => {
     const newData = [...orderGoods];
