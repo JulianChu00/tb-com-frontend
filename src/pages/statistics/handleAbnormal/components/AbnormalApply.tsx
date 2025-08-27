@@ -280,6 +280,7 @@ const AbnormalApply = ({
                       });
                       const new_node = copyData?.nodeRequiredList?.map((val: any) => {
                         const cur = nodeList?.find((it: any) => it.id == val.id);
+                        cur?.timeValue? (cur.timeValue = moment(cur?.timeValue).format('YYYY-MM-DD HH:mm:ss')): undefined;
                         return merge(val, cur);
                         // const attachmentValue = cur?.attachmentValue
                         //   ? JSON.parse(cur?.attachmentValue)
