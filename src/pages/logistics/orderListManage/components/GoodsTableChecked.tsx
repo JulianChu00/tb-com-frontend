@@ -11,6 +11,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { FormInstance } from 'antd/es/form';
 import type { InputRef } from 'antd';
+import styles from '../dispatchStyle.less';
 import {
   Table,
   Select,
@@ -360,11 +361,25 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-          <InputNumber
-            value={text}
-            onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
-            disabled={isDisabled}
-          />
+          <>
+            <InputNumber
+              value={text}
+              onChange={(e) => handleUpdateRow(record, 'goodsNumber', e)}
+              disabled={isDisabled}
+              className={`${
+                isDisabled || (text !== null && text > 0) ? '' : styles.error
+              }`}
+            />
+            <div
+              style={{
+                fontSize: 10,
+                color: '#ff4d4f',
+                display: isDisabled || (text !== null && text > 0) ? 'none' : 'block',
+              }}
+            >
+              必填且大于零
+            </div>
+          </>
         );
       },
     },
@@ -375,11 +390,25 @@ const GoodsTable: React.FC<GoodsTableProps> = (props) => {
       align: 'center',
       render: (text: any, record: any) => {
         return (
-          <InputNumber
-            value={text}
-            onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
-            disabled={isDisabled}
-          />
+          <>
+            <InputNumber
+              value={text}
+              onChange={(e) => handleUpdateRow(record, 'goodsAvgWeight', e)}
+              disabled={isDisabled}
+              className={`${
+                  isDisabled || (text !== null && text > 0) ? '' : styles.error
+              }`}
+            />
+            <div
+                style={{
+                  fontSize: 10,
+                  color: '#ff4d4f',
+                  display: isDisabled || (text !== null && text > 0) ? 'none' : 'block',
+                }}
+              >
+                必填且大于零
+            </div>
+          </>
         );
       },
     },

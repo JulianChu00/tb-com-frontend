@@ -1,21 +1,19 @@
 /*
- * @Description:
+ * @Description: Login 页面（支持 URL token 免登 + 钉钉免登 + 账号密码登录）
  * @Autor: zsf
  * @Date: 2022-01-14 14:24:58
- * @LastEditTime: 2024-08-29 16:22:00
+ * @LastEditTime: 2025-08-29
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Form, Input, Button, message, Spin } from 'antd';
 import styles from './loginStyle.less';
-import { getEncryptKey, secretLogin } from '@/services/User';
-import { history, useModel } from 'umi';
+import { getEncryptKey, secretLogin, getUserIdByCode } from '@/services/User';
+import { history, useModel, request } from 'umi';
 import { queryCurrentUserMenus } from '@/services/Common';
 import { setToken } from '@/utils/session';
 import { encryption } from '@/utils/utils';
-import { PWD_REGEX } from '@/utils/common';
-import { CORPID, REDIRECT_URI } from '@/utils/common';
+import { PWD_REGEX, CORPID, REDIRECT_URI } from '@/utils/common';
 import * as dd from 'dingtalk-jsapi';
-import { getUserIdByCode } from '@/services/User';
 
 const Login = (props: any) => {
   const { username, orderNo } = history.location.query;
@@ -27,48 +25,83 @@ const Login = (props: any) => {
   const [confirmSuccess, setConfirmSuccess] = useState(false);
   const [confirmWords, setConfirmWords] = useState('拖动滑块验证');
   const [isNOPwd, setIsNOPwd] = useState(null);
-  const dragRef = useRef();
-  const moveRef = useRef();
-  const dragTextRef = useRef();
-  const dragBgRef = useRef();
+  const dragRef = useRef<any>();
+  const moveRef = useRef<any>();
+  const dragTextRef = useRef<any>();
+  const dragBgRef = useRef<any>();
 
-  // 钉钉跳转浏览器打开 免登
+  // ============ 新增：URL token 免登录 ============
+  useEffect(() => {
+    let portalToken = null;
+
+    if (window.location.search) {
+      // 正常 query 参数
+      const params = new URLSearchParams(window.location.search);
+      portalToken = params.get('token');
+    } else if (window.location.hash.includes('?')) {
+      // hash 路由里的 query 参数
+      const hash = window.location.hash.split('?')[1]; // 取 ? 后面的内容
+      const params = new URLSearchParams(hash);
+      portalToken = params.get('token');
+    }
+
+    console.log(portalToken, 'portalToken');
+
+    if (portalToken) {
+      setLoading(true);
+      request('/uncheck/portalLogin', {
+        method: 'GET',
+        params: { token: portalToken },
+      })
+        .then((res: any) => {
+          if (res?.code === 200 && res?.token) {
+            setToken(res.token);
+            sessionStorage.setItem('isLogin', 'isLogin');
+            message.success('免登录成功');
+
+            // 确保 token 已经生效，再获取用户信息
+            setTimeout(() => {
+              fetchUserInfo().then(() => {
+                history.push('/index');
+              });
+            }, 0);
+          } else {
+            message.error(res?.msg || '免登录失败，请手动登录');
+          }
+        })
+
+        .catch((err) => {
+          message.error('免登录失败：' + err.message);
+        })
+        .finally(() => setLoading(false));
+    }
+  }, []);
+  // ============ 钉钉免登录 ============
   const dingLogin = () => {
-    // 非钉钉环境打开
     if (dd.env.platform === 'notInDingTalk') {
       const { authCode, orderNo } = history.location.query;
-      if (authCode) {
-        getDingTalkUserFn(authCode, orderNo);
-      }
+      if (authCode) getDingTalkUserFn(authCode, orderNo);
       return;
     }
-    // 钉钉免密登录
     dd.ready(() => {
-      // dd.ready参数为回调函数，在环境准备就绪时触发，jsapi的调用需要保证在该回调函数触发后调用，否则无效。
       dd.runtime.permission.requestAuthCode({
         corpId: CORPID,
-        onSuccess: function (result) {
+        onSuccess: (result) => {
           if (dd.env.platform === 'android' || dd.env.platform === 'ios') {
-            // 手机点开消息跳转运输单详情页
             getDingTalkUserFn(result.code, orderNo);
             return;
           }
           dd.biz.util.openLink({
-            url: `${REDIRECT_URI}?authCode=${result.code}&orderNo=${orderNo}`, //要打开链接的地址
-            onSuccess: function (res) {
-              dd.biz.navigation.close();
-            },
-            onFail: function (err) {},
+            url: `${REDIRECT_URI}?authCode=${result.code}&orderNo=${orderNo}`,
+            onSuccess: () => dd.biz.navigation.close(),
+            onFail: (err) => message.error(JSON.stringify(err)),
           });
         },
-        onFail: function (err) {
-          alert(JSON.stringify(err));
-          message.info(err);
-        },
+        onFail: (err) => message.error(JSON.stringify(err)),
       });
     });
   };
-  const getDingTalkUserFn = (code: string, orderNo: string | undefined) => {
+  const getDingTalkUserFn = (code: string, orderNo?: string) => {
     getUserIdByCode({ code }).then((res: any) => {
       if (res.code !== 200) {
         message.error(res.msg || '登录失败');
@@ -77,80 +110,69 @@ const Login = (props: any) => {
         return;
       }
       setLoading(false);
+      setToken(res.token);
+      message.success('登录成功');
+      sessionStorage.setItem('isLogin', 'isLogin');
+      fetchUserInfo();
       if (orderNo) {
         history.push(`/logistics/order/dispatch?from=orderList&orderNo=${orderNo}`);
       } else {
         history.push('/index');
       }
-      setToken(res.token);
-      message.success('登录成功');
-      sessionStorage.setItem('isLogin', 'isLogin');
-      fetchUserInfo();
     });
   };
+  // ============ 表单登录 ============
   const onFinish = async (values: any) => {
     if (!confirmSuccess && !values.isNOPwd) return;
     setLoading(true);
     const { username: name, password } = values;
     const { data } = await getEncryptKey({});
-    const params = {
-      username: name,
-      password: encryption(data, password),
-    };
+    const params = { username: name, password: encryption(data, password) };
     secretLogin(params).then((res: any) => {
       if (res.code === 200 && res.token) {
-        setLoading(false);
-        history.push('/index');
         setToken(res.token);
         message.success('登录成功');
-        // 弱口令的密码就要强制修改密码去
         localStorage.setItem('isDefPwd', !PWD_REGEX.test(password) && res.token ? 'true' : 'false');
         sessionStorage.setItem('isLogin', 'isLogin');
         fetchUserInfo();
+        history.push('/index');
       } else {
         message.error(res.msg || '登录失败');
-        setLoading(false);
         setIsNOPwd(null);
       }
+      setLoading(false);
     });
   };
 
+  // ============ 拉取用户信息 ============
   const fetchUserInfo = async () => {
     const currentUser = await initialState?.fetchUserInfo?.();
-    // const currentUser = userInfo?.currentUser;
-    // 有用户信息 设置菜单
     if (currentUser) {
       const menus = await queryCurrentUserMenus();
-      setInitialState({
-        ...initialState,
-        currentUser: currentUser,
-        menuData: menus,
-      });
+      setInitialState({ ...initialState, currentUser, menuData: menus });
     }
   };
-  // mousedown事件
+
+  // ============ 滑块验证相关 ============
   const mousedownFn = (e: any) => {
     if (!confirmSuccess) {
-      e?.preventDefault?.(); //阻止文字选中等 浏览器默认事件
+      e?.preventDefault?.();
       setMouseMoveStata(true);
       setBeginClientX(e.clientX);
     }
   };
-  //验证成功函数
   const successFunction = () => {
     setConfirmSuccess(true);
     setConfirmWords('验证通过');
-    document.getElementsByTagName('html')[0].removeEventListener('mousemove', mouseMoveFn);
-    document.getElementsByTagName('html')[0].removeEventListener('mouseup', mouseUpFn);
-    document.getElementsByTagName('html')[0].removeEventListener('touchmove', touchMoveFn);
-    document.getElementsByTagName('html')[0].removeEventListener('touchend', touchEndFn);
+    document.documentElement.removeEventListener('mousemove', mouseMoveFn);
+    document.documentElement.removeEventListener('mouseup', mouseUpFn);
+    document.documentElement.removeEventListener('touchmove', touchMoveFn);
+    document.documentElement.removeEventListener('touchend', touchEndFn);
     dragTextRef.current.style.color = '#fff';
     moveRef.current.style.left = maxwidth + 'px';
     dragBgRef.current.style.width = maxwidth + 'px';
   };
-
-  // mousemove事件
-  const mouseMoveFn = (e) => {
+  const mouseMoveFn = (e: any) => {
     if (mouseMoveStata) {
       let width = e.clientX - beginClientX;
       if (width > 0 && width <= maxwidth) {
@@ -159,26 +181,23 @@ const Login = (props: any) => {
       } else if (width > maxwidth) successFunction();
     }
   };
-  //mouseup事件
-  const mouseUpFn = (e) => {
+  const mouseUpFn = (e: any) => {
     setMouseMoveStata(false);
     const width = e.clientX - beginClientX;
     if (width < maxwidth) {
       moveRef.current.style.left = 0 + 'px';
       dragBgRef.current.style.width = 0 + 'px';
     }
-    document.getElementsByTagName('html')[0].removeEventListener('mousemove', mouseMoveFn);
-    document.getElementsByTagName('html')[0].removeEventListener('mouseup', mouseUpFn);
+    document.documentElement.removeEventListener('mousemove', mouseMoveFn);
+    document.documentElement.removeEventListener('mouseup', mouseUpFn);
   };
-  // touchstart 事件
   const touchstartFn = (e: any) => {
     if (!confirmSuccess) {
-      e?.preventDefault?.(); // 阻止文字选中等 浏览器默认事件
+      e?.preventDefault?.();
       setMouseMoveStata(true);
       setBeginClientX(e.targetTouches[0].clientX);
     }
   };
-  // touchmove 事件
   const touchMoveFn = (e: any) => {
     if (mouseMoveStata) {
       const width = e.targetTouches[0].clientX - beginClientX;
@@ -188,7 +207,6 @@ const Login = (props: any) => {
       } else if (width > maxwidth) successFunction();
     }
   };
-  // touchend 事件
   const touchEndFn = (e: any) => {
     setMouseMoveStata(false);
     const width = e.changedTouches[0].clientX - beginClientX;
@@ -197,91 +215,58 @@ const Login = (props: any) => {
       dragBgRef.current.style.width = 0 + 'px';
     }
   };
+
   useEffect(() => {
-    document.getElementsByTagName('html')[0].removeEventListener('mousemove', mouseMoveFn);
-    document.getElementsByTagName('html')[0].removeEventListener('mouseup', mouseUpFn);
-    document.getElementsByTagName('html')[0].removeEventListener('touchmove', touchMoveFn);
-    document.getElementsByTagName('html')[0].removeEventListener('touchend', touchEndFn);
+    document.documentElement.removeEventListener('mousemove', mouseMoveFn);
+    document.documentElement.removeEventListener('mouseup', mouseUpFn);
+    document.documentElement.removeEventListener('touchmove', touchMoveFn);
+    document.documentElement.removeEventListener('touchend', touchEndFn);
     if (mouseMoveStata) {
-      // 监听手指的触摸事件
-      document.getElementsByTagName('html')[0].addEventListener('mousemove', mouseMoveFn);
-      // 监听手指离开事件
-      document.getElementsByTagName('html')[0].addEventListener('mouseup', mouseUpFn);
-      document.getElementsByTagName('html')[0].addEventListener('touchmove', touchMoveFn);
-      document.getElementsByTagName('html')[0].addEventListener('touchend', touchEndFn);
+      document.documentElement.addEventListener('mousemove', mouseMoveFn);
+      document.documentElement.addEventListener('mouseup', mouseUpFn);
+      document.documentElement.addEventListener('touchmove', touchMoveFn);
+      document.documentElement.addEventListener('touchend', touchEndFn);
     }
   }, [mouseMoveStata]);
+
   useEffect(() => {
-    // 根据滑块宽度计算可拖动最大宽度
     setMaxwidth(dragRef?.current?.clientWidth - moveRef?.current?.clientWidth);
     dingLogin();
   }, []);
+
   useEffect(() => {
     setIsNOPwd(username ? '1' : null);
     if (username) {
-      onFinish({
-        username,
-        password: '',
-        isNOPwd: '1',
-      });
+      onFinish({ username, password: '', isNOPwd: '1' });
     }
   }, [username]);
 
+  // ============ 渲染 ============
   return (
     <div className={styles.loginContent}>
       {isNOPwd ? (
-        <Spin tip="自动登录中..."></Spin>
+        <Spin tip="自动登录中..." />
       ) : (
         <Form
           name="basic"
-          labelCol={{
-            span: 6,
-          }}
-          wrapperCol={{
-            span: 16,
-          }}
+          labelCol={{ span: 6 }}
+          wrapperCol={{ span: 16 }}
           className={styles.loginForm}
           onFinish={onFinish}
           autoComplete="off"
-          initialValues={{
-            username: username,
-            // 'password': 'admin123'
-          }}
+          initialValues={{ username }}
         >
           <Form.Item
             label="账号"
             name="username"
-            rules={[
-              {
-                required: true,
-                message: '请输入你的账号',
-              },
-            ]}
+            rules={[{ required: true, message: '请输入你的账号' }]}
           >
             <Input placeholder="请输入工号登录" />
           </Form.Item>
-          {/* <Form.Item
-        label="手机号"
-        name="phone"
-        rules={[
-          {
-            required: true,
-            validator: checkPhoneNumber
-
-          },
-        ]}
-      >
-        <Input />
-      </Form.Item> */}
           <Form.Item
             label="密码"
             name="password"
-            rules={[
-              {
-                required: true,
-                message: '请输入你的密码',
-              },
-            ]}
+            rules={[{ required: true, message: '请输入你的密码' }]}
             className={styles.loginLastRow}
           >
             <Input.Password placeholder="默认密码为手机号" />
@@ -289,9 +274,7 @@ const Login = (props: any) => {
           <Form.Item className={styles.loginLastRow} label=" " colon={false}>
             <div ref={dragRef} className={styles.drag_wrapper}>
               <div ref={dragBgRef} className={styles.drag_bg} />
-              <div ref={dragTextRef} className={styles.drag_text}>
-                {confirmWords}
-              </div>
+              <div ref={dragTextRef} className={styles.drag_text}>{confirmWords}</div>
               <div
                 ref={moveRef}
                 onMouseDown={mousedownFn}
@@ -302,22 +285,7 @@ const Login = (props: any) => {
               />
             </div>
           </Form.Item>
-          {/* <Form.Item
-          wrapperCol={{
-            offset: 6,
-            span: 16,
-          }}
-          className={styles.loginText}
-        >
-          <span onClick={() => { props.setLoginType('register') }}>没有账号？去注册</span>
-        </Form.Item> */}
-
-          <Form.Item
-            wrapperCol={{
-              offset: 6,
-              span: 16,
-            }}
-          >
+          <Form.Item wrapperCol={{ offset: 6, span: 16 }}>
             <Button
               loading={loading}
               type="primary"
@@ -332,4 +300,5 @@ const Login = (props: any) => {
     </div>
   );
 };
+
 export default Login;
